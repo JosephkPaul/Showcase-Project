@@ -1,6 +1,6 @@
 resources:
   experiments:
-    detection:
+    detection_runs:
       name: /Workspace/Users/${workspace.current_user.userName}/recall-radar-detection
   jobs:
     detection:
@@ -27,7 +27,7 @@ resources:
             python_file: ../detection/main.py
             parameters:
               - --catalog=${var.catalog}
-              - --experiment=${resources.experiments.detection.name}
+              - --experiment=${resources.experiments.detection_runs.name}
               - --years
               - "2019"
               - "2020"

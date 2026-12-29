@@ -1,6 +1,6 @@
 resources:
   experiments:
-    part_reader:
+    part_reader_runs:
       name: /Workspace/Users/${workspace.current_user.userName}/recall-radar-part-reader
 
   jobs:
@@ -26,7 +26,7 @@ resources:
             python_file: ../part_reader/main.py
             parameters:
               - --catalog=${var.catalog}
-              - --experiment=${resources.experiments.part_reader.name}
+              - --experiment=${resources.experiments.part_reader_runs.name}
 
     part_reader_compare:
       name: recall-radar-part-reader-compare
@@ -52,7 +52,7 @@ resources:
             python_file: ../part_reader/compare.py
             parameters:
               - --catalog=${var.catalog}
-              - --experiment=${resources.experiments.part_reader.name}
+              - --experiment=${resources.experiments.part_reader_runs.name}
               - --ways
               - cnn
               - --rows
