@@ -9,7 +9,7 @@ from databricks.ai_search.client import AISearchClient
 from databricks.sdk.runtime import spark
 
 from search.embed import Embedder, keep_model
-from search.judge import gain, judge
+from search.judge import TOP, gain, judge
 from search.questions import load_questions
 from search.rewrite import databricks_chat, rewrite
 from search.ways import WAYS, try_way
@@ -67,7 +67,7 @@ def main():
 
     for new, old in product(tried, tried):
         if new != old and new.split(" | ")[2] == old.split(" | ")[2]:
-            low, high = gain(tried[new], tried[old])
+            low, high = gain(tried[new], tried[old], TOP[new.split(" | ")[2]])
             if low > 0:
                 print(f"{new} is better than {old}: {low:+.3f} to {high:+.3f}")
 

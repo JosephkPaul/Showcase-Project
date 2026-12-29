@@ -14,7 +14,7 @@ import pandas as pd
 from databricks.sdk.runtime import spark
 
 from search.embed import Embedder, keep_model, places
-from search.judge import gain, judge
+from search.judge import TOP, gain, judge
 from search.questions import load_questions, sample_with
 
 
@@ -71,7 +71,7 @@ def main():
     first = list(tried)[:2]
     for name in list(tried)[2:]:
         start = first[name.endswith("vehicle known")]
-        low, high = gain(tried[name], tried[start])
+        low, high = gain(tried[name], tried[start], TOP[name.split(", ")[1]])
         print(f"{name} minus {start}: {low:+.3f} to {high:+.3f}")
 
 

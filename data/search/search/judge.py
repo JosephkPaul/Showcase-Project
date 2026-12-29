@@ -3,6 +3,9 @@
 import numpy as np
 import pandas as pd
 
+# With the vehicle known, only a few recalls are left, so the top 5 is easy and first place counts.
+TOP = {"words only": 5, "vehicle known": 1}
+
 
 def judge(tried: pd.DataFrame) -> dict[str, float]:
     place = tried.place.to_numpy()
@@ -17,13 +20,13 @@ def judge(tried: pd.DataFrame) -> dict[str, float]:
     }
 
 
-def gain(new: pd.DataFrame, old: pd.DataFrame, rounds: int = 2000) -> tuple[float, float]:
-    """The 95% range of the gain in "right recall in the top 5".
+def gain(new: pd.DataFrame, old: pd.DataFrame, top: int, rounds: int = 2000) -> tuple[float, float]:
+    """The 95% range of the gain in "right recall in the first `top` places".
 
     Both searched for the same questions. Questions about one recall are alike, so they are
     drawn together.
     """
-    difference = (new.place <= 5).to_numpy(float) - (old.place <= 5).to_numpy(float)
+    difference = (new.place <= top).to_numpy(float) - (old.place <= top).to_numpy(float)
     recall = pd.factorize(new.answer)[0]
     rng = np.random.default_rng(0)
     times = rng.poisson(1, (rounds, recall.max() + 1))[:, recall]

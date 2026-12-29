@@ -164,6 +164,6 @@ def test_a_gain_is_sure_only_when_it_happens_for_many_recalls():
     names = [str(n) for n in range(100)]
     bad = pd.DataFrame({"answer": names, "place": np.inf})
     good = bad.assign(place=[1.0] * 50 + [np.inf] * 50)
-    low, high = gain(good, bad)
+    low, high = gain(good, bad, top=5)
     assert 0.35 < low < 0.5 < high < 0.65
-    assert gain(bad, bad) == (0, 0)
+    assert gain(bad, bad, top=1) == (0, 0)
