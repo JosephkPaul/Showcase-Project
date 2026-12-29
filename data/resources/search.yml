@@ -64,3 +64,6 @@ resources:
               - --experiment=${resources.experiments.search_runs.name}
               - --model=snowflake/snowflake-arctic-embed-s
               - --part=choose
+              - --rerankers
+              - Xenova/ms-marco-MiniLM-L-6-v2
+              - jinaai/jina-reranker-v1-turbo-en

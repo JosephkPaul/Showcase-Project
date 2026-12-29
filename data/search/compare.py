@@ -8,9 +8,10 @@ import pandas as pd
 from databricks.ai_search.client import AISearchClient
 from databricks.sdk.runtime import spark
 
-from search.embed import Embedder, keep_model
+from search.embed import Embedder
 from search.judge import TOP, gain, judge
 from search.questions import load_questions
+from search.rerank import Reranker
 from search.rewrite import databricks_chat, rewrite
 from search.ways import WAYS, try_way
 
@@ -22,6 +23,7 @@ def main():
     parser.add_argument("--experiment", required=True)
     parser.add_argument("--model", required=True)
     parser.add_argument("--ways", nargs="+", choices=WAYS, default=list(WAYS))
+    parser.add_argument("--rerankers", nargs="*", default=[], help="Try these on every way")
     parser.add_argument("--rewriter", help="Also try questions rewritten by this language model")
     parser.add_argument("--part", choices=["choose", "final"], default="choose")
     parser.add_argument("--questions", type=int, default=300)
@@ -30,7 +32,7 @@ def main():
 
     documents = spark.table(f"{options.catalog}.gold.recall_documents").toPandas()
     choose, final = load_questions(spark, options.catalog, documents)
-    print(f"{len(choose)} questions to choose, {len(final)} for the final test")
+    print(f"{len(choose)} questions to choose, {len(final)} for the final test", flush=True)
     questions = {"choose": choose, "final": final}[options.part].head(options.questions)
 
     texts = {"own words": questions.question.tolist()}
@@ -41,9 +43,11 @@ def main():
             f"{old} {new}" for old, new in zip(texts["own words"], rewritten, strict=True)
         ]
         print(texts["own words and rewritten"][:3])
-    files = keep_model(options.model, f"/Volumes/{options.catalog}/ml/open_models")
-    embedder = Embedder(options.model, files)
+    folder = f"/Volumes/{options.catalog}/ml/open_models"
+    embedder = Embedder(options.model, folder)
     numbers = {name: embedder.questions(asked) for name, asked in texts.items()}
+
+    rerankers = {None: None} | {name: Reranker(name, folder) for name in options.rerankers}
 
     client = AISearchClient(disable_notice=True)
     index = client.get_index(options.endpoint, f"{options.catalog}.gold.recalls_index")
@@ -56,13 +60,24 @@ def main():
                 "model": options.model,
             }
         )
-        for words, way, know_vehicle in product(texts, options.ways, (False, True)):
-            name = f"{way} | {words} | {'vehicle known' if know_vehicle else 'words only'}"
-            tried[name] = try_way(index, questions, texts[words], numbers[words], way, know_vehicle)
+        for words, way, reranker, know_vehicle in product(
+            texts, options.ways, rerankers, (False, True)
+        ):
+            ranking = f"{way}, then {reranker.split('/')[1]}" if reranker else way
+            name = f"{ranking} | {words} | {'vehicle known' if know_vehicle else 'words only'}"
+            tried[name] = try_way(
+                index,
+                questions,
+                texts[words],
+                numbers[words],
+                way,
+                know_vehicle,
+                rerankers[reranker],
+            )
             result = judge(tried[name])
             print(name, {k: round(v, 3) for k, v in result.items()}, flush=True)
             with mlflow.start_run(run_name=name, nested=True):
-                mlflow.log_params({"way": way, "words": words, "vehicle": know_vehicle})
+                mlflow.log_params({"way": ranking, "words": words, "vehicle": know_vehicle})
                 mlflow.log_metrics(result)
 
     for new, old in product(tried, tried):

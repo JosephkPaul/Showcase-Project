@@ -7,7 +7,7 @@ from databricks.ai_search.client import AISearchClient
 from databricks.sdk.runtime import spark
 
 from search.documents import CREATE, MERGE, SAVE_EMBEDDINGS, TO_EMBED
-from search.embed import Embedder, keep_model
+from search.embed import Embedder
 
 COLUMNS = ["campaign", "text", "parts", "vehicles", "reported_date"]
 # Small steps, so that a stopped job goes on where it was.
@@ -24,8 +24,7 @@ def main():
 
     for statement in (CREATE, MERGE):
         spark.sql(statement.format(**names)).show()
-    files = keep_model(options.model, f"/Volumes/{options.catalog}/ml/open_models")
-    embedder = Embedder(options.model, files)
+    embedder = Embedder(options.model, f"/Volumes/{options.catalog}/ml/open_models")
     embed_new_texts(embedder, names)
     update_index(options, embedder.size)
 

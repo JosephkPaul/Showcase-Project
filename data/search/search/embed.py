@@ -1,9 +1,9 @@
 """Turns texts into lists of numbers with a small open model. A normal processor is enough."""
 
-import shutil
-from pathlib import Path
-
 import numpy as np
+from fastembed import TextEmbedding
+
+from search.open_models import keep_model
 
 # These models were trained with a short instruction in front of every question.
 INSTRUCTION = "Represent this sentence for searching relevant passages: "
@@ -20,34 +20,9 @@ def embed(model, texts: list[str]) -> np.ndarray:
     return numbers / np.linalg.norm(numbers, axis=1, keepdims=True)
 
 
-def keep_model(model: str, folder: str) -> str:
-    """Downloads an open model once and keeps a copy, so later runs do not depend on the internet.
-
-    Returns the folder with the files of this model.
-    """
-    copy = Path(folder) / model.replace("/", "--")
-    if not (copy / "complete").exists():
-        from fastembed import TextEmbedding
-
-        copy_files(Path(TextEmbedding(model).model._model_dir), copy)
-        (copy / "complete").touch()
-    return str(copy)
-
-
-def copy_files(source: Path, target: Path):
-    # Contents only, because storage in the cloud knows no links and no file permissions.
-    for file in source.rglob("*"):
-        if file.is_file():
-            place = target / file.relative_to(source)
-            place.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(file, place)
-
-
 class Embedder:
-    def __init__(self, model: str, files: str | None = None):
-        """`files` is the folder from `keep_model`. Without it, the model is downloaded."""
-        from fastembed import TextEmbedding
-
+    def __init__(self, model: str, folder: str):
+        files = keep_model(TextEmbedding, model, folder)
         self.name = model
         self.model = TextEmbedding(model, specific_model_path=files)
         self.size = self.model.embedding_size

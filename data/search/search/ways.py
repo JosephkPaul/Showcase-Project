@@ -1,21 +1,15 @@
-"""The ways to search. Each one adds a single thing to the one before."""
+"""The ways to search."""
 
 import time
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pandas as pd
-from databricks.ai_search.reranker import DatabricksReranker
 
-WAYS = {
-    "keywords": {"query_type": "FULL_TEXT"},
-    "meaning": {"query_type": "ANN"},
-    "both": {"query_type": "HYBRID"},
-    "both, reranked": {
-        "query_type": "HYBRID",
-        "reranker": DatabricksReranker(columns_to_rerank=["text"]),
-    },
-}
+WAYS = {"keywords": "FULL_TEXT", "meaning": "ANN", "both": "HYBRID"}
+
+# A reranker looks at this many texts. More are slower and seldom hold the answer.
+CANDIDATES = 30
 
 
 def only_this_vehicle(vehicle: str) -> dict:
@@ -23,7 +17,7 @@ def only_this_vehicle(vehicle: str) -> dict:
 
 
 def find(
-    index, question: str, numbers, way: str, vehicle: str | None = None, most: int = 10
+    index, question: str, numbers, way: str, vehicle: str | None = None, reranker=None, most=10
 ) -> list[str]:
     """The numbers of the best recalls, best first. `numbers` is the meaning of the question."""
     asked = {}
@@ -32,27 +26,32 @@ def find(
     if way != "keywords":
         asked["query_vector"] = [float(n) for n in numbers]
     answer = index.similarity_search(
-        columns=["campaign"],
-        num_results=most,
+        columns=["campaign", "text"],
+        num_results=CANDIDATES if reranker else most,
         filters=only_this_vehicle(vehicle) if vehicle else None,
+        query_type=WAYS[way],
         disable_notice=True,
         **asked,
-        **WAYS[way],
     )
-    return [row[0] for row in answer["result"].get("data_array") or []]
+    found = answer["result"].get("data_array") or []
+    if reranker and found:
+        found = [found[row] for row in reranker(question, [text for _, text, *_ in found])]
+    return [campaign for campaign, *_ in found[:most]]
 
 
 def try_way(
-    index, questions: pd.DataFrame, texts, numbers, way: str, know_vehicle: bool, at_once: int = 4
+    index, questions: pd.DataFrame, texts, numbers, way: str, know_vehicle: bool, reranker=None
 ) -> pd.DataFrame:
     """The place of the right recall for each question, and how long each search took."""
 
     def one(question, text, its_numbers):
+        vehicle = question.vehicle if know_vehicle else None
         begin = time.perf_counter()
-        found = find(index, text, its_numbers, way, question.vehicle if know_vehicle else None)
+        found = find(index, text, its_numbers, way, vehicle, reranker)
         took = time.perf_counter() - begin
         return (found.index(question.answer) + 1 if question.answer in found else np.inf), took
 
-    with ThreadPoolExecutor(at_once) as pool:
+    # A reranker already uses the whole processor for one question.
+    with ThreadPoolExecutor(1 if reranker else 4) as pool:
         places, times = zip(*pool.map(one, questions.itertuples(), texts, numbers), strict=True)
     return pd.DataFrame({"answer": questions.answer, "place": places, "seconds": times})

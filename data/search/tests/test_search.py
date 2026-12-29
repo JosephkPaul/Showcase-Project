@@ -2,8 +2,9 @@ import numpy as np
 import pandas as pd
 
 from search.documents import vehicle_word
-from search.embed import as_questions, copy_files, embed, places
+from search.embed import as_questions, embed, places
 from search.judge import gain, judge
+from search.open_models import copy_files
 from search.questions import (
     make_questions,
     named_recalls,
@@ -12,7 +13,7 @@ from search.questions import (
     without_the_answer,
 )
 from search.rewrite import rewrite
-from search.ways import WAYS, find, try_way
+from search.ways import CANDIDATES, WAYS, find, try_way
 
 STORY = (
     "The contact owns a 2011 Cadillac SRX. While driving at 60 MPH, the vehicle swayed abnormally "
@@ -92,7 +93,7 @@ class FakeIndex:
 
     def similarity_search(self, **call):
         self.calls.append(call)
-        return {"result": {"data_array": [["20V111000", 0.9], ["21V473000", 0.8]]}}
+        return {"result": {"data_array": [["20V111000", "hot", 0.9], ["21V473000", "loose", 0.8]]}}
 
 
 def test_each_way_sends_words_or_meaning_or_both():
@@ -100,7 +101,16 @@ def test_each_way_sends_words_or_meaning_or_both():
     for way in WAYS:
         assert find(index, "loose wheels", [0.5], way) == ["20V111000", "21V473000"]
     sent = [("query_text" in call, "query_vector" in call) for call in index.calls]
-    assert sent == [(True, False), (False, True), (True, True), (True, True)]
+    assert sent == [(True, False), (False, True), (True, True)]
+
+
+def test_a_reranker_gets_more_texts_and_decides_the_order():
+    def shortest_last(question, texts):
+        return sorted(range(len(texts)), key=lambda row: -len(texts[row]))
+
+    index = FakeIndex()
+    found = find(index, "loose wheels", [0.5], "both", reranker=shortest_last, most=1)
+    assert found == ["21V473000"] and index.calls[0]["num_results"] == CANDIDATES
 
 
 def test_the_vehicle_becomes_a_filter():
