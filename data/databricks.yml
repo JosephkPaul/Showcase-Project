@@ -6,6 +6,11 @@ include:
   - resources/*.yml
 
 sync:
+  # The jobs that test the agents run the same code as the services.
+  paths:
+    - .
+    - ../services/agent-api
+    - ../services/evidence
   exclude:
     - "**/tests/**"
 

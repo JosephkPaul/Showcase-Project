@@ -50,9 +50,7 @@ def test_not_ready_when_the_database_is_down(client, monkeypatch):
     assert response.json() == {"detail": "Database not reachable"}
 
 
-def test_gives_up_quickly_when_the_database_is_silent(
-    client, monkeypatch, silent_server
-):
+def test_gives_up_quickly_when_the_database_is_silent(client, monkeypatch, silent_server):
     monkeypatch.setenv("DATABASE_URL", silent_server)
 
     started = time.monotonic()

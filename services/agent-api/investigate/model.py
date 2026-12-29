@@ -1,0 +1,34 @@
+"""The language model. Any service with the same interface as OpenAI works: Databricks, Groq,
+Ollama on a laptop, or Gemini."""
+
+import os
+
+from langchain_core.rate_limiters import InMemoryRateLimiter
+from langchain_openai import ChatOpenAI
+
+# Its training data ends in June 2024. That is documented, so later recalls are a fair test.
+DEFAULT = "databricks-gpt-oss-120b"
+# The free workspace allows about one call per second for each model.
+CALLS_PER_SECOND = 0.8
+_limits: dict[str, InMemoryRateLimiter] = {}
+
+
+def chat_model(name: str | None = None, **settings) -> ChatOpenAI:
+    name = name or os.environ.get("MODEL_NAME", DEFAULT)
+    limit = _limits.setdefault(name, InMemoryRateLimiter(requests_per_second=CALLS_PER_SECOND))
+    url, key = os.environ.get("MODEL_URL"), os.environ.get("MODEL_KEY", "not-needed")
+    if not url:
+        url, key = databricks()
+    defaults = {"temperature": 0, "timeout": 60, "max_retries": 4, "rate_limiter": limit}
+    return ChatOpenAI(model=name, base_url=url, api_key=key, **(defaults | settings))
+
+
+def databricks():
+    """Signs in as the current user, job or app. The key is short-lived and renewed by itself."""
+    from databricks.sdk import WorkspaceClient
+
+    config = WorkspaceClient().config
+    return (
+        f"{config.host}/serving-endpoints",
+        lambda: config.authenticate()["Authorization"].removeprefix("Bearer "),
+    )

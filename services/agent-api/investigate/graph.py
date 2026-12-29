@@ -1,0 +1,99 @@
+"""The investigation as a graph of steps: research, write, check, and repair if needed."""
+
+from dataclasses import dataclass
+from typing import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+from langgraph.runtime import Runtime
+from langgraph.types import RetryPolicy
+from pydantic import BaseModel, Field
+
+from investigate import prompts
+from investigate.case import Case
+from investigate.checks import problems, without_unproven
+from investigate.evidence import Evidence
+
+COMPLAINTS_READ = 25
+MOST_DRAFTS = 3
+# A busy model, a slow database or an answer in the wrong format is worth another try.
+TRY_AGAIN = RetryPolicy(max_attempts=3, retry_on=Exception)
+
+
+@dataclass
+class Context:
+    """What every step needs and what does not change during a run."""
+
+    evidence: Evidence
+    model: object
+
+
+class State(TypedDict, total=False):
+    counts: dict
+    reports: list[tuple[str, str]]
+    case: Case
+    problems: list[str]
+    drafts: int
+
+
+class Failure(BaseModel):
+    failure: str = Field(description="One sentence")
+
+
+async def look_up(state: State, runtime: Runtime[Context]) -> State:
+    """The same two questions for every warning, so no language model has to ask them."""
+    evidence = runtime.context.evidence
+    counts = await evidence.use("count_complaints")
+    await evidence.use("read_complaints", limit=COMPLAINTS_READ)
+    return {"counts": counts, "reports": [], "drafts": 0}
+
+
+async def find_recalls(state: State, runtime: Runtime[Context]) -> State:
+    """The language model only names the failure. Code decides what happens with it."""
+    evidence, model = runtime.context.evidence, runtime.context.model
+    question = f"{prompts.shown(evidence.complaints)}\n\n{prompts.NAME_FAILURE}"
+    named = await model.with_structured_output(Failure).ainvoke(
+        [("system", prompts.ROLE), ("user", question)]
+    )
+    for where in ("other vehicles", "this vehicle"):
+        await evidence.use("find_recalls", failure=named.failure[:500], where=where)
+    return {}
+
+
+async def write(state: State, runtime: Runtime[Context]) -> State:
+    evidence, model = runtime.context.evidence, runtime.context.model
+    found = prompts.findings(evidence, state["counts"], state["reports"])
+    messages = [("system", prompts.ROLE), ("user", f"{found}\n\n{prompts.WRITE}")]
+    if state.get("problems"):
+        listed = "\n".join(f"- {problem}" for problem in state["problems"])
+        messages += [
+            ("assistant", state["case"].model_dump_json()),
+            ("user", f"{prompts.REPAIR}\n{listed}"),
+        ]
+    case = await model.with_structured_output(Case).ainvoke(messages)
+    return {"case": case, "drafts": state["drafts"] + 1}
+
+
+def check(state: State, runtime: Runtime[Context]) -> State:
+    return {"problems": problems(state["case"], runtime.context.evidence)}
+
+
+def next_step(state: State) -> str:
+    return "write" if state["problems"] and state["drafts"] < MOST_DRAFTS else "finish"
+
+
+def finish(state: State, runtime: Runtime[Context]) -> State:
+    return {"case": without_unproven(state["case"], runtime.context.evidence)}
+
+
+def build_graph(*research):
+    """`research` are the steps between the first look at the data and the draft."""
+    graph = StateGraph(State, context_schema=Context)
+    before = START
+    for step in (look_up, *research, write, check):
+        graph.add_node(step.__name__, step, retry_policy=TRY_AGAIN)
+        graph.add_edge(before, step.__name__)
+        before = step.__name__
+    graph.add_node(finish)
+    graph.add_conditional_edges("check", next_step, ["write", "finish"])
+    graph.add_edge("finish", END)
+    return graph.compile()

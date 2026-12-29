@@ -2,9 +2,13 @@
 name = "agent-api"
 version = "0.1.0"
 description = "Runs the investigation agents and streams their work"
-requires-python = ">=3.13"
+requires-python = ">=3.12"
 dependencies = [
+    "databricks-sdk>=0.180,<1",
     "fastapi>=0.170,<1",
+    "langchain[mcp]>=1.7,<2",
+    "langchain-openai>=1.8,<2",
+    "langgraph>=1.3,<2",
     "psycopg[binary]>=3.3,<4",
     "uvicorn>=0.58,<1",
 ]
@@ -12,6 +16,8 @@ dependencies = [
 [dependency-groups]
 dev = [
  "httpx2>=2.18.4",
+ "numpy>=2",
+ "pandas>=2.2,<4",
  "pytest>=9.2,<10",
  "ruff>=0.17,<1",
  "testcontainers>=4.16,<5",
@@ -22,6 +28,9 @@ package = false
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

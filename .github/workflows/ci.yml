@@ -10,9 +10,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  agent-api:
+  python-services:
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: services/agent-api } }
+    strategy:
+      matrix:
+        service: [agent-api, evidence]
+    defaults: { run: { working-directory: "services/${{ matrix.service }}" } }
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -59,7 +62,7 @@ jobs:
       - run: npm run build
 
   whole-system:
-    needs: [agent-api, case-service, web, data]
+    needs: [python-services, case-service, web, data]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
