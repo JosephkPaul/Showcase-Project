@@ -9,6 +9,8 @@ SELECT complaint_id, min(received_date) AS received, first(description) AS text,
 FROM {catalog}.silver.complaints
 WHERE product_type = 'V' AND length(description) >= 40
 GROUP BY complaint_id
+-- A complaint about several parts cannot teach which words belong to which part.
+HAVING size(parts) = 1
 """
 
 
