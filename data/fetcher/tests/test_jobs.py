@@ -54,10 +54,8 @@ def archive(request, tmp_path):
     """Every test runs on S3 storage and on a plain folder."""
     if request.param == "folder":
         return Archive(LocalFileSystem(), str(tmp_path / "archive"))
-    bucket = f"test-{uuid4()}"
-    s3 = request.getfixturevalue("s3")
-    s3.mkdir(bucket)
-    return Archive(s3, bucket)
+    # The bucket does not exist yet, as on a first run.
+    return Archive(request.getfixturevalue("s3"), f"test-{uuid4()}")
 
 
 @pytest.fixture

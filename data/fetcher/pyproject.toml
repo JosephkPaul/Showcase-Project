@@ -3,7 +3,7 @@ name = "fetcher"
 version = "0.1.0"
 description = "Downloads NHTSA files, keeps dated originals and sends them to Databricks"
 requires-python = ">=3.11"
-dependencies = ["fsspec", "httpx>=0.29,<1", "s3fs"]
+dependencies = ["fsspec>=2026.9", "httpx>=0.29,<1", "s3fs>=2026.9"]
 
 [project.scripts]
 fetcher = "fetcher.cli:main"
