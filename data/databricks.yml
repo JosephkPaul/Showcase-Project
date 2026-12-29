@@ -5,6 +5,10 @@ bundle:
 include:
   - resources/*.yml
 
+sync:
+  exclude:
+    - "**/tests/**"
+
 variables:
   catalog:
     description: Unity Catalog catalog that holds every table

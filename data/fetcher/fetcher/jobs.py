@@ -1,24 +1,16 @@
-"""The two jobs: fetch (NHTSA to archive) and publish (archive to Databricks)."""
+"""The two steps: fetch (NHTSA to archive) and publish (archive to the landing folder)."""
 
 import hashlib
+import shutil
 import tempfile
 from datetime import datetime
 from pathlib import Path
-from typing import Protocol
 
 import httpx
 
 from fetcher.archive import Archive
 from fetcher.files import count_rows, write_gzip
 from fetcher.sources import Source
-
-
-class Landing(Protocol):
-    """Where Databricks picks up new files."""
-
-    def exists(self, path: str) -> bool: ...
-
-    def upload(self, local: Path, path: str) -> None: ...
 
 
 def fetch(source: Source, archive: Archive, http: httpx.Client, now: datetime) -> str:
@@ -58,19 +50,23 @@ def fetch(source: Source, archive: Archive, http: httpx.Client, now: datetime) -
     return "saved"
 
 
-def publish(source: Source, archive: Archive, landing: Landing) -> str:
+def publish(source: Source, archive: Archive, landing: Path) -> str:
     manifest = archive.latest(source.name)
     if manifest is None:
         return "nothing to publish"
 
-    path = f"{source.dataset}/{source.name}/{manifest['snapshot']}.txt.gz"
-    if landing.exists(path):
+    target = landing / source.dataset / source.name / f"{manifest['snapshot']}.txt.gz"
+    if target.exists():
         return "already published"
 
+    target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as folder:
         zip_path = Path(folder) / "original.zip"
         gzip_path = Path(folder) / "rows.txt.gz"
         archive.download(manifest, zip_path)
         write_gzip(zip_path, gzip_path)
-        landing.upload(gzip_path, path)
+        # Auto Loader ignores names that start with "_", so it never sees half a file.
+        unfinished = target.with_name(f"_{target.name}")
+        shutil.copyfile(gzip_path, unfinished)
+        unfinished.rename(target)
     return "published"

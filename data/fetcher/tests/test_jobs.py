@@ -2,17 +2,16 @@
 
 import gzip
 import io
-import shutil
 import threading
 import zipfile
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from uuid import uuid4
 
-import boto3
 import httpx
 import pytest
+import s3fs
+from fsspec.implementations.local import LocalFileSystem
 from testcontainers.core.container import DockerContainer
 from testcontainers.core.wait_strategies import HttpWaitStrategy
 
@@ -43,20 +42,22 @@ def s3():
         .waiting_for(HttpWaitStrategy(8333, "/healthz"))
     )
     with store:
-        yield boto3.client(
-            "s3",
+        yield s3fs.S3FileSystem(
+            key="test",
+            secret="test-only",
             endpoint_url=f"http://{store.get_container_host_ip()}:{store.get_exposed_port(8333)}",
-            aws_access_key_id="test",
-            aws_secret_access_key="test-only",
-            region_name="us-east-1",
         )
 
 
-@pytest.fixture
-def archive(s3):
-    archive = Archive(s3, f"test-{uuid4()}")
-    archive.prepare()
-    return archive
+@pytest.fixture(params=["s3", "folder"])
+def archive(request, tmp_path):
+    """Every test runs on S3 storage and on a plain folder."""
+    if request.param == "folder":
+        return Archive(LocalFileSystem(), str(tmp_path / "archive"))
+    bucket = f"test-{uuid4()}"
+    s3 = request.getfixturevalue("s3")
+    s3.mkdir(bucket)
+    return Archive(s3, bucket)
 
 
 @pytest.fixture
@@ -90,18 +91,6 @@ def site():
 @pytest.fixture
 def source(site):
     return Source("rows", "complaints", f"http://127.0.0.1:{site.server_port}/rows.zip", 3)
-
-
-class FolderLanding:
-    def __init__(self, root: Path):
-        self.root = root
-
-    def exists(self, path):
-        return (self.root / path).exists()
-
-    def upload(self, local, path):
-        (self.root / path).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(local, self.root / path)
 
 
 def test_keeps_the_original_and_describes_it(archive, site, source, tmp_path):
@@ -150,9 +139,10 @@ def test_a_server_error_saves_nothing(archive, site, source):
 def test_publishes_each_snapshot_once_as_utf8(archive, site, source, tmp_path):
     site.body = zipped("1\tcafé\tb".encode(), "2\tcafé\td".encode("cp1252"))
     fetch(source, archive, httpx.Client(), DAY_1)
-    landing = FolderLanding(tmp_path)
+    landing = tmp_path / "landing"
 
     assert publish(source, archive, landing) == "published"
     assert publish(source, archive, landing) == "already published"
-    published = tmp_path / "complaints/rows/20260101T000000Z.txt.gz"
+    [published] = [path for path in landing.rglob("*") if path.is_file()]
+    assert published == landing / "complaints/rows/20260101T000000Z.txt.gz"
     assert gzip.open(published, "rt", encoding="utf-8").read() == "1\tcafé\tb\n2\tcafé\td\n"

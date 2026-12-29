@@ -14,11 +14,16 @@ resources:
       comment: Tables ready for dashboards, detection and agents.
 
   volumes:
+    archive:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.bronze.name}
+      name: archive
+      comment: Untouched originals from NHTSA, one folder for each version.
     landing:
       catalog_name: ${var.catalog}
       schema_name: ${resources.schemas.bronze.name}
       name: landing
-      comment: Files sent by the fetcher, waiting for Auto Loader.
+      comment: The same rows in a format Auto Loader can read.
 
   pipelines:
     recall_radar:
@@ -26,9 +31,9 @@ resources:
       catalog: ${var.catalog}
       schema: ${resources.schemas.silver.name}
       serverless: true
-      root_path: ../src
+      root_path: ../pipeline/src
       libraries:
         - glob:
-            include: ../src/transformations/**
+            include: ../pipeline/src/transformations/**
       configuration:
         landing: /Volumes/${var.catalog}/bronze/landing

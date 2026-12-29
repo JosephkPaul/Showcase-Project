@@ -49,12 +49,16 @@ def first_recalls(recalls: DataFrame) -> DataFrame:
 def warning_before_recall(monthly: DataFrame, first: DataFrame) -> DataFrame:
     """What drivers had already reported when each recall came.
 
-    This is the simple baseline for the detection model: it only counts complaints. The month of the
-    recall is left out, because complaints in it may have come after the announcement.
+    This is the simple baseline for the detection model: it only counts complaints. The month of
+    the recall is left out, because complaints in it may have come after the announcement. Recalls
+    need a full year of complaint data before them, or "no complaints" could just mean "no data".
     """
     earlier = F.col("month") < F.trunc("first_recall_date", "month")
+    enough_data = monthly.agg(F.add_months(F.min("month"), 12).alias("enough_data_from"))
     return (
         first.where("model_year IS NOT NULL")
+        .crossJoin(enough_data)
+        .where("first_recall_date >= enough_data_from")
         .join(monthly, VEHICLE_COMPONENT, "left")
         .groupBy(*VEHICLE_COMPONENT, "first_recall_date")
         .agg(

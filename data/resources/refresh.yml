@@ -1,0 +1,30 @@
+resources:
+  jobs:
+    refresh:
+      name: recall-radar-refresh
+      # Weekly, because every NHTSA file repeats all earlier rows. Paused until someone switches it on.
+      schedule:
+        quartz_cron_expression: 0 0 12 ? * MON
+        timezone_id: UTC
+        pause_status: PAUSED
+      max_concurrent_runs: 1
+      environments:
+        - environment_key: fetcher
+          spec:
+            environment_version: "4"
+            dependencies:
+              - fsspec
+              - httpx>=0.29,<1
+      tasks:
+        - task_key: fetch
+          environment_key: fetcher
+          spark_python_task:
+            python_file: ../fetcher/main.py
+            parameters:
+              - --archive=/Volumes/${var.catalog}/bronze/${resources.volumes.archive.name}
+              - --landing=/Volumes/${var.catalog}/bronze/${resources.volumes.landing.name}
+        - task_key: tables
+          depends_on:
+            - task_key: fetch
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.recall_radar.id}

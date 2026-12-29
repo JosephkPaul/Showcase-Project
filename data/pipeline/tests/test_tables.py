@@ -91,12 +91,35 @@ def test_broken_complaints_are_kept_aside_with_a_reason(lines, change, problem):
     assert cleaning.check_complaints(rows).first().problem == problem
 
 
-def test_short_lines_are_rejected_but_the_older_layout_is_accepted(lines):
-    older = lines(layouts.COMPLAINTS[:49], COMPLAINT)
-    short = lines(layouts.COMPLAINTS[:30], COMPLAINT)
+def test_lines_with_missing_columns_are_rejected(lines):
+    cut_off = lines(layouts.COMPLAINTS[:30], COMPLAINT)
+    longer = lines([*layouts.COMPLAINTS, "NEW_COLUMN"], COMPLAINT)
 
-    assert cleaning.check_complaints(older).first().problem is None
-    assert cleaning.check_complaints(short).first().problem == "too few columns"
+    assert cleaning.check_complaints(cut_off).first().problem == "too few columns"
+    assert cleaning.check_complaints(longer).first().problem is None
+
+
+@pytest.mark.parametrize(
+    ("complaint", "recall"),
+    [
+        ("SERVICE BRAKES", "SERVICE BRAKES, HYDRAULIC:PEDALS AND LINKAGES"),
+        ("ENGINE", "ENGINE AND ENGINE COOLING:ENGINE:GASOLINE"),
+        ("FUEL/PROPULSION SYSTEM", "FUEL SYSTEM, GASOLINE:DELIVERY"),
+        ("STEERING", "STEERING:COLUMN"),
+    ],
+)
+def test_complaints_and_recalls_share_component_names(complaints, lines, complaint, recall):
+    recalls = lines(layouts.RECALLS, RECALL | {"COMPNAME": recall})
+    recalled = cleaning.clean_recalls(cleaning.check_recalls(recalls)).first()
+
+    assert complaints({"COMPDESC": complaint}).first().component_group == recalled.component_group
+
+
+def test_recall_warnings_to_owners_are_kept(lines):
+    rows = lines(layouts.RECALLS, RECALL | {"DO_NOT_DRIVE": "Yes", "PARK_OUTSIDE": "No"})
+    recall = cleaning.clean_recalls(cleaning.check_recalls(rows)).first()
+
+    assert (recall.do_not_drive, recall.park_outside) == (True, False)
 
 
 def test_a_record_keeps_its_key_when_nhtsa_renumbers_it(complaints):
@@ -133,17 +156,23 @@ def test_first_recall_uses_the_earliest_date(lines):
 def test_warning_counts_only_complaints_before_the_recall_month(complaints, lines):
     monthly = summaries.monthly_complaints(
         complaints(
-            {"ODINO": "1", "LDATE": "20240110"},
+            {"ODINO": "1", "LDATE": "20230110"},
             {"ODINO": "2", "LDATE": "20240310"},
             {"ODINO": "3", "LDATE": "20240602"},
             {"ODINO": "4", "LDATE": "20240801"},
         )
     )
-    recalls = lines(layouts.RECALLS, RECALL, RECALL | {"MODELTXT": "QUIET", "CAMPNO": "24V003000"})
+    recalls = lines(
+        layouts.RECALLS,
+        RECALL,
+        RECALL | {"MODELTXT": "QUIET", "CAMPNO": "24V003000"},
+        RECALL | {"MODELTXT": "TOO EARLY", "CAMPNO": "23V003000", "RCDATE": "20231231"},
+    )
     first = summaries.first_recalls(cleaning.clean_recalls(cleaning.check_recalls(recalls)))
 
     rows = {r.model: r for r in summaries.warning_before_recall(monthly, first).collect()}
 
+    assert set(rows) == {"ROADSTER", "QUIET"}
     roadster, quiet = rows["ROADSTER"], rows["QUIET"]
-    assert (roadster.complaints_before, roadster.months_of_warning) == (2, 5)
+    assert (roadster.complaints_before, roadster.months_of_warning) == (2, 17)
     assert (quiet.complaints_before, quiet.months_of_warning) == (0, None)

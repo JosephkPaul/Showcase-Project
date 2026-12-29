@@ -26,7 +26,7 @@ def to_int(name: str) -> Column:
 
 
 def to_flag(name: str) -> Column:
-    return F.coalesce(F.upper(name) == "Y", F.lit(False))
+    return F.coalesce(F.upper(name).isin("Y", "YES"), F.lit(False))
 
 
 def model_year() -> Column:
@@ -35,8 +35,10 @@ def model_year() -> Column:
 
 
 def component_group(name: str) -> Column:
-    """'SERVICE BRAKES, HYDRAULIC:PEDALS' belongs to 'SERVICE BRAKES, HYDRAULIC'."""
-    return F.trim(F.split(F.upper(name), ":")[0])
+    """'SERVICE BRAKES, HYDRAULIC:PEDALS' becomes 'SERVICE BRAKES'."""
+    group = F.trim(F.split(F.upper(name), ":")[0])
+    shared = F.create_map(*(F.lit(x) for pair in layouts.SHARED_COMPONENT.items() for x in pair))
+    return F.coalesce(shared[group], group)
 
 
 def key(*names: str) -> Column:
@@ -55,7 +57,7 @@ def check_complaints(lines: DataFrame) -> DataFrame:
         "problem",
         first_problem(
             {
-                "too few columns": F.col("column_count") >= layouts.COMPLAINTS_MIN_COLUMNS,
+                "too few columns": F.col("column_count") >= len(layouts.COMPLAINTS),
                 "no complaint number": F.col("ODINO").isNotNull(),
                 "no valid received date": to_date("LDATE").isNotNull(),
                 "no component": F.col("COMPDESC").isNotNull(),
@@ -100,7 +102,7 @@ def check_recalls(lines: DataFrame) -> DataFrame:
         "problem",
         first_problem(
             {
-                "too few columns": F.col("column_count") >= layouts.RECALLS_MIN_COLUMNS,
+                "too few columns": F.col("column_count") >= len(layouts.RECALLS),
                 "no campaign number": F.col("CAMPNO").isNotNull(),
                 "no valid report date": to_date("RCDATE").isNotNull(),
                 "no component": F.col("COMPNAME").isNotNull(),
@@ -110,7 +112,10 @@ def check_recalls(lines: DataFrame) -> DataFrame:
 
 
 def clean_recalls(checked: DataFrame) -> DataFrame:
-    """One row for each recall campaign, product and component."""
+    """One row for each recall campaign, product and component.
+
+    NHTSA repeats a row for every part number, tire size and production period. Those are merged.
+    """
     return checked.where("problem IS NULL").select(
         key("CAMPNO", "RCLTYPECD", "MAKETXT", "MODELTXT", "YEARTXT", "COMPNAME").alias(
             "record_key"
@@ -125,6 +130,8 @@ def clean_recalls(checked: DataFrame) -> DataFrame:
         component_group("COMPNAME").alias("component_group"),
         to_date("RCDATE").alias("reported_date"),
         to_int("POTAFF").alias("vehicles_affected"),
+        to_flag("DO_NOT_DRIVE").alias("do_not_drive"),
+        to_flag("PARK_OUTSIDE").alias("park_outside"),
         F.col("DESC_DEFECT").alias("defect"),
         F.col("CONEQUENCE_DEFECT").alias("consequence"),
         F.col("CORRECTIVE_ACTION").alias("remedy"),
