@@ -1,7 +1,5 @@
 """Asks a language model to put a driver's story into the words of a recall notice."""
 
-from concurrent.futures import ThreadPoolExecutor
-
 PROMPT = """You help to find vehicle recalls. Below is a complaint from a driver.
 Write the one sentence that a recall notice would use for the most likely defect. Name the part, \
 how it fails, and what can happen. Do not name the vehicle. Do not add facts that the complaint \
@@ -10,14 +8,10 @@ does not support. Answer with the sentence only.
 Complaint: {question}"""
 
 
-def rewrite(chat, questions: list[str], at_once: int = 4) -> list[str]:
+def rewrite(chat, questions: list[str]) -> list[str]:
     """`chat` takes a prompt and returns the answer."""
-
-    def one(question):
-        return chat(PROMPT.format(question=question)).strip() or question
-
-    with ThreadPoolExecutor(at_once) as pool:
-        return list(pool.map(one, questions))
+    # One after the other. The free workspace allows about one question per second.
+    return [chat(PROMPT.format(question=text)).strip() or text for text in questions]
 
 
 def databricks_chat(model: str):
