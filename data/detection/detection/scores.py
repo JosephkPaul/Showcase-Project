@@ -5,6 +5,8 @@ safety agencies have the same problem and compare reports with each other. If 5%
 are about steering, a vehicle with 200 complaints should have about 10 about steering.
 """
 
+from dataclasses import dataclass
+
 import numpy as np
 from scipy.optimize import minimize
 from scipy.stats import gamma, nbinom
@@ -54,3 +56,33 @@ def cautious_ratio(
     """
     shape, rate = prior
     return gamma.ppf(0.05, shape + observed, scale=1 / (rate + expectation))
+
+
+def surge(history: History, month: int, prior: tuple[float, float]) -> np.ndarray:
+    """The last three months against the cell's own year before them, with the same caution."""
+    recent = history.window("complaints", month, 3).astype(float)
+    return cautious_ratio(recent, own_past(history, month), prior)
+
+
+def own_past(history: History, month: int) -> np.ndarray:
+    """Complaints in a normal three months, judged by the year before them.
+
+    The half complaint keeps cells without a past from having an expectation of zero.
+    """
+    earlier = history.window("complaints", month, 15) - history.window("complaints", month, 3)
+    return (earlier + 0.5) / 4
+
+
+@dataclass(frozen=True)
+class Priors:
+    mix: tuple[float, float]
+    past: tuple[float, float]
+
+
+def fit_priors(history: History, month: int) -> Priors:
+    year = history.window("complaints", month, 12)
+    recent = history.window("complaints", month, 3)
+    return Priors(
+        mix=fit_prior(year, expected(history, month)),
+        past=fit_prior(recent, own_past(history, month)),
+    )

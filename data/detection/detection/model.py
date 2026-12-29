@@ -6,14 +6,15 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 
 from detection.history import History
 from detection.replay import candidates
-from detection.scores import cautious_ratio, expected
+from detection.scores import Priors, cautious_ratio, expected, surge
 
 HORIZON = 12
 
 
-def features(history: History, month: int, prior: tuple[float, float]) -> pd.DataFrame:
+def features(history: History, month: int, priors: Priors) -> pd.DataFrame:
     """Everything here was public by the end of the month."""
     year = history.window("complaints", month, 12)
+    recent = history.window("complaints", month, 3)
     expectation = expected(history, month)
     cells = history.cells
     model_part = cells.groupby(["make", "model", "component_group"], sort=False).ngroup()
@@ -21,30 +22,32 @@ def features(history: History, month: int, prior: tuple[float, float]) -> pd.Dat
     siblings = np.bincount(model_part, recalled)[model_part] - recalled
     return pd.DataFrame(
         {
-            "last_3_months": history.window("complaints", month, 3),
+            "last_month": history.window("complaints", month, 1),
+            "last_3_months": recent,
             "last_12_months": year,
             "last_24_months": history.window("complaints", month, 24),
             "expected": expectation,
-            "cautious_ratio": cautious_ratio(year, expectation, prior),
-            "growth": (history.window("complaints", month, 6) * 2 + 1) / (year + 1),
+            "cautious_ratio": cautious_ratio(year, expectation, priors.mix),
+            "surge": surge(history, month, priors.past),
             "crashes": history.window("crashes", month, 12),
             "fires": history.window("fires", month, 12),
             "injured": history.window("injured", month, 12),
             "deaths": history.window("deaths", month, 12),
             "age": history.months[month].year - cells.model_year.to_numpy(dtype=float),
             "other_years": np.bincount(model_part, year)[model_part] - year,
+            "other_years_recent": np.bincount(model_part, recent)[model_part] - recent,
             "other_years_recalled": siblings,
             "part": cells.component_group.astype("category").cat.codes,
         }
     )
 
 
-def train(history: History, months: range, prior: tuple[float, float]):
+def train(history: History, months: range, priors: Priors):
     """Each example is a cell in a past month. The answer is whether a recall followed in a year."""
     rows, answers = [], []
     for month in months:
         use = candidates(history, month)
-        rows.append(features(history, month, prior)[use])
+        rows.append(features(history, month, priors)[use])
         answers.append(history.recall[use] <= month + HORIZON)
     model = HistGradientBoostingClassifier(
         learning_rate=0.05,

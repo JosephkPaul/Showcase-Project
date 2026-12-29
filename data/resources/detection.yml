@@ -17,4 +17,4 @@ resources:
           environment_key: detection
           spark_python_task:
             python_file: ../detection/main.py
-            parameters: [--catalog, "${var.catalog}", --years, "2023"]
+            parameters: [--catalog, "${var.catalog}", --years, "2019", "2020", "2021", "2022"]
