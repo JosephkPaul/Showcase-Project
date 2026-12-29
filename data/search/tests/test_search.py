@@ -1,7 +1,9 @@
+import re
+
 import numpy as np
 import pandas as pd
 
-from search.documents import vehicle_word
+from search.documents import RECALLS, WHO_AND_WHICH, vehicle_word
 from search.embed import as_questions, embed, places
 from search.judge import gain, judge
 from search.open_models import copy_files
@@ -39,6 +41,18 @@ def complaint(text, model="SRX", number="1"):
 
 def test_each_vehicle_is_one_word():
     assert vehicle_word(2014, "Ford", "F-150 ") == "2014_FORD_F_150"
+
+
+def test_the_text_of_a_recall_starts_with_the_failure():
+    def failure(defect):
+        return re.sub(WHO_AND_WHICH, "", defect, flags=re.DOTALL)
+
+    pin = "The hair pin can fail. It was repaired under recall 23V727. Dealers were told."
+    assert failure("Jayco, Inc. (Jayco) is recalling certain 2024 trailers.  " + pin) == pin
+    assert failure("VACTOR IS RECALLING CERTAIN CLEANERS.  THE PIN FAILS.") == "THE PIN FAILS."
+    one_sentence = "Ford is recalling certain vehicles because the pin can fail."
+    assert failure(one_sentence) == one_sentence
+    assert "{0,150}" in RECALLS.format(catalog="main")
 
 
 def test_recall_numbers_are_read_in_every_spelling():
