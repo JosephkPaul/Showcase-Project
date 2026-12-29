@@ -70,6 +70,7 @@ def build_server(store) -> MCPServer:
     server = MCPServer(
         "recall-radar-evidence",
         instructions="Public data of the US road safety agency NHTSA. Complaints are unverified.",
+        log_level="WARNING",
     )
 
     @server.tool()

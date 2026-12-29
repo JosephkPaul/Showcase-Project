@@ -77,6 +77,15 @@ async def investigate_all(graph, tools, model, cases, at_once: int) -> pd.DataFr
     return pd.concat([cases, pd.DataFrame(results, index=cases.index)], axis=1)
 
 
+def save(results: pd.DataFrame, way: str, options):
+    """Every single investigation can be looked up later, not only the averages."""
+    tested = {"tested_at": pd.Timestamp.now("UTC"), "llm": options.model, "part_of": options.part}
+    table = results.astype(str).assign(way=way, **tested)
+    path = f"{options.catalog}.ml.investigation_tests"
+    frame = spark.createDataFrame(table)
+    frame.write.mode("append").option("mergeSchema", "true").saveAsTable(path)
+
+
 async def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--catalog", required=True)
@@ -115,7 +124,7 @@ async def main():
                     )
                     scores = summary(results[way])
                     mlflow.log_metrics(scores)
-                    mlflow.log_table(results[way].astype(str), "investigations.json")
+                    save(results[way], way, options)
                 minutes = (time.monotonic() - begin) / 60
                 print(way, {k: round(v, 3) for k, v in scores.items()}, f"{minutes:.1f} min")
                 print(results[way].error.dropna().value_counts().head(3).to_string(), flush=True)
