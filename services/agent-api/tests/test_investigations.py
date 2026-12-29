@@ -1,0 +1,51 @@
+import json
+
+import pytest
+from fakes import WARNING, ScriptedModel, a_case, fake_server
+from fastapi.testclient import TestClient
+
+from app import investigations
+from app.main import app
+
+ASKED = WARNING.model_dump(mode="json")
+
+
+@pytest.fixture
+def ask(monkeypatch):
+    def send(*answers, body=ASKED):
+        monkeypatch.setattr(investigations, "evidence_server", lambda: fake_server([]))
+        monkeypatch.setattr(investigations, "chat_model", lambda: ScriptedModel(*answers))
+        return TestClient(app).post("/investigations", json=body)
+
+    return send
+
+
+def events(response) -> list[tuple[str, dict]]:
+    blocks = [block.splitlines() for block in response.text.strip().split("\n\n")]
+    lines = [dict(line.split(": ", 1) for line in block) for block in blocks]
+    return [(line["event"], json.loads(line["data"])) for line in lines]
+
+
+def test_every_step_is_reported_and_the_case_comes_with_its_sources(ask):
+    wrong = a_case(evidence=[{"complaint_id": "1", "words": "it burned down completely"}])
+    *steps, (kind, result) = events(ask(wrong, a_case()))
+    assert [step["found"] for _, step in steps] == [
+        "Read 2 complaints",
+        "Found 2 past recalls",
+        "Wrote draft 1",
+        "2 claims have no source",
+        "Wrote draft 2",
+        "Every claim has a source",
+    ]
+    assert kind == "case" and result["case"]["advice"] == "investigate"
+    assert result["complaints"]["2"] == "The engine died while turning left."
+
+
+def test_a_failure_is_reported_without_details(ask):
+    response = ask(*[RuntimeError("secret address")] * 3)
+    kind, result = events(response)[-1]
+    assert kind == "failed" and "secret" not in response.text
+
+
+def test_a_wrong_question_is_refused(ask):
+    assert ask(body=ASKED | {"model_year": 12}).status_code == 422

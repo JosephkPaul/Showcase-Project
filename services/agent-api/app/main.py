@@ -4,8 +4,11 @@ import os
 import psycopg
 from fastapi import FastAPI, HTTPException
 
+from app.investigations import router
+
 log = logging.getLogger(__name__)
 app = FastAPI(title="Recall Radar agent API")
+app.include_router(router)
 
 # Without limits, a database that never answers would leave the check hanging.
 CONNECT_SECONDS = 2

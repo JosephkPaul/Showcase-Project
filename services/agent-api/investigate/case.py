@@ -9,10 +9,10 @@ from pydantic import BaseModel, Field
 class Warning(BaseModel):
     """One line of the monthly list: this part of this vehicle looks suspicious."""
 
-    make: str
-    model: str
-    model_year: int
-    part: str
+    make: str = Field(max_length=50)
+    model: str = Field(max_length=50)
+    model_year: int = Field(ge=1950, le=2100)
+    part: str = Field(max_length=100)
     before: date = Field(description="Only what was known before this day may be used")
 
     @property

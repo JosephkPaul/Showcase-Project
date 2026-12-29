@@ -45,10 +45,33 @@ services:
       timeout: 3s
       retries: 24
 
+  # Reads the real data in Databricks, so it needs a sign-in: docs/stage-5-agents.md shows how.
+  # It starts only with: docker compose --profile live up --build
+  evidence:
+    build: services/evidence
+    profiles: [live]
+    environment:
+      DATABRICKS_HOST: ${DATABRICKS_HOST:-}
+      DATABRICKS_TOKEN: ${DATABRICKS_TOKEN:-}
+      DATABRICKS_WAREHOUSE_ID: ${DATABRICKS_WAREHOUSE_ID:-}
+      ALLOWED_HOSTS: evidence:8001
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8001/health/live', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
   agent-api:
     build: services/agent-api
     environment:
       DATABASE_URL: postgresql://recall:${POSTGRES_PASSWORD:-local-dev-only}@postgres:5432/recall_radar
+      EVIDENCE_URL: http://evidence:8001/mcp
+      DATABRICKS_HOST: ${DATABRICKS_HOST:-}
+      DATABRICKS_TOKEN: ${DATABRICKS_TOKEN:-}
+      # Any service with the interface of OpenAI works instead, such as Ollama on this computer.
+      MODEL_NAME: ${MODEL_NAME:-databricks-gpt-oss-120b}
+      MODEL_URL: ${MODEL_URL:-}
+      MODEL_KEY: ${MODEL_KEY:-not-needed}
     depends_on:
       postgres: { condition: service_healthy }
     healthcheck:

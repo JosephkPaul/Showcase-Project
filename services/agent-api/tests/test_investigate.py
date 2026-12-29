@@ -2,50 +2,16 @@ import asyncio
 from datetime import date
 
 import pytest
+from fakes import WARNING, ScriptedModel, a_case, fake_server
 from langchain.mcp import MCPAdapter
 from langchain_core.language_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
-from langchain_core.runnables import RunnableLambda
-from mcp.server import MCPServer
 
 from evaluation.ways import WAYS
-from investigate.case import Case, Quote, Warning
+from investigate.case import Quote
 from investigate.checks import problems, without_unproven
 from investigate.evidence import Evidence
-from investigate.graph import Context, Failure, build_graph, find_recalls
-
-WARNING = Warning(
-    make="FORD", model="FOCUS", model_year=2013, part="ENGINE", before=date(2024, 7, 1)
-)
-TEXTS = {"1": 'It "stalled" on the\nhighway at 60 mph.', "2": "The engine died while turning left."}
-
-
-def fake_server(asked: list) -> MCPServer:
-    server = MCPServer("fake")
-
-    @server.tool()
-    def count_complaints(
-        make: str, model: str, model_year: int, part: str, before: date
-    ) -> dict[str, list]:
-        asked.append((make, model_year, part, before))
-        return {"by_model_year": [{"model_year": 2013, "complaints": 2}]}
-
-    @server.tool()
-    def read_complaints(
-        make: str, part: str, before: date, words: list[str] | None = None, limit: int = 10
-    ) -> dict[str, list]:
-        asked.append((make, part, before, words))
-        return {"complaints": [{"complaint_id": k, "text": v} for k, v in TEXTS.items()]}
-
-    @server.tool()
-    def find_recalls(
-        failure: str, make: str, before: date, where: str = "this vehicle"
-    ) -> dict[str, list]:
-        asked.append((failure, where))
-        campaign = "20V001000" if where == "this vehicle" else "21V002000"
-        return {"recalls": [{"campaign": campaign, "text": "The engine may stall."}]}
-
-    return server
+from investigate.graph import Context, build_graph, find_recalls
 
 
 def with_evidence(work, asked: list | None = None):
@@ -55,36 +21,6 @@ def with_evidence(work, asked: list | None = None):
             return await work(evidence), evidence
 
     return asyncio.run(run())
-
-
-def a_case(**changes) -> Case:
-    quotes = [
-        Quote(complaint_id="1", words="stalled on the highway"),
-        Quote(complaint_id="2", words="engine died while turning"),
-    ]
-    values = {"failure": "The engine may stall.", "evidence": quotes, "recalls": [], "doubts": []}
-    return Case(**(values | {"advice": "investigate", "chance": 40} | changes))
-
-
-class ScriptedModel:
-    """Gives prepared answers, one after the other."""
-
-    def __init__(self, *cases):
-        self.cases = list(cases)
-        self.heard = []
-
-    def with_structured_output(self, schema):
-        def answer(messages):
-            self.heard.append(messages)
-            return Failure(failure="The engine may stall.") if schema is Failure else self.next()
-
-        return RunnableLambda(answer)
-
-    def next(self):
-        answer = self.cases.pop(0)
-        if isinstance(answer, Exception):
-            raise answer
-        return answer
 
 
 def test_the_model_does_not_see_the_vehicle_and_the_day_and_cannot_set_them():

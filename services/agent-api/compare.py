@@ -109,7 +109,7 @@ def prepare(options):
     mlflow.langchain.autolog()
     folder = f"/Volumes/{options.catalog}/ml/open_models/snowflake--snowflake-arctic-embed-s"
     store = DatabricksStore(
-        WorkspaceClient(), options.warehouse, question_embedder(folder), options.catalog
+        WorkspaceClient, options.warehouse, question_embedder(folder), options.catalog
     )
     cases = load_cases(spark, options.catalog, options.part, options.cases)
     print(f"{len(cases)} warnings, a recall followed {cases.recalled.sum()}", flush=True)

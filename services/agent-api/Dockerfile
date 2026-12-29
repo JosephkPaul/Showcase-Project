@@ -8,6 +8,7 @@ FROM python:3.13-slim
 WORKDIR /srv
 COPY --from=build /srv/.venv ./.venv
 COPY app ./app
+COPY investigate ./investigate
 ENV PATH="/srv/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 USER nobody
 EXPOSE 8000

@@ -66,10 +66,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker compose up --build --detach --wait --wait-timeout 300
+      # The evidence server starts here without a real sign-in, so it runs but cannot read data.
+      - run: docker compose --profile live up --build --detach --wait --wait-timeout 300
+        env:
+          DATABRICKS_HOST: https://databricks.example
+          DATABRICKS_TOKEN: not-a-real-token
+          DATABRICKS_WAREHOUSE_ID: none
       - name: Reach both services through the web address
         run: |
           curl --fail --silent --show-error http://127.0.0.1:3000/api/cases/health
           curl --fail --silent --show-error http://127.0.0.1:3000/api/agents/health
+      - name: The agents reach their tools
+        run: |
+          docker compose exec -T agent-api python - <<'EOF'
+          import asyncio, os
+          from langchain.mcp import MCPAdapter
+
+          async def names():
+              async with MCPAdapter(os.environ["EVIDENCE_URL"]) as adapter:
+                  return [tool.name for tool in await adapter.list_tools()]
+
+          assert asyncio.run(names()) == ["count_complaints", "read_complaints", "find_recalls"]
+          EOF
       - if: failure()
-        run: docker compose logs
+        run: docker compose --profile live logs

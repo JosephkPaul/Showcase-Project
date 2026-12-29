@@ -16,7 +16,7 @@ _limits: dict[str, InMemoryRateLimiter] = {}
 
 
 def chat_model(name: str | None = None, **settings) -> ChatOpenAI:
-    name = name or os.environ.get("MODEL_NAME", DEFAULT)
+    name = name or os.environ.get("MODEL_NAME") or DEFAULT
     limit = _limits.setdefault(name, InMemoryRateLimiter(requests_per_second=CALLS_PER_SECOND))
     url, key = os.environ.get("MODEL_URL"), os.environ.get("MODEL_KEY", "not-needed")
     if not url:

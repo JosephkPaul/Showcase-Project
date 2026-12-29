@@ -3,6 +3,7 @@
 import json
 import re
 from datetime import date
+from functools import cached_property
 
 COMPLAINTS = """
 WITH known AS (
@@ -51,12 +52,17 @@ def pattern(words: list[str] | None) -> str:
 
 
 class DatabricksStore:
-    def __init__(self, workspace, warehouse_id: str, embed, catalog="workspace", letters=900):
-        self.workspace = workspace
+    def __init__(self, connect, warehouse_id: str, embed, catalog="workspace", letters=900):
+        self.connect = connect
         self.warehouse_id = warehouse_id
         self.embed = embed
         self.catalog = catalog
         self.letters = letters
+
+    @cached_property
+    def workspace(self):
+        """Signs in with the first question. So the server also starts when Databricks is away."""
+        return self.connect()
 
     def query(self, statement: str, **values) -> list[dict]:
         """Values travel apart from the statement, so a value can never become a command."""
