@@ -25,6 +25,15 @@ class Context:
 
     evidence: Evidence
     model: object
+    # Takes over when the first model does not answer.
+    spare: object = None
+
+    async def ask(self, form: type[BaseModel], messages: list):
+        """Asks for an answer in a fixed form."""
+        asked = self.model.with_structured_output(form)
+        if self.spare:
+            asked = asked.with_fallbacks([self.spare.with_structured_output(form)])
+        return await asked.ainvoke(messages)
 
 
 class State(TypedDict, total=False):
@@ -49,18 +58,16 @@ async def look_up(state: State, runtime: Runtime[Context]) -> State:
 
 async def find_recalls(state: State, runtime: Runtime[Context]) -> State:
     """The language model only names the failure. Code decides what happens with it."""
-    evidence, model = runtime.context.evidence, runtime.context.model
+    evidence = runtime.context.evidence
     question = f"{prompts.shown(evidence.complaints)}\n\n{prompts.NAME_FAILURE}"
-    named = await model.with_structured_output(Failure).ainvoke(
-        [("system", prompts.ROLE), ("user", question)]
-    )
+    named = await runtime.context.ask(Failure, [("system", prompts.ROLE), ("user", question)])
     for where in ("other vehicles", "this vehicle"):
         await evidence.use("find_recalls", failure=named.failure[:500], where=where)
     return {}
 
 
 async def write(state: State, runtime: Runtime[Context]) -> State:
-    evidence, model = runtime.context.evidence, runtime.context.model
+    evidence = runtime.context.evidence
     found = prompts.findings(evidence, state["counts"], state["reports"])
     messages = [("system", prompts.ROLE), ("user", f"{found}\n\n{prompts.WRITE}")]
     if state.get("problems"):
@@ -69,7 +76,7 @@ async def write(state: State, runtime: Runtime[Context]) -> State:
             ("assistant", state["case"].model_dump_json()),
             ("user", f"{prompts.REPAIR}\n{listed}"),
         ]
-    case = await model.with_structured_output(Case).ainvoke(messages)
+    case = await runtime.context.ask(Case, messages)
     return {"case": case, "drafts": state["drafts"] + 1}
 
 

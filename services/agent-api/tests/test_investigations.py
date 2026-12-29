@@ -12,9 +12,10 @@ ASKED = WARNING.model_dump(mode="json")
 
 @pytest.fixture
 def ask(monkeypatch):
-    def send(*answers, body=ASKED):
+    def send(*answers, spare=(), body=ASKED):
+        models = [ScriptedModel(*script) for script in (answers, spare) if script]
         monkeypatch.setattr(investigations, "evidence_server", lambda: fake_server([]))
-        monkeypatch.setattr(investigations, "chat_model", lambda: ScriptedModel(*answers))
+        monkeypatch.setattr(investigations, "models_for_the_service", lambda: models)
         return TestClient(app).post("/investigations", json=body)
 
     return send
@@ -39,6 +40,11 @@ def test_every_step_is_reported_and_the_case_comes_with_its_sources(ask):
     ]
     assert kind == "case" and result["case"]["advice"] == "investigate"
     assert result["complaints"]["2"] == "The engine died while turning left."
+
+
+def test_a_second_model_takes_over_when_the_first_does_not_answer(ask):
+    kind, result = events(ask(TimeoutError(), spare=[a_case(chance=33)]))[-1]
+    assert kind == "case" and result["case"]["chance"] == 33
 
 
 def test_a_failure_is_reported_without_details(ask):

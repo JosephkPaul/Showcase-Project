@@ -8,8 +8,10 @@ from langchain_openai import ChatOpenAI
 
 # Its training data ends in June 2024. That is documented, so later recalls are a fair test.
 DEFAULT = "databricks-gpt-oss-120b"
+# The small sister of the first model. It is faster, and rarely busy at the same time.
+SPARE = "databricks-gpt-oss-20b"
 # An answer takes 2 to 10 seconds. Now and then a call hangs, and then it is faster to ask again.
-TIMEOUT = 30
+TIMEOUT = 25
 # The free workspace allows about one call per second for each model.
 CALLS_PER_SECOND = 0.8
 _limits: dict[str, InMemoryRateLimiter] = {}
@@ -23,6 +25,13 @@ def chat_model(name: str | None = None, **settings) -> ChatOpenAI:
         url, key = databricks()
     defaults = {"temperature": 0, "timeout": TIMEOUT, "max_retries": 6, "rate_limiter": limit}
     return ChatOpenAI(model=name, base_url=url, api_key=key, **(defaults | settings))
+
+
+def models_for_the_service() -> list[ChatOpenAI]:
+    """A person is waiting, so after two tries the second model takes over. A service of your own,
+    set with MODEL_URL, has no second model."""
+    first = chat_model(max_retries=1)
+    return [first] if os.environ.get("MODEL_URL") else [first, chat_model(SPARE, max_retries=1)]
 
 
 def databricks():

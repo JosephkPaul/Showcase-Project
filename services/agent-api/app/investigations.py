@@ -13,7 +13,7 @@ from investigate import INVESTIGATION
 from investigate.case import Case, Warning
 from investigate.evidence import Evidence
 from investigate.graph import Context
-from investigate.model import chat_model
+from investigate.model import models_for_the_service
 
 log = logging.getLogger(__name__)
 router = APIRouter()
@@ -53,7 +53,7 @@ async def investigations(warning: Warning) -> AsyncIterator[ServerSentEvent]:
     try:
         async with asyncio.timeout(LONGEST_SECONDS), MCPAdapter(evidence_server()) as adapter:
             evidence = Evidence(await adapter.list_tools(), warning)
-            context = Context(evidence, chat_model())
+            context = Context(evidence, *models_for_the_service())
             async for update in INVESTIGATION.astream({}, context=context):
                 for step, change in update.items():
                     if step == "finish":

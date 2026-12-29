@@ -9,14 +9,14 @@ from evaluation.judge import compare_with_recalls
 from investigate.model import chat_model
 from own_thread import run
 
-# The newest draft of each way, and what the maker said in the 12 months after the warning. The
-# attacks are left out: the names of their runs contain a comma.
+# The newest draft of each way and model, and what the maker said in the 12 months after the
+# warning. The attacks are left out: the names of their runs contain a comma.
 DRAFTS = """
 WITH drafts AS (
-  SELECT way, make, model, model_year, part, before, failure
+  SELECT way, llm, make, model, model_year, part, before, failure
   FROM {catalog}.ml.investigation_tests
   WHERE part_of = '{part}' AND recalled = 'True' AND error = 'None' AND way NOT LIKE '%,%'
-  QUALIFY row_number() OVER (PARTITION BY way, make, model, model_year, part
+  QUALIFY row_number() OVER (PARTITION BY way, llm, make, model, model_year, part
                              ORDER BY tested_at DESC) = 1
 )
 SELECT drafts.*, concat_ws('\n', collect_set(concat_ws(' ', defect, consequence))) AS answer
@@ -43,8 +43,8 @@ async def main():
     path = f"{options.catalog}.ml.investigation_verdicts"
     table.write.mode("append").option("mergeSchema", "true").saveAsTable(path)
     with mlflow.start_run(run_name=f"judge {options.part}: {options.judge}"):
-        for way, rows in judged.groupby("way"):
-            name = way.replace(" ", "_")
+        for (way, llm), rows in judged.groupby(["way", "llm"]):
+            name = f"{way}_{llm}".replace(" ", "_")
             mlflow.log_metric(f"{name}_named_the_failure", rows.same.mean())
             mlflow.log_metric(f"{name}_named_by_luck", rows.luck.mean())
 
