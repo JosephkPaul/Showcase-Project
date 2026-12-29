@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pandas as pd
 
-# "both" is the one in use. The other two and the rerankers did worse, see decision 14.
+# In use: "both", with a rewritten question and a filter, but without a reranker. See decision 14.
 WAYS = {"keywords": "FULL_TEXT", "meaning": "ANN", "both": "HYBRID"}
 
 # A reranker looks at this many texts. It needs almost 0.1 seconds for each of them.

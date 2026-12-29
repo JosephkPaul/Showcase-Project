@@ -64,6 +64,12 @@ resources:
               - --experiment=${resources.experiments.search_runs.name}
               - --model=snowflake/snowflake-arctic-embed-s
               - --part=choose
-              - --rerankers
-              - Xenova/ms-marco-MiniLM-L-6-v2
-              - jinaai/jina-reranker-v1-turbo-en
+              - --rewriter=databricks-qwen3-next-80b-a3b-instruct
+              - --words
+              - own words
+              - rewritten
+              - --where
+              - this vehicle
+              - other vehicles
+              # For re-ranking as well, which takes about 30 minutes more, add --rerankers with
+              # Xenova/ms-marco-MiniLM-L-6-v2 and jinaai/jina-reranker-v1-turbo-en

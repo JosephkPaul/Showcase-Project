@@ -18,7 +18,7 @@ A small model runs on a normal processor. It also makes the search independent o
 
 ## Which model
 
-Six open models read the same 300 real questions from [decision 12](0012-real-questions-with-known-answers.md) and a sample of 2,000 recalls. The two measures belong to the two questions of an investigator, which [decision 14](0014-filter-first-then-words-and-meaning.md) explains. Every question was compared with every text, without a search index, so only the model made the difference.
+Six open models read the same 300 real questions from [decision 12](0012-real-questions-with-known-answers.md) and a sample of 2,000 recalls. The two measures belong to the two questions of an investigator, which [decision 14](0014-filter-rewrite-then-search-both-ways.md) explains. Every question was compared with every text, without a search index, so only the model made the difference.
 
 | Model | This vehicle: right recall first | Other vehicles: same part | Texts per second |
 | --- | --- | --- | --- |
