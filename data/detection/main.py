@@ -13,7 +13,6 @@ from detection.model import HORIZON, examples, features, reasons, risk_model
 from detection.replay import candidates
 from detection.scores import fit_priors
 
-
 MONTHLY = """
 SELECT make, model, model_year, component_group, month, sum(complaints) AS complaints,
        sum(crashes) AS crashes, sum(fires) AS fires, sum(injured) AS injured, sum(deaths) AS deaths

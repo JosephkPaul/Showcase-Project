@@ -3,7 +3,13 @@ name = "detection"
 version = "0.1.0"
 description = "Finds unusual complaint patterns and replays them against real recalls"
 requires-python = ">=3.12"
-dependencies = ["numpy>=2", "pandas>=2.2,<4", "scikit-learn>=1.10,<2", "scipy>=1.14"]
+dependencies = [
+    "mlflow>=3.19,<4",
+    "numpy>=2",
+    "pandas>=2.2,<4",
+    "scikit-learn>=1.10,<2",
+    "scipy>=1.14",
+]
 
 [dependency-groups]
 dev = ["pytest>=9.2,<10", "ruff>=0.17,<1"]
