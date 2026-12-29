@@ -13,6 +13,7 @@ resources:
           spec:
             environment_version: "4"
             dependencies:
+              - databricks-sdk>=0.60
               - mlflow>=3.19,<4
               - pandas>=2.2,<4
               - scikit-learn>=1.10,<2
@@ -27,6 +28,17 @@ resources:
             parameters:
               - --catalog=${var.catalog}
               - --experiment=${resources.experiments.part_reader_runs.name}
+        - task_key: serve
+          depends_on:
+            - task_key: train
+          environment_key: part_reader
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../part_reader/serve.py
+            parameters:
+              - --catalog=${var.catalog}
+              - --endpoint=recall-radar-part-reader
 
     part_reader_compare:
       name: recall-radar-part-reader-compare

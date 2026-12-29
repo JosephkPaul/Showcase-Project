@@ -34,4 +34,3 @@ resources:
               - "2021"
               - "2022"
               - --replay-only
-              - --without-suggested-parts
