@@ -53,8 +53,10 @@ resources:
             parameters:
               - --catalog=${var.catalog}
               - --experiment=${resources.experiments.part_reader_runs.name}
+              # The language model needs 7 minutes for 5,000 rows. Add "language" to try it.
               - --ways
+              - words
               - cnn
               - --rows
               - "5000"
-              - "400000"
+              - "50000"

@@ -44,12 +44,337 @@
         "ORDER BY complaints_before DESC\n",
         "LIMIT 10\n"
       ]
+    },
+    {
+      "name": "ways",
+      "displayName": "How each way of ranking did",
+      "queryLines": [
+        "SELECT CASE way\n",
+        "    WHEN 'chance' THEN 'Random pick'\n",
+        "    WHEN 'count' THEN 'Most complaints'\n",
+        "    WHEN 'growth' THEN 'Fastest growth'\n",
+        "    WHEN 'ratio' THEN 'More than similar vehicles'\n",
+        "    WHEN 'surge' THEN 'Jump against its own past'\n",
+        "    WHEN 'trees' THEN 'Decision trees'\n",
+        "    WHEN 'model' THEN 'Recall Radar model'\n",
+        "  END AS ranking, avg(precision) AS right_share, avg(caught) AS caught_share\n",
+        "FROM gold.replay_results\n",
+        "GROUP BY way\n"
+      ]
+    },
+    {
+      "name": "now",
+      "displayName": "Current warnings",
+      "queryLines": [
+        "SELECT concat_ws(' ', model_year, make, model) AS vehicle, component_group, chance,\n",
+        "  last_3_months, last_12_months, array_join(reasons, '; ') AS reasons, month\n",
+        "FROM gold.warnings\n",
+        "ORDER BY chance DESC\n",
+        "LIMIT 50\n"
+      ]
+    },
+    {
+      "name": "named",
+      "displayName": "Facts about the warnings",
+      "queryLines": [
+        "SELECT (SELECT count(*) FROM gold.suggested_parts) AS named_by_model,\n",
+        "  (SELECT avg(precision) FROM gold.replay_results WHERE way = 'model') AS right_share,\n",
+        "  (SELECT concat(min(year), ' and ', max(year)) FROM gold.replay_results) AS years\n"
+      ]
     }
   ],
   "pages": [
     {
+      "name": "warnings",
+      "displayName": "Early warning",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "warning_intro",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# What is worth a closer look now?\n",
+                "\n",
+                "A high place means that the complaints look like those that came before past recalls. It does not mean that the vehicle is defective. Most warnings are not followed by a recall within a year."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "right",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "named",
+                  "fields": [
+                    {
+                      "name": "right_share",
+                      "expression": "`right_share`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "right_share",
+                  "displayName": "Warnings that were right",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Warnings that were right",
+                "showDescription": true,
+                "description": "Recalled within 12 months, in the replay of past years"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "named_parts",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "named",
+                  "fields": [
+                    {
+                      "name": "named_by_model",
+                      "expression": "`named_by_model`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "named_by_model",
+                  "displayName": "Complaints given a part",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Complaints given a part",
+                "showDescription": true,
+                "description": "Filed without a part, named by the text model"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "ways_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ways",
+                  "fields": [
+                    {
+                      "name": "ranking",
+                      "expression": "`ranking`"
+                    },
+                    {
+                      "name": "right_share",
+                      "expression": "`right_share`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "right_share",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Warnings followed by a recall within 12 months",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "ranking",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "Way of ranking"
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "How often was each way of ranking right?",
+                "showDescription": true,
+                "description": "Replay of past years with 20 warnings a month, using only what was known then"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "now_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "now",
+                  "fields": [
+                    {
+                      "name": "vehicle",
+                      "expression": "`vehicle`"
+                    },
+                    {
+                      "name": "component_group",
+                      "expression": "`component_group`"
+                    },
+                    {
+                      "name": "chance",
+                      "expression": "`chance`"
+                    },
+                    {
+                      "name": "last_3_months",
+                      "expression": "`last_3_months`"
+                    },
+                    {
+                      "name": "last_12_months",
+                      "expression": "`last_12_months`"
+                    },
+                    {
+                      "name": "reasons",
+                      "expression": "`reasons`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "vehicle",
+                    "displayName": "Vehicle",
+                    "type": "string"
+                  },
+                  {
+                    "fieldName": "component_group",
+                    "displayName": "Part",
+                    "type": "string"
+                  },
+                  {
+                    "fieldName": "chance",
+                    "displayName": "Estimated chance of a recall in 12 months",
+                    "type": "float",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "last_3_months",
+                    "displayName": "Complaints, 3 months",
+                    "type": "integer"
+                  },
+                  {
+                    "fieldName": "last_12_months",
+                    "displayName": "Complaints, 12 months",
+                    "type": "integer"
+                  },
+                  {
+                    "fieldName": "reasons",
+                    "displayName": "What raised it most",
+                    "type": "string"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Highest places now, without a recall for this part so far"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 10
+          }
+        }
+      ]
+    },
+    {
       "name": "overview",
-      "displayName": "Overview",
+      "displayName": "Before past recalls",
       "pageType": "PAGE_TYPE_CANVAS",
       "layout": [
         {
@@ -109,7 +434,7 @@
                 "showTitle": true,
                 "title": "Vehicle complaints",
                 "showDescription": true,
-                "description": "Received since January 2020"
+                "description": "Received since January 2015"
               }
             }
           },
@@ -159,7 +484,7 @@
                 "showTitle": true,
                 "title": "First recalls",
                 "showDescription": true,
-                "description": "Of a vehicle and part, since January 2021"
+                "description": "Of a vehicle and part, since January 2016"
               }
             }
           },
@@ -404,7 +729,7 @@
                   },
                   {
                     "fieldName": "months_of_warning",
-                    "displayName": "Months since first complaint",
+                    "displayName": "Months from first complaint to recall",
                     "type": "integer"
                   }
                 ]
