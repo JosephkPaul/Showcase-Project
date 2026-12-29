@@ -1,0 +1,8 @@
+:root { font-family: system-ui, sans-serif; color: #1c2430; background: #f6f7f9; }
+main { max-width: 40rem; margin: 4rem auto; padding: 0 1rem; }
+ul { list-style: none; padding: 0; }
+li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem; margin-bottom: 0.5rem; background: #fff; border: 1px solid #d9dee5; border-radius: 8px; }
+li p { margin: 0.25rem 0 0; color: #55606e; }
+.status { font-weight: 600; white-space: nowrap; }
+.up { color: #17693a; }
+.down { color: #b3261e; }

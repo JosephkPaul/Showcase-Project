@@ -19,3 +19,6 @@ build/
 .DS_Store
 Thumbs.db
 *.log
+target/
+.pytest_cache/
+.ruff_cache/

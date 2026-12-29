@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: case-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        # Ready means "can do its job", so this includes the database.
+        readiness:
+          include: readinessState,db
