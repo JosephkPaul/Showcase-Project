@@ -1,0 +1,22 @@
+resources:
+  jobs:
+    part_reader:
+      name: recall-radar-part-reader
+      max_concurrent_runs: 1
+      environments:
+        - environment_key: part_reader
+          spec:
+            environment_version: "4"
+            dependencies:
+              - --extra-index-url https://download.pytorch.org/whl/cpu
+              - numpy>=2
+              - pandas>=2.2,<4
+              - scikit-learn>=1.5
+              - torch>=2.6
+              - transformers>=4.50
+      tasks:
+        - task_key: train
+          environment_key: part_reader
+          spark_python_task:
+            python_file: ../part_reader/main.py
+            parameters: [--catalog, "${var.catalog}", --network-examples, "5000"]
