@@ -29,8 +29,6 @@ resources:
               - --catalog=${var.catalog}
               - --experiment=${resources.experiments.detection_runs.name}
               - --years
-              - "2019"
-              - "2020"
-              - "2021"
-              - "2022"
-              - --replay-only
+              # The models were chosen on 2019 to 2022. These two years are the final test.
+              - "2024"
+              - "2025"
