@@ -20,12 +20,11 @@ def expected(history: History, month: int, length: int = 12) -> np.ndarray:
     Old cars have other problems than new ones, so vehicles are compared within their age group.
     """
     counts = history.window("complaints", month, length).astype(float)
-    cells = history.cells
-    age = history.months[month].year - cells.model_year.to_numpy(dtype=float)
+    age = history.months[month].year - history.cells.model_year.to_numpy(dtype=float)
     age_group = np.digitize(age, [3, 7, 12])
 
-    vehicle = cells.groupby(VEHICLE, sort=False).ngroup().to_numpy()
-    part = cells.component_group.astype("category").cat.codes.to_numpy()
+    vehicle = history.group(*VEHICLE)
+    part = history.group("component_group")
     per_vehicle = np.bincount(vehicle, counts)[vehicle]
     stratum = age_group * (part.max() + 1) + part
     per_part = np.bincount(stratum, counts)[stratum]

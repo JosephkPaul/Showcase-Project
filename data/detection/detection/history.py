@@ -1,6 +1,6 @@
 """Complaint counts as a grid: one row per vehicle and part, one column per month."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
@@ -17,6 +17,13 @@ class History:
     counts: dict[str, np.ndarray]
     # The month of the first recall as a column number. Cells without a recall get infinity.
     recall: np.ndarray
+    _groups: dict[tuple, np.ndarray] = field(default_factory=dict)
+
+    def group(self, *columns: str) -> np.ndarray:
+        """A number for each cell. Cells with the same values in these columns share it."""
+        if columns not in self._groups:
+            self._groups[columns] = self.cells.groupby(list(columns), sort=True).ngroup().to_numpy()
+        return self._groups[columns]
 
     def window(self, measure: str, month: int, length: int) -> np.ndarray:
         """The total over the last months, up to and including this month. Never later."""

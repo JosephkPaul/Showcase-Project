@@ -16,15 +16,14 @@ def features(history: History, month: int, priors: Priors) -> pd.DataFrame:
     year = history.window("complaints", month, 12)
     recent = history.window("complaints", month, 3)
     expectation = expected(history, month)
-    cells = history.cells
-    model_part = cells.groupby(["make", "model", "component_group"], sort=False).ngroup()
+    model_part = history.group("make", "model", "component_group")
     recalled = history.recall <= month
     lately = recalled & (history.recall > month - 24)
     active = history.window("complaints", month, 24) > 0
 
     def recall_rate(*columns):
         """The share of cells like this one that were recalled in the last two years."""
-        group = cells.groupby(list(columns), sort=False).ngroup()
+        group = history.group(*columns)
         return np.bincount(group, lately)[group] / (np.bincount(group, active)[group] + 5)
 
     return pd.DataFrame(
@@ -40,7 +39,7 @@ def features(history: History, month: int, priors: Priors) -> pd.DataFrame:
             "fires": history.window("fires", month, 12),
             "injured": history.window("injured", month, 12),
             "deaths": history.window("deaths", month, 12),
-            "age": history.months[month].year - cells.model_year.to_numpy(dtype=float),
+            "age": history.months[month].year - history.cells.model_year.to_numpy(dtype=float),
             "other_years": np.bincount(model_part, year)[model_part] - year,
             "other_years_recent": np.bincount(model_part, recent)[model_part] - recent,
             "other_years_recalled": np.bincount(model_part, recalled)[model_part],
@@ -48,7 +47,7 @@ def features(history: History, month: int, priors: Priors) -> pd.DataFrame:
             "make_recalls": recall_rate("make"),
             "make_part_recalls": recall_rate("make", "component_group"),
             "part_recalls": recall_rate("component_group"),
-            "part": cells.component_group.astype("category").cat.codes,
+            "part": history.group("component_group"),
         }
     )
 
