@@ -8,8 +8,8 @@ import pandas as pd
 
 WAYS = {"keywords": "FULL_TEXT", "meaning": "ANN", "both": "HYBRID"}
 
-# A reranker looks at this many texts. More are slower and seldom hold the answer.
-CANDIDATES = 30
+# A reranker looks at this many texts. It needs almost 0.1 seconds for each of them.
+CANDIDATES = 20
 
 
 def only_this_vehicle(vehicle: str) -> dict:

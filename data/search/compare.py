@@ -23,7 +23,8 @@ def main():
     parser.add_argument("--experiment", required=True)
     parser.add_argument("--model", required=True)
     parser.add_argument("--ways", nargs="+", choices=WAYS, default=list(WAYS))
-    parser.add_argument("--rerankers", nargs="*", default=[], help="Try these on every way")
+    parser.add_argument("--rerankers", nargs="*", default=[])
+    parser.add_argument("--rerank-way", choices=WAYS, default="meaning")
     parser.add_argument("--rewriter", help="Also try questions rewritten by this language model")
     parser.add_argument("--part", choices=["choose", "final"], default="choose")
     parser.add_argument("--questions", type=int, default=300)
@@ -47,7 +48,11 @@ def main():
     embedder = Embedder(options.model, folder)
     numbers = {name: embedder.questions(asked) for name, asked in texts.items()}
 
-    rerankers = {None: None} | {name: Reranker(name, folder) for name in options.rerankers}
+    setups = [(way, way, None) for way in options.ways] + [
+        (f"{options.rerank_way}, then {name.split('/')[1]}", options.rerank_way, name)
+        for name in options.rerankers
+    ]
+    rerankers = {name: Reranker(name, folder) for name in options.rerankers}
 
     client = AISearchClient(disable_notice=True)
     index = client.get_index(options.endpoint, f"{options.catalog}.gold.recalls_index")
@@ -60,11 +65,8 @@ def main():
                 "model": options.model,
             }
         )
-        for words, way, reranker, know_vehicle in product(
-            texts, options.ways, rerankers, (False, True)
-        ):
-            ranking = f"{way}, then {reranker.split('/')[1]}" if reranker else way
-            name = f"{ranking} | {words} | {'vehicle known' if know_vehicle else 'words only'}"
+        for words, (setup, way, reranker), know_vehicle in product(texts, setups, (False, True)):
+            name = f"{setup} | {words} | {'vehicle known' if know_vehicle else 'words only'}"
             tried[name] = try_way(
                 index,
                 questions,
@@ -72,27 +74,21 @@ def main():
                 numbers[words],
                 way,
                 know_vehicle,
-                rerankers[reranker],
+                rerankers.get(reranker),
             )
             result = judge(tried[name])
             print(name, {k: round(v, 3) for k, v in result.items()}, flush=True)
             with mlflow.start_run(run_name=name, nested=True):
-                mlflow.log_params({"way": ranking, "words": words, "vehicle": know_vehicle})
+                mlflow.log_params({"way": setup, "words": words, "vehicle": know_vehicle})
                 mlflow.log_metrics(result)
+        places = pd.DataFrame({name: table.place for name, table in tried.items()})
+        mlflow.log_table(places.assign(**texts, answer=questions.answer), "places.json")
 
     for new, old in product(tried, tried):
         if new != old and new.split(" | ")[2] == old.split(" | ")[2]:
             low, high = gain(tried[new], tried[old], TOP[new.split(" | ")[2]])
             if low > 0:
                 print(f"{new} is better than {old}: {low:+.3f} to {high:+.3f}")
-
-    places = pd.concat(
-        [t.assign(way=name, question=questions.question) for name, t in tried.items()]
-    )
-    table = f"{options.catalog}.gold.search_trials_{options.part}"
-    frame = spark.createDataFrame(places)
-    frame.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(table)
-    spark.sql(f"COMMENT ON TABLE {table} IS 'Where each way to search put the right recall'")
 
 
 if __name__ == "__main__":

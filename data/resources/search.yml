@@ -33,7 +33,7 @@ resources:
     search_comparison:
       name: recall-radar-search-comparison
       description: Compares embedding models and ways to search on real questions
-      max_concurrent_runs: 1
+      max_concurrent_runs: 4
       environments: *environments
       tasks:
         - task_key: models
