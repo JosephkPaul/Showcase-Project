@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 
 from search.documents import vehicle_word
+from search.embed import as_questions, places
 from search.judge import gain, judge
 from search.questions import make_questions, named_recalls, split, without_the_answer
 from search.rewrite import rewrite
@@ -81,23 +82,41 @@ class FakeIndex:
         return {"result": {"data_array": [["20V111000", 0.9], ["21V473000", 0.8]]}}
 
 
+def test_each_way_sends_words_or_meaning_or_both():
+    index = FakeIndex()
+    for way in WAYS:
+        assert find(index, "loose wheels", [0.5], way) == ["20V111000", "21V473000"]
+    sent = [("query_text" in call, "query_vector" in call) for call in index.calls]
+    assert sent == [(True, False), (False, True), (True, True), (True, True)]
+
+
 def test_the_vehicle_becomes_a_filter():
     index = FakeIndex()
-    assert find(index, "loose wheels", "both", "2011_CADILLAC_SRX") == ["20V111000", "21V473000"]
-    assert index.calls[0]["filters"] == {"vehicles LIKE": "2011_CADILLAC_SRX"}
-    find(index, "loose wheels", "keywords")
-    assert index.calls[1]["filters"] is None
+    find(index, "loose wheels", [0.5], "both", "2011_CADILLAC_SRX")
+    find(index, "loose wheels", [0.5], "both")
+    assert [c["filters"] for c in index.calls] == [{"vehicles LIKE": "2011_CADILLAC_SRX"}, None]
 
 
 def test_every_way_reports_the_place_of_the_right_recall():
-    questions = pd.DataFrame(
-        {"question": ["a", "b"], "vehicle": "V", "answer": ["21V473000", "19V000000"]}
-    )
+    questions = pd.DataFrame({"vehicle": "V", "answer": ["21V473000", "19V000000"]})
     for way in WAYS:
-        tried = try_way(FakeIndex(), questions, way, know_vehicle=True)
+        tried = try_way(FakeIndex(), questions, ["a", "b"], [[1], [2]], way, know_vehicle=True)
         assert tried.place.tolist() == [2, np.inf]
         assert judge(tried)["in_top_5"] == 0.5
         assert judge(tried)["mean_reciprocal_rank"] == 0.25
+
+
+def test_exact_search_finds_the_place_among_the_allowed_texts():
+    questions = np.array([[1.0, 0.0]])
+    texts = np.array([[1.0, 0.0], [0.6, 0.8], [0.0, 1.0]])
+    assert places(questions, texts, np.array([1])).tolist() == [2]
+    allowed = np.array([[False, True, True]])
+    assert places(questions, texts, np.array([1]), allowed).tolist() == [1]
+
+
+def test_only_some_models_need_an_instruction():
+    assert as_questions("BAAI/bge-small-en-v1.5", ["why?"])[0].startswith("Represent this")
+    assert as_questions("ibm-granite/granite-embedding-small-english-r2", ["why?"]) == ["why?"]
 
 
 def test_questions_are_rewritten_in_order_and_kept_if_the_model_is_silent():

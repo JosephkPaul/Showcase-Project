@@ -22,38 +22,37 @@ def only_this_vehicle(vehicle: str) -> dict:
     return {"vehicles LIKE": vehicle}
 
 
-def find(index, question: str, way: str, vehicle: str | None = None, most: int = 10) -> list[str]:
-    """The numbers of the best recalls, best first."""
+def find(
+    index, question: str, numbers, way: str, vehicle: str | None = None, most: int = 10
+) -> list[str]:
+    """The numbers of the best recalls, best first. `numbers` is the meaning of the question."""
+    asked = {}
+    if way != "meaning":
+        asked["query_text"] = question
+    if way != "keywords":
+        asked["query_vector"] = [float(n) for n in numbers]
     answer = index.similarity_search(
-        query_text=question,
         columns=["campaign"],
         num_results=most,
         filters=only_this_vehicle(vehicle) if vehicle else None,
         disable_notice=True,
+        **asked,
         **WAYS[way],
     )
     return [row[0] for row in answer["result"].get("data_array") or []]
 
 
 def try_way(
-    index,
-    questions: pd.DataFrame,
-    way: str,
-    know_vehicle: bool,
-    words: str = "question",
-    at_once: int = 4,
+    index, questions: pd.DataFrame, texts, numbers, way: str, know_vehicle: bool, at_once: int = 4
 ) -> pd.DataFrame:
-    """The place of the right recall for each question, and how long each search took.
+    """The place of the right recall for each question, and how long each search took."""
 
-    `words` names the column to search with: the driver's own words or a rewritten version.
-    """
-
-    def one(row):
+    def one(question, text, its_numbers):
         begin = time.perf_counter()
-        found = find(index, getattr(row, words), way, row.vehicle if know_vehicle else None)
+        found = find(index, text, its_numbers, way, question.vehicle if know_vehicle else None)
         took = time.perf_counter() - begin
-        return (found.index(row.answer) + 1 if row.answer in found else np.inf), took
+        return (found.index(question.answer) + 1 if question.answer in found else np.inf), took
 
     with ThreadPoolExecutor(at_once) as pool:
-        places, times = zip(*pool.map(one, questions.itertuples()), strict=True)
+        places, times = zip(*pool.map(one, questions.itertuples(), texts, numbers), strict=True)
     return pd.DataFrame({"answer": questions.answer, "place": places, "seconds": times})

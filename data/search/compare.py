@@ -8,9 +8,9 @@ import pandas as pd
 from databricks.ai_search.client import AISearchClient
 from databricks.sdk.runtime import spark
 
-from build import index_name
+from search.embed import Embedder
 from search.judge import gain, judge
-from search.questions import QUERY, make_questions, split
+from search.questions import load_questions
 from search.rewrite import databricks_chat, rewrite
 from search.ways import WAYS, try_way
 
@@ -20,7 +20,7 @@ def main():
     parser.add_argument("--catalog", required=True)
     parser.add_argument("--endpoint", required=True)
     parser.add_argument("--experiment", required=True)
-    parser.add_argument("--models", nargs="+", required=True)
+    parser.add_argument("--model", required=True)
     parser.add_argument("--ways", nargs="+", choices=WAYS, default=list(WAYS))
     parser.add_argument("--rewriter", help="Also try questions rewritten by this language model")
     parser.add_argument("--part", choices=["choose", "final"], default="choose")
@@ -28,46 +28,47 @@ def main():
     options = parser.parse_args()
     mlflow.set_experiment(options.experiment)
 
-    complaints = spark.sql(QUERY.format(catalog=options.catalog)).toPandas()
     documents = spark.table(f"{options.catalog}.gold.recall_documents").toPandas()
-    choose, final = split(make_questions(complaints, documents))
-    print(f"{len(complaints)} complaints, {len(choose)} questions to choose, {len(final)} final")
-    questions = {"choose": choose, "final": final}[options.part].head(options.questions).copy()
-    words = ["question"]
+    choose, final = load_questions(spark, options.catalog, documents)
+    print(f"{len(choose)} questions to choose, {len(final)} for the final test")
+    questions = {"choose": choose, "final": final}[options.part].head(options.questions)
+
+    texts = {"own words": questions.question.tolist()}
     if options.rewriter:
-        rewritten = rewrite(databricks_chat(options.rewriter), questions.question.tolist())
-        questions["rewritten"] = rewritten
-        questions["both_texts"] = questions.question + " " + questions.rewritten
-        words += ["rewritten", "both_texts"]
-    print(questions.head(3).to_dict("records"))
+        rewritten = rewrite(databricks_chat(options.rewriter), texts["own words"])
+        texts["rewritten"] = rewritten
+        texts["own words and rewritten"] = [
+            f"{old} {new}" for old, new in zip(texts["own words"], rewritten, strict=True)
+        ]
+        print(texts["own words and rewritten"][:3])
+    embedder = Embedder(options.model)
+    numbers = {name: embedder.questions(asked) for name, asked in texts.items()}
 
     client = AISearchClient(disable_notice=True)
+    index = client.get_index(options.endpoint, f"{options.catalog}.gold.recalls_index")
     tried = {}
     with mlflow.start_run(run_name=f"search, {options.part}"):
-        mlflow.log_params({"questions": len(questions), "recalls": questions.answer.nunique()})
-        for model, way, asked, know_vehicle in product(
-            options.models, options.ways, words, (False, True)
-        ):
-            # Keyword search does not use the embeddings, so one index is enough.
-            if way == "keywords" and model != options.models[0]:
-                continue
-            index = client.get_index(options.endpoint, index_name(options.catalog, model))
-            name = f"{way} | {model.removeprefix('databricks-')} | {asked} | "
-            name += "vehicle known" if know_vehicle else "words only"
-            tried[name] = try_way(index, questions, way, know_vehicle, asked)
+        mlflow.log_params(
+            {
+                "questions": len(questions),
+                "recalls": questions.answer.nunique(),
+                "model": options.model,
+            }
+        )
+        for words, way, know_vehicle in product(texts, options.ways, (False, True)):
+            name = f"{way} | {words} | {'vehicle known' if know_vehicle else 'words only'}"
+            tried[name] = try_way(index, questions, texts[words], numbers[words], way, know_vehicle)
             result = judge(tried[name])
             print(name, {k: round(v, 3) for k, v in result.items()}, flush=True)
             with mlflow.start_run(run_name=name, nested=True):
-                mlflow.log_params(
-                    {"way": way, "model": model, "words": asked, "vehicle": know_vehicle}
-                )
+                mlflow.log_params({"way": way, "words": words, "vehicle": know_vehicle})
                 mlflow.log_metrics(result)
 
-    simplest = list(tried)[:2]
-    for name in tried:
-        start = simplest[name.endswith("vehicle known")]
-        low, high = gain(tried[name], tried[start])
-        print(f"{name} minus {start}: {low:+.3f} to {high:+.3f}")
+    for new, old in product(tried, tried):
+        if new != old and new.split(" | ")[2] == old.split(" | ")[2]:
+            low, high = gain(tried[new], tried[old])
+            if low > 0:
+                print(f"{new} is better than {old}: {low:+.3f} to {high:+.3f}")
 
     places = pd.concat(
         [t.assign(way=name, question=questions.question) for name, t in tried.items()]

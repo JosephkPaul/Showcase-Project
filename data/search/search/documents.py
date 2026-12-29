@@ -21,21 +21,39 @@ GROUP BY campaign
 CREATE = """
 CREATE TABLE IF NOT EXISTS {catalog}.gold.recall_documents (
   campaign STRING NOT NULL PRIMARY KEY, text STRING, parts STRING, vehicles STRING,
-  reported_date DATE
+  reported_date DATE,
+  embedding ARRAY<FLOAT> COMMENT 'The meaning of the text as numbers',
+  embedded_by STRING COMMENT 'The model that made the numbers'
 )
 COMMENT 'One searchable text for each vehicle recall'
 TBLPROPERTIES (delta.enableRowTracking = true)
 """
 
-# Only new and changed recalls are written, so only those need new embeddings.
+# Only new and changed recalls are written. A changed text loses its numbers and gets new ones.
 MERGE = f"""
 MERGE INTO {{catalog}}.gold.recall_documents AS old
 USING ({RECALLS}) AS new
 ON old.campaign = new.campaign
 WHEN MATCHED AND struct(old.text, old.parts, old.vehicles, old.reported_date)
-  IS DISTINCT FROM struct(new.text, new.parts, new.vehicles, new.reported_date) THEN UPDATE SET *
-WHEN NOT MATCHED THEN INSERT *
+  IS DISTINCT FROM struct(new.text, new.parts, new.vehicles, new.reported_date)
+  THEN UPDATE SET text = new.text, parts = new.parts, vehicles = new.vehicles,
+    reported_date = new.reported_date,
+    embedded_by = CASE WHEN old.text = new.text THEN old.embedded_by END
+WHEN NOT MATCHED THEN INSERT (campaign, text, parts, vehicles, reported_date)
+  VALUES (new.campaign, new.text, new.parts, new.vehicles, new.reported_date)
 WHEN NOT MATCHED BY SOURCE THEN DELETE
+"""
+
+TO_EMBED = """
+SELECT campaign, text FROM {catalog}.gold.recall_documents
+WHERE embedded_by IS DISTINCT FROM '{model}'
+"""
+
+SAVE_EMBEDDINGS = """
+MERGE INTO {catalog}.gold.recall_documents AS old
+USING new_embeddings AS new
+ON old.campaign = new.campaign
+WHEN MATCHED THEN UPDATE SET embedding = new.embedding, embedded_by = '{model}'
 """
 
 

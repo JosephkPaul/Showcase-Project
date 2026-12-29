@@ -13,6 +13,7 @@ resources:
             environment_version: "4"
             dependencies:
               - databricks-ai-search>=0.85,<1
+              - fastembed>=0.10,<1
               - mlflow>=3.19,<4
               - numpy>=2
               - pandas>=2.2,<4
@@ -26,16 +27,31 @@ resources:
             parameters:
               - --catalog=${var.catalog}
               - --endpoint=recall-radar
-              - --models
-              - databricks-gte-large-en
-              - databricks-qwen3-embedding-0-6b
+              - --model=BAAI/bge-small-en-v1.5
+    # Not part of the regular work. These two tasks show how the choices were made.
+    # Run one of them with: databricks bundle run search_comparison --only models
     search_comparison:
       name: recall-radar-search-comparison
-      description: Tries each way to search on real questions with known answers
+      description: Compares embedding models and ways to search on real questions
       max_concurrent_runs: 1
       environments: *environments
       tasks:
-        - task_key: compare
+        - task_key: models
+          environment_key: search
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../search/compare_models.py
+            parameters:
+              - --catalog=${var.catalog}
+              - --experiment=${resources.experiments.search_runs.name}
+              - --models
+              - BAAI/bge-small-en-v1.5
+              - ibm-granite/granite-embedding-small-english-r2
+              - snowflake/snowflake-arctic-embed-s
+              - BAAI/bge-base-en-v1.5
+              - snowflake/snowflake-arctic-embed-m
+        - task_key: ways
           environment_key: search
           max_retries: 0
           disable_auto_optimization: true
@@ -45,7 +61,5 @@ resources:
               - --catalog=${var.catalog}
               - --endpoint=recall-radar
               - --experiment=${resources.experiments.search_runs.name}
+              - --model=BAAI/bge-small-en-v1.5
               - --part=choose
-              - --models
-              - databricks-gte-large-en
-              - databricks-qwen3-embedding-0-6b

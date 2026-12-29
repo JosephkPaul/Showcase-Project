@@ -17,7 +17,7 @@ The investigation asks two kinds of questions.
 
 An index over all complaints would also cost far more. Every text needs an embedding, which is about 80 times the work, and the free workspace has a daily limit.
 
-Option 3 does not fit. The recall texts together are about 2 million words, more than a language model can read at once, and we would pay for all of it with every question.
+Option 3 does not fit. The recall texts together have more than a million words. Few language models can read that much at once, and we would pay for all of it with every question.
 
 ## One text for each recall
 

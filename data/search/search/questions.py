@@ -62,3 +62,9 @@ def split(questions: pd.DataFrame, final_from: str = "2025-01-01"):
     choose, final = questions[~newer], questions[newer]
     final = final[~final.answer.isin(choose.answer)]
     return choose.reset_index(drop=True), final.reset_index(drop=True)
+
+
+def load_questions(spark, catalog: str, documents: pd.DataFrame):
+    complaints = spark.sql(QUERY.format(catalog=catalog)).toPandas()
+    print(f"{len(complaints)} complaints name a recall")
+    return split(make_questions(complaints, documents))
