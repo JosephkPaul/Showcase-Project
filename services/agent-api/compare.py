@@ -17,6 +17,7 @@ from langchain_core.callbacks import UsageMetadataCallbackHandler
 
 import investigate
 from evaluation.cases import as_warning, load_cases
+from evaluation.judge import named_the_failure
 from evaluation.scores import difference, summary
 from evaluation.ways import WAYS
 from investigate.checks import problems
@@ -47,18 +48,19 @@ class Usage(UsageMetadataCallbackHandler):
 
 async def investigate_one(graph, tools, model, row) -> dict:
     evidence, usage, begin = Evidence(tools, as_warning(row)), Usage(), time.monotonic()
-    first, case, error = None, None, None
+    first, case, error, steps = None, None, None, []
     try:
         async for step in graph.astream(
             {}, context=Context(evidence, model), config={"callbacks": [usage]}
         ):
             for name, change in step.items():
                 case = (change or {}).get("case", case)
+                steps.append(f"{name} until {time.monotonic() - begin:.0f} s")
                 if name == "write" and first is None:
                     first = problems(case, evidence)
     except Exception as problem:
         error = f"{type(problem).__name__}: {problem}"[:300]
-    result = {"error": error, "calls": usage.calls, "tokens": usage.tokens}
+    result = {"error": error, "calls": usage.calls, "tokens": usage.tokens, "steps": steps}
     result["seconds"] = time.monotonic() - begin
     if not error:
         result |= {"first_problems": len(first), "problems": first, "quotes": len(case.evidence)}
@@ -117,8 +119,10 @@ def prepare(options):
 async def main():
     parser = options_for_all()
     parser.add_argument("--ways", nargs="+", default=list(WAYS))
+    parser.add_argument("--judge", required=True)
     options = parser.parse_args()
     store, cases, model = prepare(options)
+    judge = chat_model(options.judge)
 
     results = {}
     async with MCPAdapter(build_server(store)) as adapter:
@@ -131,7 +135,10 @@ async def main():
                     results[way] = await investigate_all(
                         WAYS[way], tools, model, cases, options.at_once
                     )
-                    scores = summary(results[way])
+                    same, luck = await named_the_failure(judge, results[way])
+                    results[way] = results[way].assign(named=same)
+                    scores = summary(results[way]) | {"named_by_luck": luck}
+                    scores |= {"named_the_failure": float(same.mean())}
                     mlflow.log_metrics(scores)
                     save(results[way], way, options)
                 minutes = (time.monotonic() - begin) / 60
@@ -140,7 +147,8 @@ async def main():
             for i, new in enumerate(options.ways):
                 for old in options.ways[:i]:
                     low, high = difference(results[new], results[old])
-                    print(f"{new} minus {old}: {low:+.3f} to {high:+.3f}", flush=True)
+                    name = f"{new} minus {old}".replace(" ", "_")
+                    mlflow.log_metrics({f"{name}_low": low, f"{name}_high": high})
 
 
 def run(work):

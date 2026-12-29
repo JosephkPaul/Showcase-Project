@@ -13,7 +13,7 @@ that a recall notice would use: the part, how it fails, and what can happen. Do 
 vehicle. Do not add facts that the complaints do not support."""
 
 WRITE = """Write the case for the investigator. Use only what is shown above. Copy quotes letter \
-by letter."""
+by letter, and never shorten them with "..."."""
 
 REPAIR = """Your last draft had these problems. Repair them and keep the rest:"""
 

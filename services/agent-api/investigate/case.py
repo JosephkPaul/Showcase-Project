@@ -22,7 +22,10 @@ class Warning(BaseModel):
 
 class Quote(BaseModel):
     complaint_id: str
-    words: str = Field(description="5 to 30 words, copied letter by letter from this complaint")
+    words: str = Field(
+        description="One unbroken passage of 5 to 30 words, copied letter by letter from this "
+        "complaint. Never join two passages with '...'"
+    )
 
 
 class PastRecall(BaseModel):

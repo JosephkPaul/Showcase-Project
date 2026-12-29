@@ -8,6 +8,8 @@ from langchain_openai import ChatOpenAI
 
 # Its training data ends in June 2024. That is documented, so later recalls are a fair test.
 DEFAULT = "databricks-gpt-oss-120b"
+# An answer takes 2 to 10 seconds. Now and then a call hangs, and then it is faster to ask again.
+TIMEOUT = 30
 # The free workspace allows about one call per second for each model.
 CALLS_PER_SECOND = 0.8
 _limits: dict[str, InMemoryRateLimiter] = {}
@@ -19,7 +21,7 @@ def chat_model(name: str | None = None, **settings) -> ChatOpenAI:
     url, key = os.environ.get("MODEL_URL"), os.environ.get("MODEL_KEY", "not-needed")
     if not url:
         url, key = databricks()
-    defaults = {"temperature": 0, "timeout": 60, "max_retries": 4, "rate_limiter": limit}
+    defaults = {"temperature": 0, "timeout": TIMEOUT, "max_retries": 6, "rate_limiter": limit}
     return ChatOpenAI(model=name, base_url=url, api_key=key, **(defaults | settings))
 
 

@@ -34,6 +34,7 @@ resources:
               - --warehouse=${var.warehouse_id}
               - --experiment=${resources.experiments.agent_runs.name}
               - --model=databricks-gpt-oss-120b
+              - --judge=databricks-qwen3-next-80b-a3b-instruct
               - --part=choose
               - --cases=150
     agent_attacks:

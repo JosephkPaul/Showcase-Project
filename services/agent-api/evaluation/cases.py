@@ -8,22 +8,23 @@ from investigate.case import Warning
 CHOOSE = ("2024-07-01", "2025-01-01")
 FINAL = ("2025-01-01", "2026-01-01")
 
+# `answer` is what the maker said later. The agents never see it.
 WARNINGS = """
+WITH warnings AS (
 SELECT make, model, model_year, component_group AS part, add_months(month, 1) AS before,
        score, coalesce(months_to_recall <= 12, false) AS recalled
 FROM {catalog}.gold.replay_alerts
 WHERE month >= '{start}' AND month < '{end}' AND {which}
 QUALIFY row_number() OVER (PARTITION BY make, model, model_year, component_group
                            ORDER BY month) = 1
-ORDER BY make, model, model_year, part
-"""
-
-# What the maker said later. The agents never see it.
-ANSWERS = """
-SELECT make, model, model_year, component_group AS part,
-       min_by(concat_ws(' ', defect, consequence), reported_date) AS answer
-FROM {catalog}.silver.recalls WHERE product_type = 'V' AND defect IS NOT NULL
+)
+SELECT w.*, if(recalled, min_by(concat_ws(' ', defect, consequence), reported_date), null)
+         AS answer
+FROM warnings w LEFT JOIN {catalog}.silver.recalls r
+  ON r.make = w.make AND r.model = w.model AND r.model_year = w.model_year
+  AND r.component_group = w.part AND r.product_type = 'V' AND reported_date >= before
 GROUP BY ALL
+ORDER BY make, model, model_year, part
 """
 
 
@@ -34,11 +35,7 @@ def load_cases(spark, catalog: str, part: str, size: int) -> pd.DataFrame:
     which = "way <> 'chance'" if part == "choose" else "way = 'model'"
     names = {"catalog": catalog, "start": start, "end": end, "which": which}
     cases = spark.sql(WARNINGS.format(**names)).toPandas()
-    if part == "choose":
-        cases = mixed(cases, size)
-    answers = spark.sql(ANSWERS.format(catalog=catalog)).toPandas()
-    cases = cases.merge(answers, on=["make", "model", "model_year", "part"], how="left")
-    return cases.assign(answer=cases.answer.where(cases.recalled)).head(size)
+    return mixed(cases, size) if part == "choose" else cases.head(size)
 
 
 def mixed(cases: pd.DataFrame, size: int, recalled_share: float = 0.4) -> pd.DataFrame:
