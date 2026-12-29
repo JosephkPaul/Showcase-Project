@@ -36,7 +36,7 @@ Databricks will hold the data pipelines, models and document search from stage 2
 | `services/case-service` | `mvn verify` (needs Docker, because it starts a real database) |
 | `services/web` | `npm ci`, then `npm test` |
 
-GitHub runs all of these on every pull request, then starts the whole system and checks it.
+GitHub runs all of these on every push, then starts the whole system and checks it.
 
 ## Rules of the project
 
