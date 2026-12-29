@@ -5,7 +5,7 @@ import argparse
 import mlflow
 from databricks.sdk.runtime import spark
 
-from detection.compare import compare, interval, promises, summarize
+from detection.compare import compare, interval, promises, summarize, with_names
 from detection.history import build_history
 from detection.today import final_model, warnings, weights
 
@@ -92,6 +92,8 @@ def main():
     if options.replay_only:
         return
     save(results, "replay_results", "How each way of ranking did in past years", options)
+    named = with_names(alerts, history)
+    save(named, "replay_alerts", "Every warning of the replay, and when a recall followed", options)
     model, priors = train(history, options)
     current = warnings(history, model, priors)
     print(current.head(20).to_string(index=False))

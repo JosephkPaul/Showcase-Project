@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from detection.compare import interval, months_of, promises
+from detection.compare import interval, months_of, promises, with_names
 from detection.history import CELL, build_history
 from detection.model import examples, features, reasons, risk_model
 from detection.replay import candidates, evaluate, replay
@@ -134,6 +134,17 @@ def test_each_year_is_judged_only_by_what_was_learned_before_it(busy):
     assert months_of(history, 2021) == range(12, 24)
     # The last answers need a year to become complete.
     assert months_of(history, 2022) == range(24, 24)
+
+
+def test_saved_alerts_name_the_vehicle_and_leave_a_missing_recall_empty(busy):
+    history = build_history(*busy)
+    by_count = lambda h, m: h.window("complaints", m, 12)  # noqa: E731
+    alerts = replay(history, by_count, range(24, 26), per_month=2).assign(way="count")
+    named = with_names(alerts, history)
+    assert named.iloc[0][["model", "component_group"]].tolist() == ["A", "BRAKES"]
+    assert str(named.month[0]) == "2022-01-01"
+    assert named.months_to_recall[0] == 6
+    assert named.months_to_recall[1:].isna().all()
 
 
 def test_the_interval_is_narrow_and_positive_for_a_clear_winner():

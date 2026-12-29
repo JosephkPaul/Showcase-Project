@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from detection.history import History
+from detection.history import CELL, History
 from detection.model import HORIZON, examples, features, risk_model, trees
 from detection.replay import Score, evaluate, replay
 from detection.scores import cautious_ratio, expected, fit_priors, surge
@@ -48,6 +48,19 @@ def months_of(history: History, year: int) -> range:
     """The months of a year whose answers are complete by now."""
     start = (pd.Period(f"{year}-01", "M") - history.months[0]).n
     return range(start, min(start + 12, len(history.months) - HORIZON))
+
+
+def with_names(alerts: pd.DataFrame, history: History) -> pd.DataFrame:
+    """The alerts as people read them: which vehicle, which part, which month."""
+    cells = history.cells.loc[alerts.cell, CELL].reset_index(drop=True)
+    return cells.assign(
+        model_year=cells.model_year.astype(int),
+        way=alerts.way.to_numpy(),
+        month=[history.months[month].to_timestamp().date() for month in alerts.month],
+        score=alerts.score.to_numpy(),
+        # Empty when no recall has followed so far.
+        months_to_recall=alerts.months_to_recall.replace(np.inf, np.nan).to_numpy(),
+    )
 
 
 def summarize(alerts: pd.DataFrame, history: History) -> pd.DataFrame:
