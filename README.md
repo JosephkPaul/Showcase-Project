@@ -6,7 +6,9 @@ The warnings are tested by replaying the past: the system goes back to a month, 
 
 On 2024 and 2025, which the model had never seen, **17.5% of its warnings were followed by a recall within 12 months**. Listing the parts with the most complaints was right 10% of the time, and a random pick 3%. The [stage 3 guide](docs/stage-3-detection.md) shows the full comparison, including where a simple rule came close.
 
-**Status: stage 3 of 8.** Databricks loads the real complaints and recalls, a text model names the part when the driver did not, and a second model ranks the vehicle parts. The services start and connect, but the AI agents and the analyst's workspace are still to come.
+**Status: stage 4 of 8.** Databricks loads the real complaints and recalls, a text model names the part when the driver did not, a second model ranks the vehicle parts, and a search finds past recalls that match a driver's story. The services start and connect, but the AI agents and the analyst's workspace are still to come.
+
+The search for past recalls was tested on 278 real complaints in which the driver had named the recall. With that hint removed, **the right recall came first for 66% of them** and was in the top 5 for 96%. A blind guess would be first 23% of the time.
 
 One example from the real data: before Ram recalled the brakes of its 2018 Ram 2500 in November 2024, drivers had filed 1,630 brake complaints, the first of them 57 months earlier.
 
@@ -33,9 +35,10 @@ Open <http://localhost:3000>. Both services should show **Running**. To stop, pr
 | `data/pipeline` | Databricks, PySpark, Auto Loader, Delta Lake | Turns the files into clean tables |
 | `data/part_reader` | scikit-learn, PyTorch, MLflow, Model Serving | Reads a complaint and names the vehicle part |
 | `data/detection` | scikit-learn, MLflow, Unity Catalog | Ranks vehicle parts by how likely a recall is, and tests this on past years |
+| `data/search` | Databricks AI Search, open embedding models, MLflow | Finds past recalls by words and by meaning, tested on real questions |
 | `data/dashboard` | Databricks AI/BI dashboard | Shows the warnings, and complaints before each recall |
 
-The `data` parts run in Databricks Free Edition. [Stage 2](docs/stage-2-data.md) and [stage 3](docs/stage-3-detection.md) show how to run them.
+The `data` parts run in Databricks Free Edition. The guides of [stage 2](docs/stage-2-data.md), [stage 3](docs/stage-3-detection.md) and [stage 4](docs/stage-4-retrieval.md) show how to run them.
 
 ## Test it
 
@@ -46,7 +49,7 @@ The `data` parts run in Databricks Free Edition. [Stage 2](docs/stage-2-data.md)
 | `services/web` | `npm ci`, then `npm test` |
 | `data/fetcher` | `uv sync`, then `uv run pytest` (needs Docker, because it starts a real S3 store) |
 | `data/pipeline` | `uv sync`, then `uv run pytest` (needs Java 17 or newer, for Spark) |
-| `data/detection`, `data/part_reader` | `uv sync`, then `uv run pytest` |
+| `data/detection`, `data/part_reader`, `data/search` | `uv sync`, then `uv run pytest` |
 
 GitHub runs all of these on every push, then starts the whole system and checks it.
 
@@ -61,4 +64,5 @@ GitHub runs all of these on every push, then starts the whole system and checks 
 - [Stage 1: foundation](docs/stage-1-foundation.md)
 - [Stage 2: vehicle complaint data](docs/stage-2-data.md)
 - [Stage 3: early warnings](docs/stage-3-detection.md)
+- [Stage 4: finding past recalls](docs/stage-4-retrieval.md)
 - [Decision records](docs/decisions/), with the reasons and sources for each choice

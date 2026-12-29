@@ -21,7 +21,9 @@ Option 3 does not fit. The recall texts together have more than a million words.
 
 ## One text for each recall
 
-Long documents are usually cut into pieces before they are indexed. We do not cut. The description of the defect and its consequence have about 550 characters on average, and they describe one thing. Cutting would separate the cause from its effect.
+Long documents are usually cut into pieces before they are indexed. We do not cut. The description of the defect and its consequence have about 460 characters on average, and they describe one thing. Cutting would separate the cause from its effect.
+
+Nearly every description begins with a list of the recalled vehicles. We tested the texts with and without it and kept it, see [decision 14](0014-filter-first-then-words-and-meaning.md).
 
 The remedy is left out of the searched text. It mostly says that dealers will repair the part free of charge, which is the same in every recall and would make them look alike.
 

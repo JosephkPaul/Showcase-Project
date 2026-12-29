@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--ways", nargs="+", choices=WAYS, default=list(WAYS))
     parser.add_argument("--where", nargs="+", choices=WHERE, default=list(WHERE))
     parser.add_argument("--rerankers", nargs="*", default=[])
-    parser.add_argument("--rerank-way", choices=WAYS, default="meaning")
+    parser.add_argument("--rerank-way", choices=WAYS, default="both")
     parser.add_argument("--rewriter", help="Also try questions rewritten by this language model")
     parser.add_argument("--hide-vehicle", action="store_true", help="Also try without its name")
     parser.add_argument("--part", choices=["choose", "final"], default="choose")
