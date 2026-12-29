@@ -38,13 +38,13 @@ The first version was built from NHTSA's description of its files and made-up ro
 
 **The same part has two names.** Drivers report the `ENGINE`, and recalls name the `ENGINE AND ENGINE COOLING`. No error appears. The matches are just missing. A shared list of names raised the matches by 22%. See [decision 6](decisions/0006-one-name-for-each-part.md).
 
-**Missing data can look like good news.** Our complaints start in 2020, but recalls go back to 2010. A recall from 2015 would have shown "no complaints before", which only means that we have no data. The comparison now needs one full year of complaints before a recall.
+**Missing data can look like good news.** In the first load, complaints started in 2020, but recalls went back to 2010. A recall from 2015 would have shown "no complaints before", which only means that we have no data. The comparison now needs one full year of complaints before a recall.
 
 **One row is not one event.** One complaint about brakes and steering is two rows. One tire recall can be thousands of rows. Every count has to say what it counts.
 
 ## 3. What the first load shows
 
-Loaded on 29 December 2026:
+Loaded on 29 December 2026. Stage 3 later added the complaints from 2015 to 2019, because a model needs a longer past to learn from. The numbers here are from the first load.
 
 | | Rows in the files | Records in silver | Set aside |
 | --- | --- | --- | --- |

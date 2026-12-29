@@ -32,6 +32,7 @@ def warnings(history, model, priors, most=200):
     best = best[np.argsort(-chance[best])[:most]]
     numbers = rows.loc[best, ["last_3_months", "last_12_months", "crashes", "fires", "injured"]]
     return pd.concat([history.cells.loc[best, CELL], numbers.astype(int)], axis=1).assign(
+        model_year=history.cells.model_year.loc[best].astype(int),
         chance=chance[best],
         reasons=reasons(model, rows.loc[best]),
         month=history.months[month].to_timestamp().date(),

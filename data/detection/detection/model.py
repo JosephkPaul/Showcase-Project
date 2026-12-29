@@ -27,7 +27,7 @@ NUMBERS = {
     "fires": "reported fires",
     "injured": "reported injuries",
     "deaths": "reported deaths",
-    "age": "the age of the vehicle",
+    "age": "how new the vehicle is",
     "other_years": "complaints on the same part in other model years",
     "other_years_recent": "recent complaints on the same part in other model years",
     "other_years_recalled": "other model years recalled for the same part",

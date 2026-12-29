@@ -4,25 +4,33 @@
 
 ## The problem
 
-About one complaint in ten is filed under "unknown or other". It says "the brake pedal went to the floor", but no table connects it to the brakes. The warnings miss it.
+About one complaint in ten that names a single part is filed under "unknown or other". It says "the brake pedal went to the floor", but no table connects it to the brakes. The warnings miss it.
 
 ## Options
 
 All of them learned from complaints before 2024 and were judged on 20,000 complaints from 2024. There are 24 parts to choose from.
 
-RESULTS_TABLE
+| Way of reading | Learned from | Right part | Among first three | Training time |
+| --- | --- | --- | --- | --- |
+| Always the most common part | | 5% | | none |
+| Small text network (CNN), from zero | 5,000 | 64% | 79% | 1 minute |
+| Small language model (BERT), fine-tuned | 5,000 | 75% | 89% | 7 minutes |
+| Word model | 5,000 | 79% | 92% | a few seconds |
+| Small text network (CNN), from zero | 50,000 | 83% | 95% | 7.5 minutes |
+| Word model | 50,000 | 85% | 96% | 12 seconds |
+| **Word model** | **373,774** | **87%** | **97%** | **2 minutes** |
 
 ## Why the word model
 
-- **It wins on the data we have.** With hundreds of thousands of examples, the words themselves say most of it: "pedal", "airbag light", "stalled".
+- **It wins at every size we could try.** The words themselves say most of it: "pedal", "airbag light", "stalled".
 - **It is hundreds of times faster.** The free workspace has no graphics card for training and a daily limit. The language model read about 22 complaints a second. Two rounds over all examples would take more than nine hours. The word model learns from all of them in under two minutes.
 - **It is easy to run anywhere.** It needs no graphics card and answers in milliseconds.
 
-This does not show that language models are worse at this task. It shows that they are not worth their cost here. A larger one, trained on all examples with a graphics card, would probably win by a few points.
+The network learns fast. With 5,000 examples it was 15 points behind, with 50,000 only 2. So this does not show that neural networks are worse at this task. It shows that they are not worth their cost here. A larger language model, trained on all examples with a graphics card, would probably win by a few points.
 
 ## When the model is allowed to speak
 
-It only fills in a part when it is at least 80% sure. That covers 59% of complaints, and there it was right 97% of the time on the years 2025 and 2026. All other complaints stay "unknown". The original entry of the driver is never changed. The suggestion lives in its own table.
+It only fills in a part when it is at least 80% sure. When it was that sure on complaints from 2025 and 2026 with a known part, it was right 97% of the time. Complaints without a part are harder. It named one for 12,105 of 55,047, and the rest stay "unknown". The original entry of the driver is never changed. The suggestion lives in its own table.
 
 ## A safety detail
 

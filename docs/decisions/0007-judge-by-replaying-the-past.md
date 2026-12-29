@@ -28,6 +28,7 @@ Accuracy would mislead here. Only about 3 in 100 of the vehicle parts we look at
 - A recall is not the only sign of a defect. A warning that counts as wrong here may still be a real problem that nobody has recalled yet.
 - A recall of the same part can have a different cause than the complaints. The result shows a pattern, not proof.
 - 20 warnings a month is our guess of what one investigator can read.
+- One part is not a perfect replay. The text model that fills in missing parts learned from complaints up to the end of 2024, so for 2024 and earlier it has read later texts. It never saw a recall. Without its help the result on 2019 to 2022 was 14.4% instead of 14.6%, so it does not explain the result.
 
 ## Sources
 

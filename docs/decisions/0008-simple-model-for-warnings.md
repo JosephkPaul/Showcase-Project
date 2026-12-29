@@ -8,19 +8,19 @@ We replayed 2019 to 2022 with 20 warnings a month. "Right" means recalled within
 
 | Way of ranking | Right | Idea |
 | --- | --- | --- |
-| Random pick | 3.3% | The floor |
+| Random pick | 3.2% | The floor |
 | Most complaints | 5.4% | What most people would try first |
-| More than similar vehicles | 7.0% | The method drug safety agencies use |
-| Fastest growth | 8.9% | More complaints than its own yearly average |
-| Jump against its own past | 10.0% | Growth, but careful with small numbers |
-| Decision trees | 10.6% | The usual strong choice for tables |
-| **Logistic regression** | **14.4%** | All of these numbers together |
+| More than similar vehicles | 7.4% | The method drug safety agencies use |
+| Fastest growth | 9.0% | More complaints than its own yearly average |
+| Jump against its own past | 9.8% | Growth, but careful with small numbers |
+| Decision trees | 11.2% | The usual strong choice for tables |
+| **Logistic regression** | **14.6%** | All of these numbers together |
 
-Other settings for the trees reached up to 13.0%, and a mix of both models 13.4%.
+In earlier tries, other settings for the trees reached up to 13.0%, and a mix of both models 13.4%.
 
 ## Why logistic regression
 
-- **It was right most often.** Its lead over counting, over the jump and over the trees is larger than luck explains. Against counting it is 5.8 to 12.3 points (95% range). Because we picked the winner on these same years, only the later test years give a fair number. They are in the [stage 3 guide](../stage-3-detection.md).
+- **It was right most often.** Luck alone does not explain its lead. The lead is 5.9 to 12.5 points over counting, and 0.7 to 5.8 points over the trees (95% ranges). Because we picked the winner on these same years, only the later test years give a fair number. They are in the [stage 3 guide](../stage-3-detection.md).
 - **There are few examples.** Only a few hundred noticeable recalls happen in these years. A flexible model starts to learn accidents. A simple one has less room to do so.
 - **It can explain itself.** Each number has one weight, so every warning can say what raised it most.
 

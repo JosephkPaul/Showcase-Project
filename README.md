@@ -2,11 +2,13 @@
 
 Early warning of vehicle safety defects from public driver complaints. Recall Radar looks for unusual patterns in complaints published by the US road safety agency (NHTSA). AI agents then gather the evidence, and a person decides whether to open a case.
 
-The results will be tested by replaying past complaints and checking whether the system would have flagged a defect before its real recall.
+The warnings are tested by replaying the past: the system goes back to a month, sees only what was known then, and names 20 vehicle parts. Real recalls show which ones were right.
 
-**Status: stage 2 of 8.** The services start, connect and report their health. Databricks loads the real complaints and recalls and compares them. There is no detection model or AI yet.
+On 2024 and 2025, which the model had never seen, **17.5% of its warnings were followed by a recall within 12 months**. Listing the parts with the most complaints was right 10% of the time, and a random pick 3%. The [stage 3 guide](docs/stage-3-detection.md) shows the full comparison, including where a simple rule came close.
 
-A first result from the real data: before Ram recalled the brakes of its 2018 Ram 2500 in November 2024, drivers had filed 1,630 brake complaints, the first of them 57 months earlier.
+**Status: stage 3 of 8.** Databricks loads the real complaints and recalls, a text model names the part when the driver did not, and a second model ranks the vehicle parts. The services start and connect, but the AI agents and the analyst's workspace are still to come.
+
+One example from the real data: before Ram recalled the brakes of its 2018 Ram 2500 in November 2024, drivers had filed 1,630 brake complaints, the first of them 57 months earlier.
 
 ## Run it
 
@@ -29,9 +31,11 @@ Open <http://localhost:3000>. Both services should show **Running**. To stop, pr
 | `raw-archive` | SeaweedFS (S3 API) | Local S3 storage for original files |
 | `data/fetcher` | Python | Downloads NHTSA files and keeps every original |
 | `data/pipeline` | Databricks, PySpark, Auto Loader, Delta Lake | Turns the files into clean tables |
-| `data/dashboard` | Databricks AI/BI dashboard | Shows complaints before each recall |
+| `data/part_reader` | scikit-learn, PyTorch, MLflow, Model Serving | Reads a complaint and names the vehicle part |
+| `data/detection` | scikit-learn, MLflow, Unity Catalog | Ranks vehicle parts by the chance of a recall, and tests this on past years |
+| `data/dashboard` | Databricks AI/BI dashboard | Shows the warnings, and complaints before each recall |
 
-The `data` parts run in Databricks Free Edition. [Stage 2](docs/stage-2-data.md) shows how to run them.
+The `data` parts run in Databricks Free Edition. [Stage 2](docs/stage-2-data.md) and [stage 3](docs/stage-3-detection.md) show how to run them.
 
 ## Test it
 
@@ -42,6 +46,7 @@ The `data` parts run in Databricks Free Edition. [Stage 2](docs/stage-2-data.md)
 | `services/web` | `npm ci`, then `npm test` |
 | `data/fetcher` | `uv sync`, then `uv run pytest` (needs Docker, because it starts a real S3 store) |
 | `data/pipeline` | `uv sync`, then `uv run pytest` (needs Java 17 or newer, for Spark) |
+| `data/detection`, `data/part_reader` | `uv sync`, then `uv run pytest` |
 
 GitHub runs all of these on every push, then starts the whole system and checks it.
 
@@ -55,4 +60,5 @@ GitHub runs all of these on every push, then starts the whole system and checks 
 
 - [Stage 1: foundation](docs/stage-1-foundation.md)
 - [Stage 2: vehicle complaint data](docs/stage-2-data.md)
+- [Stage 3: early warnings](docs/stage-3-detection.md)
 - [Decision records](docs/decisions/), with the reasons and sources for each choice
