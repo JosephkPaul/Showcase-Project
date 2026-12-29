@@ -7,7 +7,7 @@ from databricks.ai_search.client import AISearchClient
 from databricks.sdk.runtime import spark
 
 from search.documents import CREATE, MERGE, SAVE_EMBEDDINGS, TO_EMBED
-from search.embed import Embedder
+from search.embed import Embedder, embed_table
 
 COLUMNS = ["campaign", "text", "parts", "vehicles", "reported_date"]
 
@@ -18,23 +18,18 @@ def main():
     parser.add_argument("--endpoint", required=True)
     parser.add_argument("--model", required=True)
     options = parser.parse_args()
-    embedder = Embedder(options.model)
     names = {"catalog": options.catalog, "model": options.model}
 
     for statement in (CREATE, MERGE):
         spark.sql(statement.format(**names)).show()
     begin = time.time()
-    new = spark.sql(TO_EMBED.format(**names)).toPandas()
-    if len(new):
-        new["embedding"] = embedder.texts(new.text.tolist()).tolist()
-        table = spark.createDataFrame(
-            new[["campaign", "embedding"]], "campaign STRING, embedding ARRAY<FLOAT>"
-        )
-        table.createOrReplaceTempView("new_embeddings")
-        spark.sql(SAVE_EMBEDDINGS.format(**names)).show()
-    print(f"{len(new)} texts turned into numbers in {time.time() - begin:.0f} seconds")
+    embed_table(spark.sql(TO_EMBED.format(**names)), options.model).createOrReplaceTempView(
+        "new_embeddings"
+    )
+    spark.sql(SAVE_EMBEDDINGS.format(**names)).show()
+    print(f"New texts turned into numbers in {time.time() - begin:.0f} seconds")
 
-    update_index(options, embedder.size)
+    update_index(options, Embedder(options.model).size)
 
 
 def update_index(options, size: int):

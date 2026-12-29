@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 from search.documents import vehicle_word
-from search.embed import as_questions, places
+from search.embed import as_questions, embed, places
 from search.judge import gain, judge
 from search.questions import make_questions, named_recalls, split, without_the_answer
 from search.rewrite import rewrite
@@ -112,6 +112,17 @@ def test_exact_search_finds_the_place_among_the_allowed_texts():
     assert places(questions, texts, np.array([1])).tolist() == [2]
     allowed = np.array([[False, True, True]])
     assert places(questions, texts, np.array([1]), allowed).tolist() == [1]
+
+
+def test_numbers_come_back_in_the_order_of_the_texts():
+    class Lengths:
+        def embed(self, texts, batch_size):
+            assert texts == sorted(texts, key=len)
+            return ([len(text), 1.0] for text in texts)
+
+    numbers = embed(Lengths(), ["four", "a", "three"])
+    assert np.allclose(numbers[:, 0] / numbers[:, 1], [4, 1, 5])
+    assert np.allclose(np.linalg.norm(numbers, axis=1), 1)
 
 
 def test_only_some_models_need_an_instruction():

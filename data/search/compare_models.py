@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 from databricks.sdk.runtime import spark
 
-from search.embed import Embedder, places
+from search.embed import Embedder, embed_table, places
 from search.judge import gain, judge
 from search.questions import load_questions
 
@@ -25,21 +25,26 @@ def main():
     options = parser.parse_args()
     mlflow.set_experiment(options.experiment)
 
-    documents = spark.table(f"{options.catalog}.gold.recall_documents").toPandas()
+    table = spark.table(f"{options.catalog}.gold.recall_documents")
+    documents = table.select("campaign", "text", "vehicles").toPandas()
     questions, _ = load_questions(spark, options.catalog, documents)
     print(f"{len(questions)} questions about {questions.answer.nunique()} recalls")
     row = {campaign: number for number, campaign in enumerate(documents.campaign)}
     answers = questions.answer.map(row).to_numpy()
     vehicles = documents.vehicles.str.split().map(set)
     allowed = np.array([[vehicle in v for v in vehicles] for vehicle in questions.vehicle])
-    print(f"typical number of recalls for one vehicle: {np.median(allowed.sum(axis=1)):.0f}")
+    count = allowed.sum(axis=1)
+    print(f"typical number of recalls for one vehicle: {np.median(count):.0f}")
+    print(f"in the top 5 by luck, vehicle known: {np.minimum(1, 5 / count).mean():.3f}")
+    print(f"in first place by luck, vehicle known: {(1 / count).mean():.3f}")
 
     tried = {}
     with mlflow.start_run(run_name="embedding models"):
         for model in options.models:
             embedder = Embedder(model)
             begin = time.time()
-            texts = embedder.texts(documents.text.tolist())
+            numbers = embed_table(table, model).toPandas().set_index("campaign").embedding
+            texts = np.stack(numbers.loc[documents.campaign])
             per_second = len(texts) / (time.time() - begin)
             begin = time.time()
             asked = embedder.questions(questions.question.tolist())
