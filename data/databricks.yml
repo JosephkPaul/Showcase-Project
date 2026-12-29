@@ -13,6 +13,10 @@ variables:
   catalog:
     description: Unity Catalog catalog that holds every table
     default: workspace
+  warehouse_id:
+    description: The SQL warehouse that runs the dashboard
+    lookup:
+      warehouse: Serverless Starter Warehouse
 
 targets:
   dev:

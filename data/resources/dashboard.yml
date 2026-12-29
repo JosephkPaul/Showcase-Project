@@ -1,0 +1,7 @@
+resources:
+  dashboards:
+    overview:
+      display_name: Recall Radar
+      file_path: ../dashboard/overview.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}

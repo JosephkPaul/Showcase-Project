@@ -1,0 +1,419 @@
+{
+  "datasets": [
+    {
+      "name": "monthly",
+      "displayName": "Complaints by month",
+      "queryLines": [
+        "SELECT date_trunc('MONTH', received_date) AS month, count(DISTINCT complaint_id) AS complaints\n",
+        "FROM silver.complaints\n",
+        "WHERE product_type = 'V'\n",
+        "  -- The current month is not complete yet.\n",
+        "  AND received_date < date_trunc('MONTH', current_date())\n",
+        "GROUP BY 1\n"
+      ]
+    },
+    {
+      "name": "totals",
+      "displayName": "Totals",
+      "queryLines": [
+        "SELECT\n",
+        "  (SELECT count(DISTINCT complaint_id) FROM silver.complaints WHERE product_type = 'V') AS complaints,\n",
+        "  count(*) AS first_recalls,\n",
+        "  avg(int(complaints_before > 0)) AS share_with_warning\n",
+        "FROM gold.warning_before_recall\n"
+      ]
+    },
+    {
+      "name": "warnings",
+      "displayName": "Complaints before each first recall",
+      "queryLines": [
+        "SELECT concat_ws(' ', model_year, make, model) AS vehicle, component_group,\n",
+        "  concat(vehicle, ', ', lower(component_group)) AS vehicle_and_part,\n",
+        "  first_recall_date, complaints_before, months_of_warning\n",
+        "FROM gold.warning_before_recall\n",
+        "WHERE complaints_before > 0\n"
+      ]
+    },
+    {
+      "name": "top",
+      "displayName": "Most complaints before a recall",
+      "queryLines": [
+        "SELECT concat(concat_ws(' ', model_year, make, model), ', ', lower(component_group)) AS vehicle_and_part, complaints_before\n",
+        "FROM gold.warning_before_recall\n",
+        "ORDER BY complaints_before DESC\n",
+        "LIMIT 10\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "overview",
+      "displayName": "Overview",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "intro",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# What did drivers report before the recall?\n",
+                "\n",
+                "Public NHTSA data. Complaints are not verified. A complaint about the same part is a hint, not proof that it was the recalled defect."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "complaints",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "totals",
+                  "fields": [
+                    {
+                      "name": "complaints",
+                      "expression": "`complaints`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "complaints",
+                  "displayName": "Vehicle complaints",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Vehicle complaints",
+                "showDescription": true,
+                "description": "Received since January 2020"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "recalls",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "totals",
+                  "fields": [
+                    {
+                      "name": "first_recalls",
+                      "expression": "`first_recalls`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "first_recalls",
+                  "displayName": "First recalls",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "First recalls",
+                "showDescription": true,
+                "description": "Of a vehicle and part, since January 2021"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "share",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "totals",
+                  "fields": [
+                    {
+                      "name": "share_with_warning",
+                      "expression": "`share_with_warning`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "share_with_warning",
+                  "displayName": "Had an earlier complaint",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Had an earlier complaint",
+                "showDescription": true,
+                "description": "Share of these recalls, same vehicle and part"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "monthly",
+                  "fields": [
+                    {
+                      "name": "month",
+                      "expression": "`month`"
+                    },
+                    {
+                      "name": "complaints",
+                      "expression": "`complaints`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "month",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Month received"
+                },
+                "y": {
+                  "fieldName": "complaints",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Complaints"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Vehicle complaints received each month"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "top",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "top",
+                  "fields": [
+                    {
+                      "name": "vehicle_and_part",
+                      "expression": "`vehicle_and_part`"
+                    },
+                    {
+                      "name": "complaints_before",
+                      "expression": "`complaints_before`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "complaints_before",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Complaints before the recall month"
+                },
+                "y": {
+                  "fieldName": "vehicle_and_part",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "Vehicle and part"
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Most complaints before a first recall",
+                "showDescription": true,
+                "description": "Ten vehicles and parts with the most complaints about the same part"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "details",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "warnings",
+                  "fields": [
+                    {
+                      "name": "vehicle",
+                      "expression": "`vehicle`"
+                    },
+                    {
+                      "name": "component_group",
+                      "expression": "`component_group`"
+                    },
+                    {
+                      "name": "first_recall_date",
+                      "expression": "`first_recall_date`"
+                    },
+                    {
+                      "name": "complaints_before",
+                      "expression": "`complaints_before`"
+                    },
+                    {
+                      "name": "months_of_warning",
+                      "expression": "`months_of_warning`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "vehicle",
+                    "displayName": "Vehicle",
+                    "type": "string"
+                  },
+                  {
+                    "fieldName": "component_group",
+                    "displayName": "Part",
+                    "type": "string"
+                  },
+                  {
+                    "fieldName": "first_recall_date",
+                    "displayName": "First recall",
+                    "type": "date"
+                  },
+                  {
+                    "fieldName": "complaints_before",
+                    "displayName": "Complaints before",
+                    "type": "integer"
+                  },
+                  {
+                    "fieldName": "months_of_warning",
+                    "displayName": "Months since first complaint",
+                    "type": "integer"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Every first recall with an earlier complaint"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 6,
+            "height": 8
+          }
+        }
+      ]
+    }
+  ]
+}
