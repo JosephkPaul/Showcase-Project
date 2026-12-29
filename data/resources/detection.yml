@@ -15,6 +15,9 @@ resources:
       tasks:
         - task_key: replay
           environment_key: detection
+          # A failed run stops at once, because the free workspace has a daily limit.
+          max_retries: 0
+          disable_auto_optimization: true
           spark_python_task:
             python_file: ../detection/main.py
             parameters: [--catalog, "${var.catalog}", --years, "2019", "2020", "2021", "2022"]

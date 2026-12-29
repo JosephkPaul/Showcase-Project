@@ -19,7 +19,10 @@ class NetworkModel:
         self.classes_, answers = np.unique(np.asarray(parts), return_inverse=True)
         self.tokenizer = AutoTokenizer.from_pretrained(self.base)
         self.network = AutoModelForSequenceClassification.from_pretrained(
-            self.base, num_labels=len(self.classes_)
+            # Safetensors files hold only numbers. The older format can run code when opened.
+            self.base,
+            num_labels=len(self.classes_),
+            use_safetensors=True,
         )
         texts, order = list(texts), np.random.default_rng(0)
         steps = self.epochs * (len(texts) // self.batch + 1)
