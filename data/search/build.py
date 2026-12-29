@@ -7,9 +7,11 @@ from databricks.ai_search.client import AISearchClient
 from databricks.sdk.runtime import spark
 
 from search.documents import CREATE, MERGE, SAVE_EMBEDDINGS, TO_EMBED
-from search.embed import Embedder, embed_table, keep_model
+from search.embed import Embedder, keep_model
 
 COLUMNS = ["campaign", "text", "parts", "vehicles", "reported_date"]
+# Small steps, so that a stopped job goes on where it was.
+SAVE_EVERY = 1000
 
 
 def main():
@@ -22,14 +24,22 @@ def main():
 
     for statement in (CREATE, MERGE):
         spark.sql(statement.format(**names)).show()
-    begin = time.time()
     files = keep_model(options.model, f"/Volumes/{options.catalog}/ml/open_models")
-    embedded = embed_table(spark.sql(TO_EMBED.format(**names)), options.model, files)
-    embedded.createOrReplaceTempView("new_embeddings")
-    spark.sql(SAVE_EMBEDDINGS.format(**names)).show()
-    print(f"New texts turned into numbers in {time.time() - begin:.0f} seconds")
+    embedder = Embedder(options.model, files)
+    embed_new_texts(embedder, names)
+    update_index(options, embedder.size)
 
-    update_index(options, Embedder(options.model, files).size)
+
+def embed_new_texts(embedder: Embedder, names: dict[str, str]):
+    todo = spark.sql(TO_EMBED.format(**names)).toPandas()
+    begin = time.time()
+    for start in range(0, len(todo), SAVE_EVERY):
+        part = todo.iloc[start : start + SAVE_EVERY]
+        found = part[["campaign"]].assign(embedding=embedder.texts(part.text.tolist()).tolist())
+        frame = spark.createDataFrame(found, "campaign STRING, embedding ARRAY<FLOAT>")
+        frame.createOrReplaceTempView("new_embeddings")
+        spark.sql(SAVE_EMBEDDINGS.format(**names))
+        print(f"{start + len(part)} of {len(todo)}, {time.time() - begin:.0f} s", flush=True)
 
 
 def update_index(options, size: int):

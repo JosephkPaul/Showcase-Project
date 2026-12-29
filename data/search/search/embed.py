@@ -59,28 +59,6 @@ class Embedder:
         return self.texts(as_questions(self.name, questions))
 
 
-def embed_table(table, model: str, files: str, parts: int = 32):
-    """Many machines share the texts. `table` is a Spark table with `campaign` and `text`.
-
-    These machines have no internet, so they read the model from `files`.
-    """
-    from pyspark import cloudpickle
-
-    from search import embed as this_file
-
-    # The machines do not have this file, so its functions travel with the work.
-    cloudpickle.register_pickle_by_value(this_file)
-
-    def one_part(pages):
-        embedder = this_file.Embedder(model, files)
-        for page in pages:
-            numbers = embedder.texts(page.text.tolist())
-            yield page[["campaign"]].assign(embedding=list(numbers))
-
-    shared = table.select("campaign", "text").repartition(parts)
-    return shared.mapInPandas(one_part, "campaign STRING, embedding ARRAY<FLOAT>")
-
-
 def as_questions(model: str, questions: list[str]) -> list[str]:
     start = INSTRUCTION if model.startswith(NEEDS_INSTRUCTION) else ""
     return [start + question for question in questions]
