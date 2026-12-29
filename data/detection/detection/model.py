@@ -19,7 +19,14 @@ def features(history: History, month: int, priors: Priors) -> pd.DataFrame:
     cells = history.cells
     model_part = cells.groupby(["make", "model", "component_group"], sort=False).ngroup()
     recalled = history.recall <= month
-    siblings = np.bincount(model_part, recalled)[model_part] - recalled
+    lately = recalled & (history.recall > month - 24)
+    active = history.window("complaints", month, 24) > 0
+
+    def recall_rate(*columns):
+        """The share of cells like this one that were recalled in the last two years."""
+        group = cells.groupby(list(columns), sort=False).ngroup()
+        return np.bincount(group, lately)[group] / (np.bincount(group, active)[group] + 5)
+
     return pd.DataFrame(
         {
             "last_month": history.window("complaints", month, 1),
@@ -36,13 +43,26 @@ def features(history: History, month: int, priors: Priors) -> pd.DataFrame:
             "age": history.months[month].year - cells.model_year.to_numpy(dtype=float),
             "other_years": np.bincount(model_part, year)[model_part] - year,
             "other_years_recent": np.bincount(model_part, recent)[model_part] - recent,
-            "other_years_recalled": siblings,
+            "other_years_recalled": np.bincount(model_part, recalled)[model_part],
+            "vehicle_recalls": recall_rate("make", "model", "model_year"),
+            "make_recalls": recall_rate("make"),
+            "make_part_recalls": recall_rate("make", "component_group"),
+            "part_recalls": recall_rate("component_group"),
             "part": cells.component_group.astype("category").cat.codes,
         }
     )
 
 
-def train(history: History, months: range, priors: Priors):
+RECALL_HISTORY = [
+    "other_years_recalled",
+    "vehicle_recalls",
+    "make_recalls",
+    "make_part_recalls",
+    "part_recalls",
+]
+
+
+def train(history: History, months: range, priors: Priors, columns: list[str] | None = None):
     """Each example is a cell in a past month. The answer is whether a recall followed in a year."""
     rows, answers = [], []
     for month in months:
@@ -58,4 +78,5 @@ def train(history: History, months: range, priors: Priors):
         categorical_features=["part"],
         random_state=0,
     )
-    return model.fit(pd.concat(rows), np.concatenate(answers))
+    examples = pd.concat(rows)
+    return model.fit(examples[columns or list(examples)], np.concatenate(answers))

@@ -41,6 +41,6 @@ def evaluate(alerts: pd.DataFrame, history: History, months: range, horizon: int
         "alerts": len(alerts),
         "precision": float(right.mean()),
         "noticeable_recalls": len(noticeable),
-        "caught": float(np.isin(noticeable, alerts.cell).mean()),
+        "caught": float(np.isin(noticeable, alerts.cell).sum() / max(len(noticeable), 1)),
         "median_lead_months": float(alerts.months_to_recall[right].median()),
     }
