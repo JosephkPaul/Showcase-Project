@@ -5,7 +5,6 @@ import asyncio
 import os
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import mlflow
@@ -17,13 +16,13 @@ from langchain_core.callbacks import UsageMetadataCallbackHandler
 
 import investigate
 from evaluation.cases import as_warning, load_cases
-from evaluation.judge import named_the_failure
 from evaluation.scores import difference, summary
 from evaluation.ways import WAYS
 from investigate.checks import problems
 from investigate.evidence import Evidence
 from investigate.graph import Context
 from investigate.model import chat_model
+from own_thread import run
 
 # The evidence server is a service of its own. For the test it runs inside this program.
 sys.path.append(str(Path(investigate.__file__).parents[2] / "evidence"))
@@ -119,10 +118,8 @@ def prepare(options):
 async def main():
     parser = options_for_all()
     parser.add_argument("--ways", nargs="+", default=list(WAYS))
-    parser.add_argument("--judge", required=True)
     options = parser.parse_args()
     store, cases, model = prepare(options)
-    judge = chat_model(options.judge)
 
     results = {}
     async with MCPAdapter(build_server(store)) as adapter:
@@ -135,10 +132,7 @@ async def main():
                     results[way] = await investigate_all(
                         WAYS[way], tools, model, cases, options.at_once
                     )
-                    same, luck = await named_the_failure(judge, results[way])
-                    results[way] = results[way].assign(named=same)
-                    scores = summary(results[way]) | {"named_by_luck": luck}
-                    scores |= {"named_the_failure": float(same.mean())}
+                    scores = summary(results[way])
                     mlflow.log_metrics(scores)
                     save(results[way], way, options)
                 minutes = (time.monotonic() - begin) / 60
@@ -149,11 +143,6 @@ async def main():
                     low, high = difference(results[new], results[old])
                     name = f"{new} minus {old}".replace(" ", "_")
                     mlflow.log_metrics({f"{name}_low": low, f"{name}_high": high})
-
-
-def run(work):
-    """A job already runs an event loop in its main thread, so the work gets one of its own."""
-    ThreadPoolExecutor(1).submit(lambda: asyncio.run(work())).result()
 
 
 if __name__ == "__main__":

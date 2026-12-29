@@ -8,23 +8,13 @@ from investigate.case import Warning
 CHOOSE = ("2024-07-01", "2025-01-01")
 FINAL = ("2025-01-01", "2026-01-01")
 
-# `answer` is what the maker said later. The agents never see it.
 WARNINGS = """
-WITH warnings AS (
 SELECT make, model, model_year, component_group AS part, add_months(month, 1) AS before,
        score, coalesce(months_to_recall <= 12, false) AS recalled
 FROM {catalog}.gold.replay_alerts
 WHERE month >= '{start}' AND month < '{end}' AND {which}
 QUALIFY row_number() OVER (PARTITION BY make, model, model_year, component_group
                            ORDER BY month) = 1
-)
-SELECT w.*, if(recalled, concat_ws('\\n', collect_set(concat_ws(' ', defect, consequence))), null)
-         AS answer
-FROM warnings w LEFT JOIN {catalog}.silver.recalls r
-  ON r.make = w.make AND r.model = w.model AND r.model_year = w.model_year
-  AND r.component_group = w.part AND r.product_type = 'V'
-  AND reported_date >= before AND reported_date < add_months(before, 12)
-GROUP BY ALL
 ORDER BY make, model, model_year, part
 """
 

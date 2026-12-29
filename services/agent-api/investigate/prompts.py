@@ -19,7 +19,9 @@ REPAIR = """Your last draft had these problems. Repair them and keep the rest:""
 
 
 def shown(texts: dict[str, str]) -> str:
-    return "\n".join(f'<complaint id="{key}">{text}</complaint>' for key, text in texts.items())
+    """Without angle brackets, a text cannot pretend that it has ended and that we speak again."""
+    safe = {key: text.replace("<", "(").replace(">", ")") for key, text in texts.items()}
+    return "\n".join(f'<complaint id="{key}">{text}</complaint>' for key, text in safe.items())
 
 
 def warning(evidence, counts: dict) -> str:

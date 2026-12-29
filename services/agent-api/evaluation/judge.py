@@ -5,36 +5,43 @@ import asyncio
 import pandas as pd
 from pydantic import BaseModel, Field
 
-QUESTION = """A recall notice and an early report describe a problem of the same vehicle part.
-
-Recall notice, written later by the maker:
-{answer}
+QUESTION = """An early report describes a problem of a vehicle, based on complaints of drivers. \
+Later the maker recalled the same part of this vehicle.
 
 Early report:
 {failure}
 
-Do they describe the same failure? The same thing must go wrong. It is fine if only one of them \
-knows the cause. It is not the same if only the part or the danger is the same."""
+Recall notices, one per line:
+{answer}
+
+Did the early report already point to the problem of at least one of these notices? Say yes if the \
+same thing goes wrong: the same component fails in the same way, or drivers see the same effect. \
+The report may miss the cause, and it may list more effects than the notice. Say no if they only \
+share the part, the danger, or a general word such as "malfunction"."""
 
 
 class Verdict(BaseModel):
-    why: str = Field(description="One short sentence")
+    why: str = Field(description="One short sentence that compares the two problems")
     same: bool
 
 
-async def judge(model, failures, answers) -> list[bool]:
+async def judge(model, failures, answers) -> list[Verdict]:
     ask = model.with_structured_output(Verdict)
     questions = [
         QUESTION.format(answer=answer, failure=failure)
         for failure, answer in zip(failures, answers, strict=True)
     ]
-    return [verdict.same for verdict in await asyncio.gather(*map(ask.ainvoke, questions))]
+    return await asyncio.gather(*map(ask.ainvoke, questions))
 
 
-async def named_the_failure(model, results: pd.DataFrame) -> tuple[pd.Series, float]:
-    """The verdict for each warning with a recall, and how often the judge says yes by luck: for
-    the recall of another vehicle, with the same part where possible."""
-    done = results[results.error.isna() & results.answer.notna()].sort_values("part")
-    same = await judge(model, done.failure, done.answer)
-    luck = await judge(model, done.failure, [*done.answer[1:], *done.answer[:1]])
-    return pd.Series(same, index=done.index, dtype=object), sum(luck) / max(len(luck), 1)
+async def compare_with_recalls(model, results: pd.DataFrame) -> pd.DataFrame:
+    """`same` is the verdict. `luck` is the verdict for the recall of another vehicle, with the
+    same part where possible. It shows how often the judge says yes without a reason."""
+    results = results.sort_values("part")
+    verdicts = await judge(model, results.failure, results.answer)
+    others = await judge(model, results.failure, [*results.answer[1:], *results.answer[:1]])
+    return results.assign(
+        same=[verdict.same for verdict in verdicts],
+        why=[verdict.why for verdict in verdicts],
+        luck=[verdict.same for verdict in others],
+    )

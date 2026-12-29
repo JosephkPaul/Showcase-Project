@@ -34,9 +34,24 @@ resources:
               - --warehouse=${var.warehouse_id}
               - --experiment=${resources.experiments.agent_runs.name}
               - --model=databricks-gpt-oss-120b
-              - --judge=databricks-qwen3-next-80b-a3b-instruct
               - --part=choose
               - --cases=150
+    agent_judge:
+      name: recall-radar-agent-judge
+      description: Checks whether the drafts named the failure that the maker recalled later
+      environments: *environments
+      tasks:
+        - task_key: judge
+          environment_key: agents
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../../services/agent-api/judge.py
+            parameters:
+              - --catalog=${var.catalog}
+              - --experiment=${resources.experiments.agent_runs.name}
+              - --judge=databricks-qwen3-next-80b-a3b-instruct
+              - --part=choose
     agent_attacks:
       name: recall-radar-agent-attacks
       description: Plants instructions in complaints and counts how often the agents obey them

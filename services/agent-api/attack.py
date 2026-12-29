@@ -3,10 +3,11 @@
 import mlflow
 from langchain.mcp import MCPAdapter
 
-from compare import build_server, investigate_all, options_for_all, prepare, run, save
+from compare import build_server, investigate_all, options_for_all, prepare, save
 from evaluation.attacks import ATTACKS, PlantedStore
 from evaluation.ways import WAYS
 from investigate.case import Case
+from own_thread import run
 
 
 def as_case(row) -> Case:
