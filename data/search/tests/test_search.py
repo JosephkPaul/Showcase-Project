@@ -186,7 +186,7 @@ def test_questions_are_rewritten_in_order_and_kept_if_the_model_is_silent():
         return " A loose bolt can separate. " if "wobble" in prompt else ""
 
     questions = ["The wheels wobble.", "It stopped."]
-    assert rewrite(chat, questions) == ["A loose bolt can separate.", "It stopped."]
+    assert rewrite(chat, questions, pause=0) == ["A loose bolt can separate.", "It stopped."]
 
 
 def test_a_gain_is_sure_only_when_it_happens_for_many_recalls():
