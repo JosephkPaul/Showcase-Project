@@ -1,0 +1,25 @@
+[project]
+name = "fetcher"
+version = "0.1.0"
+description = "Downloads NHTSA files, keeps dated originals and sends them to Databricks"
+requires-python = ">=3.11"
+dependencies = ["boto3>=1.45,<2", "databricks-sdk>=0.180,<1", "httpx>=0.29,<1"]
+
+[project.scripts]
+fetcher = "fetcher.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=9.2,<10", "ruff>=0.17,<1", "testcontainers>=4.16,<5"]
+
+[build-system]
+requires = ["uv_build>=0.11,<1"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

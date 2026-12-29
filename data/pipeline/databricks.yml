@@ -1,0 +1,20 @@
+# Deploy with: databricks bundle deploy
+bundle:
+  name: recall-radar
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds every table
+    default: workspace
+
+targets:
+  dev:
+    default: true
+    # Schema names stay the same in every target, so this target does not use
+    # development mode, which would add a prefix to them.
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}

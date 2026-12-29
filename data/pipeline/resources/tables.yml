@@ -1,0 +1,34 @@
+resources:
+  schemas:
+    bronze:
+      catalog_name: ${var.catalog}
+      name: bronze
+      comment: Exactly what NHTSA published, line by line. Can contain personal details.
+    silver:
+      catalog_name: ${var.catalog}
+      name: silver
+      comment: Clean, typed and deduplicated records without personal details.
+    gold:
+      catalog_name: ${var.catalog}
+      name: gold
+      comment: Tables ready for dashboards, detection and agents.
+
+  volumes:
+    landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.bronze.name}
+      name: landing
+      comment: Files sent by the fetcher, waiting for Auto Loader.
+
+  pipelines:
+    recall_radar:
+      name: recall-radar
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.silver.name}
+      serverless: true
+      root_path: ../src
+      libraries:
+        - glob:
+            include: ../src/transformations/**
+      configuration:
+        landing: /Volumes/${var.catalog}/bronze/landing

@@ -1,0 +1,132 @@
+"""Bronze to silver: turns raw lines into clean records.
+
+These are plain functions from one DataFrame to another, so they can be tested without Databricks.
+"""
+
+from pyspark.sql import Column, DataFrame
+from pyspark.sql import functions as F
+
+from recall_radar import layouts
+
+
+def split_columns(lines: DataFrame, names: list[str]) -> DataFrame:
+    """Gives each tab-separated value its name. Blank values become null."""
+    values = F.split("value", "\t", -1)
+    named = [F.nullif(F.trim(F.get(values, i)), F.lit("")).alias(n) for i, n in enumerate(names)]
+    return lines.select("value", "snapshot", F.size(values).alias("column_count"), *named)
+
+
+def to_date(name: str) -> Column:
+    """An impossible date becomes null instead of stopping the pipeline."""
+    return F.try_to_timestamp(F.col(name), F.lit("yyyyMMdd")).cast("date")
+
+
+def to_int(name: str) -> Column:
+    return F.col(name).try_cast("int")
+
+
+def to_flag(name: str) -> Column:
+    return F.coalesce(F.upper(name) == "Y", F.lit(False))
+
+
+def model_year() -> Column:
+    """NHTSA writes 9999 when the model year is unknown."""
+    return F.when(to_int("YEARTXT") != 9999, to_int("YEARTXT"))
+
+
+def component_group(name: str) -> Column:
+    """'SERVICE BRAKES, HYDRAULIC:PEDALS' belongs to 'SERVICE BRAKES, HYDRAULIC'."""
+    return F.trim(F.split(F.upper(name), ":")[0])
+
+
+def key(*names: str) -> Column:
+    return F.sha2(F.concat_ws("|", *(F.coalesce(F.upper(n), F.lit("")) for n in names)), 256)
+
+
+def first_problem(rules: dict[str, Column]) -> Column:
+    """The name of the first broken rule, or null if the row is fine."""
+    broken = [F.when(~F.coalesce(ok, F.lit(False)), F.lit(name)) for name, ok in rules.items()]
+    return F.coalesce(*broken)
+
+
+def check_complaints(lines: DataFrame) -> DataFrame:
+    rows = split_columns(lines, layouts.COMPLAINTS)
+    return rows.withColumn(
+        "problem",
+        first_problem(
+            {
+                "too few columns": F.col("column_count") >= layouts.COMPLAINTS_MIN_COLUMNS,
+                "no complaint number": F.col("ODINO").isNotNull(),
+                "no valid received date": to_date("LDATE").isNotNull(),
+                "no component": F.col("COMPDESC").isNotNull(),
+            }
+        ),
+    )
+
+
+def clean_complaints(checked: DataFrame) -> DataFrame:
+    """One row for each complaint, product and component.
+
+    Personal details (names, city, VIN, dealer contacts) are left behind on purpose.
+    """
+    return checked.where("problem IS NULL").select(
+        # CMPLID is not used as the key, because NHTSA can change it between files.
+        key("ODINO", "PROD_TYPE", "MAKETXT", "MODELTXT", "YEARTXT", "COMPDESC").alias("record_key"),
+        F.col("ODINO").alias("complaint_id"),
+        F.col("CMPLID").alias("source_row_id"),
+        F.col("PROD_TYPE").alias("product_type"),
+        F.upper("MAKETXT").alias("make"),
+        F.upper("MODELTXT").alias("model"),
+        model_year().alias("model_year"),
+        F.upper("COMPDESC").alias("component"),
+        component_group("COMPDESC").alias("component_group"),
+        to_date("FAILDATE").alias("incident_date"),
+        to_date("LDATE").alias("received_date"),
+        to_date("DATEA").alias("added_date"),
+        F.col("STATE").alias("state"),
+        to_int("MILES").alias("miles"),
+        to_flag("CRASH").alias("crash"),
+        to_flag("FIRE").alias("fire"),
+        F.coalesce(to_int("INJURED"), F.lit(0)).alias("injured"),
+        F.coalesce(to_int("DEATHS"), F.lit(0)).alias("deaths"),
+        F.col("CDESCR").alias("description"),
+        F.col("snapshot"),
+    )
+
+
+def check_recalls(lines: DataFrame) -> DataFrame:
+    rows = split_columns(lines, layouts.RECALLS)
+    return rows.withColumn(
+        "problem",
+        first_problem(
+            {
+                "too few columns": F.col("column_count") >= layouts.RECALLS_MIN_COLUMNS,
+                "no campaign number": F.col("CAMPNO").isNotNull(),
+                "no valid report date": to_date("RCDATE").isNotNull(),
+                "no component": F.col("COMPNAME").isNotNull(),
+            }
+        ),
+    )
+
+
+def clean_recalls(checked: DataFrame) -> DataFrame:
+    """One row for each recall campaign, product and component."""
+    return checked.where("problem IS NULL").select(
+        key("CAMPNO", "RCLTYPECD", "MAKETXT", "MODELTXT", "YEARTXT", "COMPNAME").alias(
+            "record_key"
+        ),
+        F.col("CAMPNO").alias("campaign"),
+        F.col("RECORD_ID").alias("source_row_id"),
+        F.col("RCLTYPECD").alias("product_type"),
+        F.upper("MAKETXT").alias("make"),
+        F.upper("MODELTXT").alias("model"),
+        model_year().alias("model_year"),
+        F.upper("COMPNAME").alias("component"),
+        component_group("COMPNAME").alias("component_group"),
+        to_date("RCDATE").alias("reported_date"),
+        to_int("POTAFF").alias("vehicles_affected"),
+        F.col("DESC_DEFECT").alias("defect"),
+        F.col("CONEQUENCE_DEFECT").alias("consequence"),
+        F.col("CORRECTIVE_ACTION").alias("remedy"),
+        F.col("snapshot"),
+    )

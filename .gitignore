@@ -22,3 +22,6 @@ Thumbs.db
 target/
 .pytest_cache/
 .ruff_cache/
+spark-warehouse/
+metastore_db/
+.databricks/

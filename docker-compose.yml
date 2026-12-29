@@ -47,10 +47,14 @@ services:
 
   agent-api:
     build: services/agent-api
+    environment:
+      DATABASE_URL: postgresql://recall:${POSTGRES_PASSWORD:-local-dev-only}@postgres:5432/recall_radar
+    depends_on:
+      postgres: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/live', timeout=2)"]
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready', timeout=4)"]
       interval: 5s
-      timeout: 3s
+      timeout: 5s
       retries: 12
 
   web:
