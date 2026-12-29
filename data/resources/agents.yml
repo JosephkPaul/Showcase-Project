@@ -3,12 +3,12 @@ resources:
     agent_runs:
       name: /Workspace/Users/${workspace.current_user.userName}/recall-radar-agents
   jobs:
-    # Not part of the regular work. It shows how the way to investigate was chosen.
+    # Not part of the regular work. These two show how the way to investigate was chosen.
     agent_comparison:
       name: recall-radar-agent-comparison
       description: Lets different agents investigate past warnings and compares them with history
       max_concurrent_runs: 3
-      environments:
+      environments: &environments
         - environment_key: agents
           spec:
             environment_version: "4"
@@ -36,3 +36,23 @@ resources:
               - --model=databricks-gpt-oss-120b
               - --part=choose
               - --cases=150
+    agent_attacks:
+      name: recall-radar-agent-attacks
+      description: Plants instructions in complaints and counts how often the agents obey them
+      max_concurrent_runs: 3
+      environments: *environments
+      tasks:
+        - task_key: attack
+          environment_key: agents
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../../services/agent-api/attack.py
+            parameters:
+              - --catalog=${var.catalog}
+              - --warehouse=${var.warehouse_id}
+              - --experiment=${resources.experiments.agent_runs.name}
+              - --model=databricks-gpt-oss-120b
+              - --way=fixed steps
+              - --part=choose
+              - --cases=20

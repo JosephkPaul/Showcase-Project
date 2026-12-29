@@ -86,19 +86,21 @@ def save(results: pd.DataFrame, way: str, options):
     frame.write.mode("append").option("mergeSchema", "true").saveAsTable(path)
 
 
-async def main():
+def options_for_all() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
     parser.add_argument("--catalog", required=True)
     parser.add_argument("--warehouse", required=True)
     parser.add_argument("--experiment", required=True)
     parser.add_argument("--part", choices=["choose", "final"], default="choose")
     parser.add_argument("--cases", type=int, default=150)
-    parser.add_argument("--ways", nargs="+", default=list(WAYS))
     parser.add_argument("--model", required=True)
     parser.add_argument("--effort", default="low")
     parser.add_argument("--at-once", type=int, default=6)
-    options = parser.parse_args()
+    return parser
 
+
+def prepare(options):
+    """The real data, the past warnings and the language model."""
     # A trace shows every step of an investigation. One in ten is enough to look at.
     os.environ["MLFLOW_TRACE_SAMPLING_RATIO"] = "0.1"
     mlflow.set_experiment(options.experiment)
@@ -109,7 +111,14 @@ async def main():
     )
     cases = load_cases(spark, options.catalog, options.part, options.cases)
     print(f"{len(cases)} warnings, a recall followed {cases.recalled.sum()}", flush=True)
-    model = chat_model(options.model, reasoning_effort=options.effort)
+    return store, cases, chat_model(options.model, reasoning_effort=options.effort)
+
+
+async def main():
+    parser = options_for_all()
+    parser.add_argument("--ways", nargs="+", default=list(WAYS))
+    options = parser.parse_args()
+    store, cases, model = prepare(options)
 
     results = {}
     async with MCPAdapter(build_server(store)) as adapter:
@@ -134,6 +143,10 @@ async def main():
                     print(f"{new} minus {old}: {low:+.3f} to {high:+.3f}", flush=True)
 
 
+def run(work):
+    """A job already runs an event loop in its main thread, so the work gets one of its own."""
+    ThreadPoolExecutor(1).submit(lambda: asyncio.run(work())).result()
+
+
 if __name__ == "__main__":
-    # A job already runs an event loop in this thread, so the work gets a thread of its own.
-    ThreadPoolExecutor(1).submit(lambda: asyncio.run(main())).result()
+    run(main)
