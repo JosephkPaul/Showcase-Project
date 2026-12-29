@@ -47,6 +47,7 @@ resources:
               - --experiment=${resources.experiments.search_runs.name}
               - --models
               - BAAI/bge-small-en-v1.5
+              - minishlab/potion-retrieval-32M
               - ibm-granite/granite-embedding-small-english-r2
               - snowflake/snowflake-arctic-embed-s
               - BAAI/bge-base-en-v1.5

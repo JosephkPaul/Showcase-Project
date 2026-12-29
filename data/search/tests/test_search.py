@@ -4,7 +4,13 @@ import pandas as pd
 from search.documents import vehicle_word
 from search.embed import as_questions, copy_files, embed, places
 from search.judge import gain, judge
-from search.questions import make_questions, named_recalls, split, without_the_answer
+from search.questions import (
+    make_questions,
+    named_recalls,
+    sample_with,
+    split,
+    without_the_answer,
+)
 from search.rewrite import rewrite
 from search.ways import WAYS, find, try_way
 
@@ -71,6 +77,13 @@ def test_the_final_questions_are_newer_and_about_other_recalls():
     choose, final = split(questions)
     assert choose.answer.tolist() == ["A"]
     assert final.answer.tolist() == ["B"]
+
+
+def test_the_sample_contains_every_right_recall():
+    documents = pd.DataFrame({"campaign": [str(n) for n in range(50)]})
+    sample = sample_with(documents, pd.Series(["7", "7", "30"]), size=10)
+    assert len(sample) == sample.campaign.nunique() == 10
+    assert {"7", "30"} <= set(sample.campaign)
 
 
 class FakeIndex:

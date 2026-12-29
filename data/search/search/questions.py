@@ -68,3 +68,10 @@ def load_questions(spark, catalog: str, documents: pd.DataFrame):
     complaints = spark.sql(QUERY.format(catalog=catalog)).toPandas()
     print(f"{len(complaints)} complaints name a recall")
     return split(make_questions(complaints, documents))
+
+
+def sample_with(documents: pd.DataFrame, answers: pd.Series, size: int) -> pd.DataFrame:
+    """The right recalls and enough others, drawn at random, to reach `size`."""
+    right = documents.campaign.isin(answers)
+    others = documents[~right].sample(size - right.sum(), random_state=0)
+    return pd.concat([documents[right], others]).reset_index(drop=True)
