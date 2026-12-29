@@ -7,14 +7,15 @@ it saves the daily free compute. So these numbers are higher than in a search ov
 
 import argparse
 import time
+from itertools import product
 
 import mlflow
 import numpy as np
 import pandas as pd
 from databricks.sdk.runtime import spark
 
-from search.embed import Embedder, places
-from search.judge import TOP, gain, judge
+from search.embed import Embedder, compare_with_all
+from search.judge import gain, judge
 from search.questions import load_questions, sample_with
 
 
@@ -39,11 +40,15 @@ def main():
     row = {campaign: number for number, campaign in enumerate(documents.campaign)}
     answers = questions.answer.map(row).to_numpy()
     vehicles = documents.vehicles.str.split().map(set)
-    allowed = np.array([[vehicle in v for v in vehicles] for vehicle in questions.vehicle])
-    count = allowed.sum(axis=1)
+    this = np.array([[vehicle in v for v in vehicles] for vehicle in questions.vehicle])
+    allowed = {"anywhere": this | True, "this vehicle": this, "other vehicles": ~this}
+    parts = documents.parts.str.split("; ").map(set)
+    same = np.array([[bool(p & parts[answer]) for p in parts] for answer in answers])
+    count = this.sum(axis=1)
     print(f"typical number of recalls for one vehicle: {np.median(count):.0f}")
     print(f"in the top 5 by luck, vehicle known: {np.minimum(1, 5 / count).mean():.3f}")
     print(f"in first place by luck, vehicle known: {(1 / count).mean():.3f}")
+    print(f"about the same part by luck: {same.mean():.3f}")
 
     tried = {}
     with mlflow.start_run(run_name="embedding models"):
@@ -55,23 +60,22 @@ def main():
             begin = time.time()
             asked = embedder.questions(questions.question.tolist())
             seconds = (time.time() - begin) / len(asked)
-            for know_vehicle in (False, True):
-                name = f"{model}, {'vehicle known' if know_vehicle else 'words only'}"
-                place = places(asked, texts, answers, allowed if know_vehicle else None)
-                tried[name] = pd.DataFrame(
-                    {"answer": questions.answer, "place": place, "seconds": seconds}
+            for where, may_find in allowed.items():
+                name = f"{where} | {model}"
+                place, same_part = compare_with_all(asked, texts, answers, may_find, same)
+                tried[name] = pd.DataFrame({"answer": questions.answer, "seconds": seconds}).assign(
+                    place=place, same_part=same_part
                 )
-                result = judge(tried[name]) | {"texts_per_second": per_second}
+                result = judge(tried[name], where) | {"texts_per_second": per_second}
                 print(name, {k: round(v, 3) for k, v in result.items()}, flush=True)
                 with mlflow.start_run(run_name=name, nested=True):
-                    mlflow.log_params({"model": model, "vehicle": know_vehicle})
+                    mlflow.log_params({"model": model, "where": where})
                     mlflow.log_metrics(result)
 
-    first = list(tried)[:2]
-    for name in list(tried)[2:]:
-        start = first[name.endswith("vehicle known")]
-        low, high = gain(tried[name], tried[start], TOP[name.split(", ")[1]])
-        print(f"{name} minus {start}: {low:+.3f} to {high:+.3f}")
+    for where, model in product(allowed, options.models[1:]):
+        new, old = f"{where} | {model}", f"{where} | {options.models[0]}"
+        low, high = gain(tried[new], tried[old], where)
+        print(f"{new} minus {options.models[0]}: {low:+.3f} to {high:+.3f}")
 
 
 if __name__ == "__main__":

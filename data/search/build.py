@@ -52,6 +52,8 @@ def update_index(options, size: int):
     if client.index_exists(options.endpoint, name):
         index = client.get_index(options.endpoint, name)
         index.sync()
+        # The status is up to 10 seconds old, so right after the call it still shows no update.
+        time.sleep(15)
     else:
         index = client.create_delta_sync_index(
             endpoint_name=options.endpoint,
@@ -63,7 +65,7 @@ def update_index(options, size: int):
             embedding_dimension=size,
             columns_to_sync=COLUMNS,
         )
-    index.wait_until_ready(verbose=True)
+    index.wait_until_ready(verbose=True, wait_for_updates=True)
     print(f"{name} ready after {time.time() - begin:.0f} seconds", index.describe()["status"])
 
 

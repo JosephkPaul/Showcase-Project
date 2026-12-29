@@ -39,15 +39,15 @@ def as_questions(model: str, questions: list[str]) -> list[str]:
     return [start + question for question in questions]
 
 
-def places(
-    questions: np.ndarray, texts: np.ndarray, answers: np.ndarray, allowed: np.ndarray | None = None
-) -> np.ndarray:
-    """The place of the right text for each question, when every text is compared.
+def compare_with_all(
+    questions, texts, answers, allowed, same_part
+) -> tuple[np.ndarray, np.ndarray]:
+    """Compares every question with every text that it may find.
 
-    `answers` holds the row of the right text, `allowed` the texts that a question may find.
+    `answers` holds the row of the right text. Returns its place, and how many of the first five
+    are about the same part.
     """
-    similar = questions @ texts.T
-    if allowed is not None:
-        similar[~allowed] = -np.inf
-    right = similar[np.arange(len(answers)), answers]
-    return 1 + (similar > right[:, None]).sum(axis=1)
+    similar = np.where(allowed, questions @ texts.T, -np.inf)
+    order = np.argsort(-similar, axis=1, kind="stable")
+    place = (order == answers[:, None]).argmax(axis=1) + 1
+    return place, np.take_along_axis(same_part, order[:, :5], axis=1).mean(axis=1)

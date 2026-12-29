@@ -1,10 +1,8 @@
-import re
-
 import numpy as np
 import pandas as pd
 
-from search.documents import RECALLS, WHO_AND_WHICH, vehicle_word
-from search.embed import as_questions, embed, places
+from search.documents import vehicle_word
+from search.embed import as_questions, compare_with_all, embed
 from search.judge import gain, judge
 from search.open_models import copy_files
 from search.questions import (
@@ -16,7 +14,7 @@ from search.questions import (
     without_the_vehicle,
 )
 from search.rewrite import rewrite
-from search.ways import CANDIDATES, WAYS, find, try_way
+from search.ways import CANDIDATES, WAYS, WHERE, find, try_way
 
 STORY = (
     "The contact owns a 2011 Cadillac SRX. While driving at 60 MPH, the vehicle swayed abnormally "
@@ -41,18 +39,6 @@ def complaint(text, model="SRX", number="1"):
 
 def test_each_vehicle_is_one_word():
     assert vehicle_word(2014, "Ford", "F-150 ") == "2014_FORD_F_150"
-
-
-def test_the_text_of_a_recall_starts_with_the_failure():
-    def failure(defect):
-        return re.sub(WHO_AND_WHICH, "", defect, flags=re.DOTALL)
-
-    pin = "The hair pin can fail. It was repaired under recall 23V727. Dealers were told."
-    assert failure("Jayco, Inc. (Jayco) is recalling certain 2024 trailers.  " + pin) == pin
-    assert failure("VACTOR IS RECALLING CERTAIN CLEANERS.  THE PIN FAILS.") == "THE PIN FAILS."
-    one_sentence = "Ford is recalling certain vehicles because the pin can fail."
-    assert failure(one_sentence) == one_sentence
-    assert "{0,150}" in RECALLS.format(catalog="main")
 
 
 def test_recall_numbers_are_read_in_every_spelling():
@@ -133,28 +119,41 @@ def test_a_reranker_gets_more_texts_and_decides_the_order():
     assert found == ["21V473000"] and index.calls[0]["num_results"] == CANDIDATES
 
 
+QUESTIONS = pd.DataFrame({"vehicle": "V", "answer": ["21V473000", "19V000000"]})
+PARTS = {"20V111000": {"ENGINE"}, "21V473000": {"SUSPENSION", "WHEELS"}, "19V000000": {"WHEELS"}}
+
+
 def test_the_vehicle_becomes_a_filter():
     index = FakeIndex()
-    find(index, "loose wheels", [0.5], "both", "2011_CADILLAC_SRX")
-    find(index, "loose wheels", [0.5], "both")
-    assert [c["filters"] for c in index.calls] == [{"vehicles LIKE": "2011_CADILLAC_SRX"}, None]
+    for where in WHERE:
+        try_way(index, QUESTIONS[:1], ["a"], [[1]], "both", where, PARTS)
+    sent = [call["filters"] for call in index.calls]
+    assert sent == [None, {"vehicles LIKE": "V"}, {"vehicles NOT LIKE": "V"}]
 
 
 def test_every_way_reports_the_place_of_the_right_recall():
-    questions = pd.DataFrame({"vehicle": "V", "answer": ["21V473000", "19V000000"]})
     for way in WAYS:
-        tried = try_way(FakeIndex(), questions, ["a", "b"], [[1], [2]], way, know_vehicle=True)
+        tried = try_way(FakeIndex(), QUESTIONS, ["a", "b"], [[1], [2]], way, "anywhere", PARTS)
         assert tried.place.tolist() == [2, np.inf]
-        assert judge(tried)["in_top_5"] == 0.5
-        assert judge(tried)["mean_reciprocal_rank"] == 0.25
+        assert judge(tried, "anywhere")["in_top_5"] == 0.5
+        assert judge(tried, "anywhere")["mean_reciprocal_rank"] == 0.25
 
 
-def test_exact_search_finds_the_place_among_the_allowed_texts():
+def test_among_other_vehicles_the_part_must_fit():
+    tried = try_way(FakeIndex(), QUESTIONS, "ab", [[1], [2]], "both", "other vehicles", PARTS)
+    assert tried.same_part.tolist() == [0.2, 0.2]
+    assert "first" not in judge(tried, "other vehicles")
+
+
+def test_exact_search_looks_only_at_the_allowed_texts():
     questions = np.array([[1.0, 0.0]])
-    texts = np.array([[1.0, 0.0], [0.6, 0.8], [0.0, 1.0]])
-    assert places(questions, texts, np.array([1])).tolist() == [2]
-    allowed = np.array([[False, True, True]])
-    assert places(questions, texts, np.array([1]), allowed).tolist() == [1]
+    texts = np.array([[1.0, 0.0], [0.9, 0.1], [0.8, 0.2], [0.7, 0.3], [0.6, 0.4], [0.0, 1.0]])
+    same = np.array([[False, True, True, False, False, True]])
+    place, part = compare_with_all(questions, texts, np.array([1]), same | True, same)
+    assert place.tolist() == [2] and part.tolist() == [0.4]
+    allowed = np.array([[False, True, True, True, True, True]])
+    place, part = compare_with_all(questions, texts, np.array([1]), allowed, same)
+    assert place.tolist() == [1] and part.tolist() == [0.6]
 
 
 def test_numbers_come_back_in_the_order_of_the_texts():
@@ -194,6 +193,6 @@ def test_a_gain_is_sure_only_when_it_happens_for_many_recalls():
     names = [str(n) for n in range(100)]
     bad = pd.DataFrame({"answer": names, "place": np.inf})
     good = bad.assign(place=[1.0] * 50 + [np.inf] * 50)
-    low, high = gain(good, bad, top=5)
+    low, high = gain(good, bad, "anywhere")
     assert 0.35 < low < 0.5 < high < 0.65
-    assert gain(bad, bad, top=1) == (0, 0)
+    assert gain(bad, bad, "this vehicle") == (0, 0)

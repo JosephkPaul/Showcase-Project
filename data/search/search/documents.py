@@ -5,16 +5,9 @@ import re
 # One word for each vehicle, such as 2013_FORD_FOCUS, because the search filter compares words.
 VEHICLE = "trim(BOTH '_' FROM regexp_replace(upper({text}), '[^A-Z0-9]+', '_'))"
 
-# Nearly every description starts with "Ford is recalling certain 2013-2014 Focus vehicles."
-# The vehicles have their own column. In the text, they would hide what failed.
-WHO_AND_WHICH = r"^.{0,150}?\b(recall|RECALL)(ing|ING|s|S)?\b.*?\.\s+(?=[A-Z])"
-CUT = f"regexp_replace(defect, r'(?s){WHO_AND_WHICH}', '')"
-# Doubled, because the text below is filled in a second time with the name of the catalog.
-FAILURE = CUT.replace("{", "{{").replace("}", "}}")
-
 RECALLS = f"""
 SELECT campaign,
-       first(concat_ws(' ', {FAILURE}, consequence)) AS text,
+       first(concat_ws(' ', defect, consequence)) AS text,
        concat_ws('; ', array_sort(collect_set(component_group))) AS parts,
        concat_ws(' ', array_sort(collect_set({
     VEHICLE.format(text="concat_ws(' ', model_year, make, model)")

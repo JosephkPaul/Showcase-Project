@@ -35,7 +35,7 @@ def without_the_answer(text: str) -> str:
 
 
 def without_the_vehicle(question: str, vehicle: str) -> str:
-    """Removes year, make and model, so that only the failure is left to search for."""
+    """Removes year, make and model. Shows how much a search owes to the name of the car."""
     names = "|".join(vehicle.split("_"))
     return re.sub(rf"\b({names})\b", "", question, flags=re.IGNORECASE)
 

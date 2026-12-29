@@ -9,11 +9,11 @@ from databricks.ai_search.client import AISearchClient
 from databricks.sdk.runtime import spark
 
 from search.embed import Embedder
-from search.judge import TOP, gain, judge
+from search.judge import gain, judge
 from search.questions import load_questions, without_the_vehicle
 from search.rerank import Reranker
 from search.rewrite import databricks_chat, rewrite
-from search.ways import WAYS, try_way
+from search.ways import WAYS, WHERE, try_way
 
 
 def main():
@@ -23,6 +23,7 @@ def main():
     parser.add_argument("--experiment", required=True)
     parser.add_argument("--model", required=True)
     parser.add_argument("--ways", nargs="+", choices=WAYS, default=list(WAYS))
+    parser.add_argument("--where", nargs="+", choices=WHERE, default=list(WHERE))
     parser.add_argument("--rerankers", nargs="*", default=[])
     parser.add_argument("--rerank-way", choices=WAYS, default="meaning")
     parser.add_argument("--rewriter", help="Also try questions rewritten by this language model")
@@ -49,6 +50,7 @@ def main():
             f"{old} {new}" for old, new in zip(texts["own words"], rewritten, strict=True)
         ]
         print(texts["own words and rewritten"][:3])
+    parts = dict(zip(documents.campaign, documents.parts.str.split("; ").map(set), strict=True))
     folder = f"/Volumes/{options.catalog}/ml/open_models"
     embedder = Embedder(options.model, folder)
     numbers = {name: embedder.questions(asked) for name, asked in texts.items()}
@@ -70,28 +72,30 @@ def main():
                 "model": options.model,
             }
         )
-        for words, (setup, way, reranker), know_vehicle in product(texts, setups, (False, True)):
-            name = f"{setup} | {words} | {'vehicle known' if know_vehicle else 'words only'}"
+        for where, words, (setup, way, reranker) in product(options.where, texts, setups):
+            name = f"{where} | {setup} | {words}"
             tried[name] = try_way(
                 index,
                 questions,
                 texts[words],
                 numbers[words],
                 way,
-                know_vehicle,
+                where,
+                parts,
                 rerankers.get(reranker),
             )
-            result = judge(tried[name])
+            result = judge(tried[name], where)
             print(name, {k: round(v, 3) for k, v in result.items()}, flush=True)
             with mlflow.start_run(run_name=name, nested=True):
-                mlflow.log_params({"way": setup, "words": words, "vehicle": know_vehicle})
+                mlflow.log_params({"way": setup, "words": words, "where": where})
                 mlflow.log_metrics(result)
         places = pd.DataFrame({name: table.place for name, table in tried.items()})
         mlflow.log_table(places.assign(**texts, answer=questions.answer), "places.json")
 
     for new, old in product(tried, tried):
-        if new != old and new.split(" | ")[2] == old.split(" | ")[2]:
-            low, high = gain(tried[new], tried[old], TOP[new.split(" | ")[2]])
+        where = new.split(" | ")[0]
+        if new != old and old.startswith(where):
+            low, high = gain(tried[new], tried[old], where)
             if low > 0:
                 print(f"{new} is better than {old}: {low:+.3f} to {high:+.3f}")
 
