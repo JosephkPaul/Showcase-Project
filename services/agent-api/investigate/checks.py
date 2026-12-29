@@ -30,28 +30,14 @@ def problems(case: Case, evidence: Evidence) -> list[str]:
     needed = min(2, len(evidence.complaints))
     if len({q.complaint_id for q in case.evidence if is_real(q, evidence)}) < needed:
         found.append(f"At least {needed} different complaints must be quoted.")
-    if case.advice == "already recalled" and not covering(case, evidence):
-        found.append("'already recalled' needs a recall of this vehicle with the same failure.")
     return found
-
-
-def covering(case: Case, evidence: Evidence) -> list[str]:
-    """Recalls of this vehicle that describe the same failure."""
-    return [
-        r.campaign
-        for r in case.recalls
-        if r.same_failure and evidence.recalls.get(r.campaign, {}).get("where") == "this vehicle"
-    ]
 
 
 def without_unproven(case: Case, evidence: Evidence) -> Case:
     """The last resort: whatever has no real source is taken out."""
-    kept = case.model_copy(
+    return case.model_copy(
         update={
             "evidence": [quote for quote in case.evidence if is_real(quote, evidence)],
             "recalls": [r for r in case.recalls if r.campaign in evidence.recalls],
         }
     )
-    if kept.advice == "already recalled" and not covering(kept, evidence):
-        kept.advice = "wait"
-    return kept

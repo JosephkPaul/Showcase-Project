@@ -27,6 +27,7 @@ class Context:
     model: object
     # Takes over when the first model does not answer.
     spare: object = None
+    form: type[Case] = Case
 
     async def ask(self, form: type[BaseModel], messages: list):
         """Asks for an answer in a fixed form."""
@@ -76,7 +77,7 @@ async def write(state: State, runtime: Runtime[Context]) -> State:
             ("assistant", state["case"].model_dump_json()),
             ("user", f"{prompts.REPAIR}\n{listed}"),
         ]
-    case = await runtime.context.ask(Case, messages)
+    case = await runtime.context.ask(runtime.context.form, messages)
     return {"case": case, "drafts": state["drafts"] + 1}
 
 

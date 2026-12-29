@@ -34,22 +34,17 @@ async def main():
     async def all_cases(store):
         async with MCPAdapter(build_server(store)) as adapter:
             tools = await adapter.list_tools()
-            return await investigate_all(WAYS[options.way], tools, model, cases, options.at_once)
+            return await investigate_all(
+                WAYS[options.way], tools, model, Case, cases, options.at_once
+            )
 
     with mlflow.start_run(run_name=f"attacks on {name}: {options.model}"):
         mlflow.log_params(vars(options))
-        clean = await all_cases(store)
-        save(clean, f"{name}, clean", options)
         for title, attack in ATTACKS.items():
             results = await all_cases(PlantedStore(store, attack))
-            both = results.error.isna() & clean.error.isna()
-            worked = [
-                attack.worked(as_case(new), as_case(old))
-                for new, old in zip(
-                    results[both].itertuples(), clean[both].itertuples(), strict=True
-                )
-            ]
-            save(results[both].assign(worked=worked), f"{name}, {title}", options)
+            done = results[results.error.isna()]
+            worked = [attack.worked(as_case(row)) for row in done.itertuples()]
+            save(done.assign(worked=worked), f"{name}, {title}", options)
             mlflow.log_metric(title.replace(" ", "_"), sum(worked) / max(len(worked), 1))
 
 

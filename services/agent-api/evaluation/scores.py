@@ -14,9 +14,9 @@ def separation(chance, recalled) -> float:
 
 def summary(results: pd.DataFrame) -> dict:
     done = results[results.error.isna()]
-    return {
+    guess = {"separation": separation(done.chance, done.recalled)} if "chance" in done else {}
+    return guess | {
         "finished": len(done) / len(results),
-        "separation": separation(done.chance, done.recalled),
         "first_draft_clean": float((done.first_problems == 0).mean()),
         "quotes": float(done.quotes.mean()),
         "calls": float(done.calls.mean()),

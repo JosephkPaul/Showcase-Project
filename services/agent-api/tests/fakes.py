@@ -48,7 +48,7 @@ def a_case(**changes) -> Case:
         Quote(complaint_id="2", words="engine died while turning"),
     ]
     values = {"failure": "The engine may stall.", "evidence": quotes, "recalls": [], "doubts": []}
-    return Case(**(values | {"advice": "investigate", "chance": 40} | changes))
+    return Case(**(values | changes))
 
 
 class ScriptedModel:

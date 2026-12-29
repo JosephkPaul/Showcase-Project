@@ -5,6 +5,7 @@ import asyncio
 import os
 import sys
 import time
+from itertools import combinations
 from pathlib import Path
 
 import mlflow
@@ -16,8 +17,10 @@ from langchain_core.callbacks import UsageMetadataCallbackHandler
 
 import investigate
 from evaluation.cases import as_warning, load_cases
-from evaluation.scores import difference, separation, summary
+from evaluation.guess import CaseWithGuess
+from evaluation.scores import difference, summary
 from evaluation.ways import WAYS
+from investigate.case import Case
 from investigate.checks import problems
 from investigate.evidence import Evidence
 from investigate.graph import Context
@@ -45,12 +48,12 @@ class Usage(UsageMetadataCallbackHandler):
         return sum(used["total_tokens"] for used in self.usage_metadata.values())
 
 
-async def investigate_one(graph, tools, model, row) -> dict:
+async def investigate_one(graph, tools, model, form, row) -> dict:
     evidence, usage, begin = Evidence(tools, as_warning(row)), Usage(), time.monotonic()
     first, case, error, steps = None, None, None, []
     try:
         async for step in graph.astream(
-            {}, context=Context(evidence, model), config={"callbacks": [usage]}
+            {}, context=Context(evidence, model, form=form), config={"callbacks": [usage]}
         ):
             for name, change in step.items():
                 case = (change or {}).get("case", case)
@@ -67,12 +70,12 @@ async def investigate_one(graph, tools, model, row) -> dict:
     return result
 
 
-async def investigate_all(graph, tools, model, cases, at_once: int) -> pd.DataFrame:
+async def investigate_all(graph, tools, model, form, cases, at_once: int) -> pd.DataFrame:
     gate = asyncio.Semaphore(at_once)
 
     async def one(row):
         async with gate:
-            return row.Index, await investigate_one(graph, tools, model, row)
+            return row.Index, await investigate_one(graph, tools, model, form, row)
 
     results = {}
     for work in asyncio.as_completed([one(row) for row in cases.itertuples()]):
@@ -124,20 +127,18 @@ async def main():
     parser.add_argument("--ways", nargs="+", default=list(WAYS))
     options = parser.parse_args()
     store, cases, model = prepare(options)
+    form = CaseWithGuess if options.part == "choose" else Case
 
     results = {}
     async with MCPAdapter(build_server(store)) as adapter:
         tools = await adapter.list_tools()
         with mlflow.start_run(run_name=f"{options.part}: {options.model}"):
             mlflow.log_params(vars(options))
-            if options.part == "final":
-                # All these warnings come from one model, so its score is the mark to beat.
-                mlflow.log_metric("score_separation", separation(cases.score, cases.recalled))
             for way in options.ways:
                 with mlflow.start_run(run_name=way, nested=True):
                     begin = time.monotonic()
                     results[way] = await investigate_all(
-                        WAYS[way], tools, model, cases, options.at_once
+                        WAYS[way], tools, model, form, cases, options.at_once
                     )
                     scores = summary(results[way])
                     mlflow.log_metrics(scores)
@@ -145,11 +146,11 @@ async def main():
                 minutes = (time.monotonic() - begin) / 60
                 print(way, {k: round(v, 3) for k, v in scores.items()}, f"{minutes:.1f} min")
                 print(results[way].error.dropna().value_counts().head(3).to_string(), flush=True)
-            for i, new in enumerate(options.ways):
-                for old in options.ways[:i]:
-                    low, high = difference(results[new], results[old])
-                    name = f"{new} minus {old}".replace(" ", "_")
-                    mlflow.log_metrics({f"{name}_low": low, f"{name}_high": high})
+            pairs = combinations(options.ways, 2) if form is CaseWithGuess else []
+            for old, new in pairs:
+                low, high = difference(results[new], results[old])
+                name = f"{new} minus {old}".replace(" ", "_")
+                mlflow.log_metrics({f"{name}_low": low, f"{name}_high": high})
 
 
 if __name__ == "__main__":

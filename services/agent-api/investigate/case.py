@@ -1,7 +1,6 @@
 """What goes into an investigation, and what comes out."""
 
 from datetime import date
-from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -35,7 +34,7 @@ class PastRecall(BaseModel):
 
 
 class Case(BaseModel):
-    """A draft for a person. It never says that a vehicle is defective."""
+    """A draft for a person. It never says that a vehicle is defective, and gives no verdict."""
 
     failure: str = Field(
         description="The most common failure in one sentence, in the words of a recall notice: "
@@ -46,14 +45,4 @@ class Case(BaseModel):
     doubts: list[str] = Field(
         description="1 to 3 reasons why this may not be a safety defect, such as wear, different "
         "failures mixed together, or a wave of complaints after news"
-    )
-    advice: Literal["investigate", "already recalled", "wait"] = Field(
-        description="'already recalled' only if a recall of this vehicle covers the same failure. "
-        "'wait' if the complaints do not show one clear failure"
-    )
-    chance: int = Field(
-        ge=0,
-        le=100,
-        description="Your estimate in percent: will the maker recall this part of this vehicle "
-        "within 12 months? On average it happens for 17 of 100 such warnings",
     )

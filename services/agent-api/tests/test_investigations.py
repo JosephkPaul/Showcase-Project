@@ -38,13 +38,13 @@ def test_every_step_is_reported_and_the_case_comes_with_its_sources(ask):
         "Wrote draft 2",
         "Every claim has a source",
     ]
-    assert kind == "case" and result["case"]["advice"] == "investigate"
+    assert kind == "case" and result["case"]["failure"] == "The engine may stall."
     assert result["complaints"]["2"] == "The engine died while turning left."
 
 
 def test_a_second_model_takes_over_when_the_first_does_not_answer(ask):
-    kind, result = events(ask(TimeoutError(), spare=[a_case(chance=33)]))[-1]
-    assert kind == "case" and result["case"]["chance"] == 33
+    kind, result = events(ask(TimeoutError(), spare=[a_case(doubts=["wear"])]))[-1]
+    assert kind == "case" and result["case"]["doubts"] == ["wear"]
 
 
 def test_a_failure_is_reported_without_details(ask):
