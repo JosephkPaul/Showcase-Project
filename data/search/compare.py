@@ -28,6 +28,7 @@ def main():
     parser.add_argument("--rerank-way", choices=WAYS, default="both")
     parser.add_argument("--rewriter", help="Also try questions rewritten by this language model")
     parser.add_argument("--hide-vehicle", action="store_true", help="Also try without its name")
+    parser.add_argument("--words", nargs="+", help="Try only these versions of the question")
     parser.add_argument("--part", choices=["choose", "final"], default="choose")
     parser.add_argument("--questions", type=int, default=300)
     options = parser.parse_args()
@@ -50,6 +51,7 @@ def main():
             f"{old} {new}" for old, new in zip(texts["own words"], rewritten, strict=True)
         ]
         print(texts["own words and rewritten"][:3])
+    texts = {name: asked for name, asked in texts.items() if name in (options.words or texts)}
     parts = dict(zip(documents.campaign, documents.parts.str.split("; ").map(set), strict=True))
     folder = f"/Volumes/{options.catalog}/ml/open_models"
     embedder = Embedder(options.model, folder)
