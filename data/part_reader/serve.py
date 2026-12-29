@@ -33,7 +33,7 @@ def main():
         if running != wanted.entity_version:
             endpoints.update_config_and_wait(options.endpoint, served_entities=[wanted])
     except NotFound:
-        config = EndpointCoreConfigInput(served_entities=[wanted])
+        config = EndpointCoreConfigInput(name=options.endpoint, served_entities=[wanted])
         endpoints.create_and_wait(options.endpoint, config=config)
 
     for _ in range(3):
