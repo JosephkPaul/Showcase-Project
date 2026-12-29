@@ -1,4 +1,4 @@
-"""The deep learning way: a small pretrained language model, trained further on complaints."""
+"""A small pretrained language model (BERT with 4 layers), trained further on complaints."""
 
 import time
 
@@ -10,7 +10,7 @@ BASE = "google/bert_uncased_L-4_H-256_A-4"
 LENGTH = 128
 
 
-class NetworkModel:
+class LanguageModel:
     def __init__(self, base: str = BASE, epochs: int = 2, batch: int = 32, rate: float = 1e-4):
         self.base, self.epochs, self.batch, self.rate = base, epochs, batch, rate
 

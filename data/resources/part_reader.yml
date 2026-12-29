@@ -1,19 +1,21 @@
 resources:
+  experiments:
+    part_reader:
+      name: /Workspace/Users/${workspace.current_user.userName}/recall-radar-part-reader
+
   jobs:
     part_reader:
       name: recall-radar-part-reader
+      description: Trains the model that names the part from what the driver wrote
       max_concurrent_runs: 1
       environments:
         - environment_key: part_reader
           spec:
             environment_version: "4"
             dependencies:
-              - --extra-index-url https://download.pytorch.org/whl/cpu
-              - numpy>=2
+              - mlflow>=3.19,<4
               - pandas>=2.2,<4
-              - scikit-learn>=1.5
-              - torch>=2.6
-              - transformers>=4.50
+              - scikit-learn>=1.10,<2
       tasks:
         - task_key: train
           environment_key: part_reader
@@ -22,4 +24,37 @@ resources:
           disable_auto_optimization: true
           spark_python_task:
             python_file: ../part_reader/main.py
-            parameters: [--catalog, "${var.catalog}", --network-examples, "5000"]
+            parameters:
+              - --catalog=${var.catalog}
+              - --experiment=${resources.experiments.part_reader.name}
+
+    part_reader_compare:
+      name: recall-radar-part-reader-compare
+      description: Compares three ways to read a complaint. Run by hand, it takes a while.
+      max_concurrent_runs: 1
+      environments:
+        - environment_key: compare
+          spec:
+            environment_version: "4"
+            dependencies:
+              - --extra-index-url https://download.pytorch.org/whl/cpu
+              - mlflow>=3.19,<4
+              - pandas>=2.2,<4
+              - scikit-learn>=1.10,<2
+              - torch>=2.6
+              - transformers>=4.50
+      tasks:
+        - task_key: compare
+          environment_key: compare
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../part_reader/compare.py
+            parameters:
+              - --catalog=${var.catalog}
+              - --experiment=${resources.experiments.part_reader.name}
+              - --ways
+              - cnn
+              - --rows
+              - "5000"
+              - "400000"

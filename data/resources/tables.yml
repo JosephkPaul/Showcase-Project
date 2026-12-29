@@ -12,6 +12,10 @@ resources:
       catalog_name: ${var.catalog}
       name: gold
       comment: Tables ready for dashboards, detection and agents.
+    ml:
+      catalog_name: ${var.catalog}
+      name: ml
+      comment: Models that were trained, measured and approved.
 
   volumes:
     archive:

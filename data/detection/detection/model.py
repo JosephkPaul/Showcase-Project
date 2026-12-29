@@ -1,11 +1,11 @@
-"""A model that learns from past recalls which complaint patterns came before them."""
+"""Learns from past recalls which complaint patterns came before them."""
 
 import numpy as np
 import pandas as pd
 from sklearn.compose import make_column_transformer
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import make_pipeline
+from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
 from detection.history import History
@@ -13,6 +13,29 @@ from detection.replay import candidates
 from detection.scores import Priors, cautious_ratio, expected, surge
 
 HORIZON = 12
+
+# What each number means, in the words used for the reasons.
+NUMBERS = {
+    "last_month": "complaints in the last month",
+    "last_3_months": "complaints in the last 3 months",
+    "last_12_months": "complaints in the last 12 months",
+    "last_24_months": "complaints in the last 24 months",
+    "expected": "how much this vehicle is complained about in general",
+    "cautious_ratio": "more complaints on this part than on similar vehicles",
+    "surge": "a jump compared with its own past year",
+    "crashes": "reported crashes",
+    "fires": "reported fires",
+    "injured": "reported injuries",
+    "deaths": "reported deaths",
+    "age": "the age of the vehicle",
+    "other_years": "complaints on the same part in other model years",
+    "other_years_recent": "recent complaints on the same part in other model years",
+    "other_years_recalled": "other model years recalled for the same part",
+    "vehicle_recalls": "recent recalls of this vehicle for other parts",
+    "make_recalls": "how often this make has recalled lately",
+    "make_part_recalls": "how often this make has recalled this part lately",
+    "part_recalls": "how often this part is recalled lately",
+}
 
 
 def features(history: History, month: int, priors: Priors) -> pd.DataFrame:
@@ -30,6 +53,7 @@ def features(history: History, month: int, priors: Priors) -> pd.DataFrame:
         group = history.group(*columns)
         return np.bincount(group, lately)[group] / (np.bincount(group, active)[group] + 5)
 
+    age = history.months[month].year - history.cells.model_year.to_numpy(dtype=float)
     return pd.DataFrame(
         {
             "last_month": history.window("complaints", month, 1),
@@ -43,9 +67,7 @@ def features(history: History, month: int, priors: Priors) -> pd.DataFrame:
             "fires": history.window("fires", month, 12),
             "injured": history.window("injured", month, 12),
             "deaths": history.window("deaths", month, 12),
-            "age": np.maximum(
-                history.months[month].year - history.cells.model_year.to_numpy(dtype=float), 0
-            ),
+            "age": np.maximum(age, 0),
             "other_years": np.bincount(model_part, year)[model_part] - year,
             "other_years_recent": np.bincount(model_part, recent)[model_part] - recent,
             "other_years_recalled": np.bincount(model_part, recalled)[model_part],
@@ -53,21 +75,11 @@ def features(history: History, month: int, priors: Priors) -> pd.DataFrame:
             "make_recalls": recall_rate("make"),
             "make_part_recalls": recall_rate("make", "component_group"),
             "part_recalls": recall_rate("component_group"),
-            "part": history.group("component_group"),
         }
-    )
+    ).assign(part=history.cells.component_group)
 
 
-RECALL_HISTORY = [
-    "other_years_recalled",
-    "vehicle_recalls",
-    "make_recalls",
-    "make_part_recalls",
-    "part_recalls",
-]
-
-
-def examples(history: History, months: range, priors: Priors):
+def examples(history: History, months: range, priors: Priors) -> tuple[pd.DataFrame, np.ndarray]:
     """Each example is a cell in a past month. The answer is whether a recall followed in a year."""
     rows, answers = [], []
     for month in months:
@@ -77,24 +89,38 @@ def examples(history: History, months: range, priors: Priors):
     return pd.concat(rows, ignore_index=True), np.concatenate(answers)
 
 
-def trees(leaves=6, leaf_size=200, rounds=300, rate=0.03):
-    return HistGradientBoostingClassifier(
-        learning_rate=rate,
-        max_iter=rounds,
-        max_leaf_nodes=leaves,
-        min_samples_leaf=leaf_size,
-        l2_regularization=1.0,
-        categorical_features=["part"],
-        random_state=0,
-    )
-
-
-def line(columns):
-    numbers = [name for name in columns if name != "part"]
+def risk_model() -> Pipeline:
+    """One weight per number. It beat the trees in the replay, and each weight can be explained."""
     return make_pipeline(
         make_column_transformer(
-            (make_pipeline(FunctionTransformer(np.log1p), StandardScaler()), numbers),
-            (OneHotEncoder(handle_unknown="ignore"), ["part"]),
+            (make_pipeline(FunctionTransformer(np.log1p), StandardScaler()), list(NUMBERS)),
+            (OneHotEncoder(handle_unknown="ignore", sparse_output=False), ["part"]),
         ),
-        LogisticRegression(C=0.1, max_iter=1000),
+        LogisticRegression(alpha=10, max_iter=1000),
     )
+
+
+def trees() -> Pipeline:
+    """The usual strong choice for tables. Kept to show how it compares."""
+    return make_pipeline(
+        make_column_transformer(("passthrough", list(NUMBERS))),
+        HistGradientBoostingClassifier(
+            learning_rate=0.03,
+            max_iter=300,
+            max_leaf_nodes=6,
+            min_samples_leaf=200,
+            l2_regularization=1.0,
+            random_state=0,
+        ),
+    )
+
+
+def reasons(model: Pipeline, rows: pd.DataFrame, most: int = 3) -> list[list[str]]:
+    """The numbers that raised each chance the most, compared with an average cell."""
+    prepared = model[0].transform(rows)[:, : len(NUMBERS)]
+    pushes = prepared * model[-1].coef_[0][: len(NUMBERS)]
+    words = np.array(list(NUMBERS.values()))
+    order = np.argsort(-pushes, axis=1)[:, :most]
+    return [
+        [words[at] for at in top if push[at] > 0] for push, top in zip(pushes, order, strict=True)
+    ]

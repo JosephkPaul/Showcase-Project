@@ -1,16 +1,21 @@
 resources:
+  experiments:
+    detection:
+      name: /Workspace/Users/${workspace.current_user.userName}/recall-radar-detection
   jobs:
     detection:
       name: recall-radar-detection
+      description: Replays past years, then lists the vehicle parts most likely to be recalled
       max_concurrent_runs: 1
       environments:
         - environment_key: detection
           spec:
             environment_version: "4"
             dependencies:
+              - mlflow>=3.19,<4
               - numpy>=2
               - pandas>=2.2,<4
-              - scikit-learn>=1.5
+              - scikit-learn>=1.10,<2
               - scipy>=1.14
       tasks:
         - task_key: replay
@@ -20,4 +25,13 @@ resources:
           disable_auto_optimization: true
           spark_python_task:
             python_file: ../detection/main.py
-            parameters: [--catalog, "${var.catalog}", --years, "2019", "2020", "2021", "2022"]
+            parameters:
+              - --catalog=${var.catalog}
+              - --experiment=${resources.experiments.detection.name}
+              - --years
+              - "2019"
+              - "2020"
+              - "2021"
+              - "2022"
+              - --replay-only
+              - --without-suggested-parts

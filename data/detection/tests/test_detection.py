@@ -2,8 +2,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from detection.compare import interval, months_of
 from detection.history import CELL, build_history
-from detection.model import features
+from detection.model import examples, features, reasons, risk_model
 from detection.replay import candidates, evaluate, replay
 from detection.scores import cautious_ratio, expected, fit_priors, surge
 
@@ -104,3 +105,47 @@ def test_unknown_parts_and_unknown_years_are_left_out():
     history = build_history(monthly, recalls)
     assert history.cells.component_group.tolist() == ["BRAKES"]
     assert history.counts["complaints"].sum() == len(MONTHS) - 1
+
+
+def test_the_model_learns_that_a_surge_comes_before_a_recall():
+    rng = np.random.default_rng(0)
+    complaints, recalls = [], []
+    for number in range(120):
+        model = f"M{number}"
+        complaints += [(model, "BRAKES", at, 1 + rng.poisson(1)) for at in range(len(MONTHS))]
+        complaints += steady(model, "SEATS")
+        if number % 4 == 0:
+            recall = int(rng.integers(18, 34))
+            complaints += [(model, "BRAKES", at, 15) for at in range(recall - 6, recall)]
+            recalls.append((model, "BRAKES", recall))
+    history = build_history(*tables(complaints, recalls))
+    priors = fit_priors(history, 23)
+    rows, answers = examples(history, range(14, 24), priors)
+    model = risk_model().fit(rows, answers)
+    now = rows.assign(chance=model.predict_proba(rows)[:, 1], answer=answers)
+    assert now[now.answer].chance.mean() > 3 * now[~now.answer].chance.mean()
+    top = now.nlargest(1, "chance")
+    assert any("complaints" in reason or "jump" in reason for reason in reasons(model, top)[0])
+
+
+def test_each_year_is_judged_only_by_what_was_learned_before_it(busy):
+    history = build_history(*busy)
+    assert months_of(history, 2021) == range(12, 24)
+    # The last answers need a year to become complete.
+    assert months_of(history, 2022) == range(24, 24)
+
+
+def test_the_interval_is_narrow_and_positive_for_a_clear_winner():
+    cells = [row for n in range(200) for row in steady(f"M{n}", "BRAKES")]
+    history = build_history(*tables(cells))
+    alerts = pd.DataFrame(
+        {
+            "cell": np.tile(np.arange(200), 2),
+            "way": np.repeat(["model", "count"], 200),
+            "months_to_recall": np.concatenate(
+                [np.where(np.arange(200) % 2, 3, np.inf), np.where(np.arange(200) % 10, np.inf, 3)]
+            ),
+        }
+    )
+    low, high = interval(alerts, history, "model", "count")
+    assert 0.25 < low < 0.4 < high < 0.55

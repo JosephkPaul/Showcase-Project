@@ -2,61 +2,77 @@
 
 import numpy as np
 import pandas as pd
-from scipy.stats import rankdata
 
 from detection.history import History
-from detection.model import HORIZON, RECALL_HISTORY, examples, features, line, trees
-from detection.replay import evaluate, replay
+from detection.model import HORIZON, examples, features, risk_model, trees
+from detection.replay import Score, evaluate, replay
 from detection.scores import cautious_ratio, expected, fit_priors, surge
 
+FIRST_MONTH = 14
 
-def ways_to_rank(history: History, start: int) -> dict:
-    """Everything a way learns, it learns from answers that were complete before `start`."""
-    training = range(14, start - HORIZON)
+
+def ways_to_rank(history: History, start: int) -> dict[str, Score]:
+    """Whatever a way learns, it learns from answers that were complete before `start`."""
     priors = fit_priors(history, start - 1)
-    rows, answers = examples(history, training, priors)
-    every = list(rows)
-    plain = [name for name in every if name not in RECALL_HISTORY]
-    choices = {
-        "trees 15, plain": (trees(15, 50, 200, 0.05), plain),
-        "trees 6, plain": (trees(), plain),
-        "trees 6, all": (trees(), every),
-        "trees 3, plain": (trees(3), plain),
-        "line, plain": (line(plain), plain),
-        "line, all": (line(every), every),
-    }
-    for model, columns in choices.values():
-        model.fit(rows[columns], answers)
+    rows, answers = examples(history, range(FIRST_MONTH, start - HORIZON), priors)
 
-    def learned(name):
-        model, columns = choices[name]
-        return lambda h, m: model.predict_proba(features(h, m, priors)[columns])[:, 1]
-
-    def both(h, m):
-        return sum(rankdata(learned(name)(h, m)) for name in ("trees 6, plain", "line, plain"))
+    def learned(model):
+        model.fit(rows, answers)
+        return lambda h, m: model.predict_proba(features(h, m, priors))[:, 1]
 
     rng = np.random.default_rng(0)
     return {
         "chance": lambda h, m: rng.random(len(h.cells)),
         "count": lambda h, m: h.window("complaints", m, 12),
-        "recent count": lambda h, m: h.window("complaints", m, 3),
         "growth": lambda h, m: h.window("complaints", m, 3) * 4 - h.window("complaints", m, 12),
-        "cautious ratio": lambda h, m: cautious_ratio(
+        "ratio": lambda h, m: cautious_ratio(
             h.window("complaints", m, 12), expected(h, m), priors.mix
         ),
         "surge": lambda h, m: surge(h, m, priors.past),
-        **{name: learned(name) for name in choices},
-        "trees and line": both,
+        "trees": learned(trees()),
+        "model": learned(risk_model()),
     }
 
 
-def compare(history: History, years: list[int], per_month: int = 20) -> pd.DataFrame:
-    last_label = len(history.months) - 1 - HORIZON
-    results = []
+def compare(history: History, years: list[int], per_month: int) -> pd.DataFrame:
+    """Every alert of every way. Each year is judged by what was learned before it."""
+    alerts = []
     for year in years:
-        start = (pd.Period(f"{year}-01", "M") - history.months[0]).n
-        months = range(start, min(start + 12, last_label + 1))
-        for name, score in ways_to_rank(history, start).items():
-            alerts = replay(history, score, months, per_month)
-            results.append({"year": year, "way": name, **evaluate(alerts, history, months)})
-    return pd.DataFrame(results).sort_values(["way", "year"])
+        months = months_of(history, year)
+        for way, score in ways_to_rank(history, months.start).items():
+            alerts.append(replay(history, score, months, per_month).assign(way=way, year=year))
+    return pd.concat(alerts, ignore_index=True)
+
+
+def months_of(history: History, year: int) -> range:
+    """The months of a year whose answers are complete by now."""
+    start = (pd.Period(f"{year}-01", "M") - history.months[0]).n
+    return range(start, min(start + 12, len(history.months) - HORIZON))
+
+
+def summarize(alerts: pd.DataFrame, history: History) -> pd.DataFrame:
+    results = [
+        {"way": way, "year": year, **evaluate(some, history, months_of(history, year), HORIZON)}
+        for (way, year), some in alerts.groupby(["way", "year"], sort=False)
+    ]
+    return pd.DataFrame(results)
+
+
+def interval(alerts: pd.DataFrame, history: History, way: str, other: str, rounds: int = 2000):
+    """How sure is it that one way is better? The 95% range of the difference in precision.
+
+    Model years of one vehicle are often recalled together, so they are drawn together.
+    """
+    use = alerts[alerts.way.isin([way, other])]
+    vehicle = history.group("make", "model")[use.cell]
+    right = (use.months_to_recall <= HORIZON).to_numpy(dtype=float)
+    first = (use.way == way).to_numpy()
+    rng = np.random.default_rng(0)
+    differences = []
+    for _ in range(rounds):
+        times = rng.poisson(1, vehicle.max() + 1)[vehicle]
+        a = np.average(right[first], weights=times[first])
+        b = np.average(right[~first], weights=times[~first])
+        differences.append(a - b)
+    low, high = np.quantile(differences, [0.025, 0.975])
+    return float(low), float(high)

@@ -4,12 +4,15 @@ version = "0.1.0"
 description = "Reads what a driver wrote and names the part of the car"
 requires-python = ">=3.12"
 dependencies = [
+    "mlflow>=3.19,<4",
     "numpy>=2",
     "pandas>=2.2,<4",
-    "scikit-learn>=1.5",
-    "torch>=2.6",
-    "transformers>=4.50",
+    "scikit-learn>=1.10,<2",
 ]
+
+# Only for the comparison with a language model. It is large, so tests do without it.
+[project.optional-dependencies]
+network = ["torch>=2.6", "transformers>=4.50"]
 
 [dependency-groups]
 dev = ["pytest>=9.2,<10", "ruff>=0.17,<1"]
@@ -20,14 +23,6 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-root = ""
-
-[[tool.uv.index]]
-name = "pytorch-cpu"
-url = "https://download.pytorch.org/whl/cpu"
-explicit = true
-
-[tool.uv.sources]
-torch = { index = "pytorch-cpu" }
 
 [tool.ruff]
 line-length = 100
