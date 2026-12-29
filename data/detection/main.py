@@ -59,6 +59,8 @@ def train(history, options):
             model,
             name="model",
             input_example=rows.head(3),
+            # Written by hand, because the guessed list named two versions of one package.
+            pip_requirements=["mlflow>=3.19,<4", "scikit-learn>=1.10,<2", "pandas>=2.2,<4"],
             registered_model_name=f"{options.catalog}.ml.recall_risk",
         )
     weights = pd.Series(model[-1].coef_[0], model[0].get_feature_names_out())
