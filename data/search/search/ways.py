@@ -35,12 +35,22 @@ def find(index, question: str, way: str, vehicle: str | None = None, most: int =
     return [row[0] for row in answer["result"].get("data_array") or []]
 
 
-def try_way(index, questions: pd.DataFrame, way: str, know_vehicle: bool, at_once: int = 4):
-    """The place of the right recall for each question, and how long each search took."""
+def try_way(
+    index,
+    questions: pd.DataFrame,
+    way: str,
+    know_vehicle: bool,
+    words: str = "question",
+    at_once: int = 4,
+) -> pd.DataFrame:
+    """The place of the right recall for each question, and how long each search took.
+
+    `words` names the column to search with: the driver's own words or a rewritten version.
+    """
 
     def one(row):
         begin = time.perf_counter()
-        found = find(index, row.question, way, row.vehicle if know_vehicle else None)
+        found = find(index, getattr(row, words), way, row.vehicle if know_vehicle else None)
         took = time.perf_counter() - begin
         return (found.index(row.answer) + 1 if row.answer in found else np.inf), took
 

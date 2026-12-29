@@ -4,6 +4,7 @@ import pandas as pd
 from search.documents import vehicle_word
 from search.judge import gain, judge
 from search.questions import make_questions, named_recalls, split, without_the_answer
+from search.rewrite import rewrite
 from search.ways import WAYS, find, try_way
 
 STORY = (
@@ -97,6 +98,14 @@ def test_every_way_reports_the_place_of_the_right_recall():
         assert tried.place.tolist() == [2, np.inf]
         assert judge(tried)["in_top_5"] == 0.5
         assert judge(tried)["mean_reciprocal_rank"] == 0.25
+
+
+def test_questions_are_rewritten_in_order_and_kept_if_the_model_is_silent():
+    def chat(prompt):
+        return " A loose bolt can separate. " if "wobble" in prompt else ""
+
+    questions = ["The wheels wobble.", "It stopped."]
+    assert rewrite(chat, questions) == ["A loose bolt can separate.", "It stopped."]
 
 
 def test_a_gain_is_sure_only_when_it_happens_for_many_recalls():
