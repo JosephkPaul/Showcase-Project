@@ -2,31 +2,38 @@
 
 import numpy as np
 import pandas as pd
+from scipy.stats import rankdata
 
 from detection.history import History
-from detection.model import HORIZON, RECALL_HISTORY, features, train
+from detection.model import HORIZON, RECALL_HISTORY, examples, features, line, trees
 from detection.replay import evaluate, replay
 from detection.scores import cautious_ratio, expected, fit_priors, surge
 
 
 def ways_to_rank(history: History, start: int) -> dict:
     """Everything a way learns, it learns from answers that were complete before `start`."""
-    training = range(14, start - HORIZON, 3)
+    training = range(14, start - HORIZON)
     priors = fit_priors(history, start - 1)
-    names = list(features(history, start, priors))
+    rows, answers = examples(history, training, priors)
+    every = list(rows)
+    plain = [name for name in every if name not in RECALL_HISTORY]
     choices = {
-        "model": names,
-        "model, complaints only": [n for n in names if n not in RECALL_HISTORY],
-        "model, recalls only": ["age", "part", *RECALL_HISTORY],
+        "trees 15, plain": (trees(15, 50, 200, 0.05), plain),
+        "trees 6, plain": (trees(), plain),
+        "trees 6, all": (trees(), every),
+        "trees 3, plain": (trees(3), plain),
+        "line, plain": (line(plain), plain),
+        "line, all": (line(every), every),
     }
-    models = {
-        name: (train(history, training, priors, columns), columns)
-        for name, columns in choices.items()
-    }
+    for model, columns in choices.values():
+        model.fit(rows[columns], answers)
 
     def learned(name):
-        model, columns = models[name]
+        model, columns = choices[name]
         return lambda h, m: model.predict_proba(features(h, m, priors)[columns])[:, 1]
+
+    def both(h, m):
+        return sum(rankdata(learned(name)(h, m)) for name in ("trees 6, plain", "line, plain"))
 
     rng = np.random.default_rng(0)
     return {
@@ -38,7 +45,8 @@ def ways_to_rank(history: History, start: int) -> dict:
             h.window("complaints", m, 12), expected(h, m), priors.mix
         ),
         "surge": lambda h, m: surge(h, m, priors.past),
-        **{name: learned(name) for name in models},
+        **{name: learned(name) for name in choices},
+        "trees and line": both,
     }
 
 

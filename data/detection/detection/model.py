@@ -2,7 +2,11 @@
 
 import numpy as np
 import pandas as pd
+from sklearn.compose import make_column_transformer
 from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
 from detection.history import History
 from detection.replay import candidates
@@ -39,7 +43,9 @@ def features(history: History, month: int, priors: Priors) -> pd.DataFrame:
             "fires": history.window("fires", month, 12),
             "injured": history.window("injured", month, 12),
             "deaths": history.window("deaths", month, 12),
-            "age": history.months[month].year - history.cells.model_year.to_numpy(dtype=float),
+            "age": np.maximum(
+                history.months[month].year - history.cells.model_year.to_numpy(dtype=float), 0
+            ),
             "other_years": np.bincount(model_part, year)[model_part] - year,
             "other_years_recent": np.bincount(model_part, recent)[model_part] - recent,
             "other_years_recalled": np.bincount(model_part, recalled)[model_part],
@@ -61,21 +67,34 @@ RECALL_HISTORY = [
 ]
 
 
-def train(history: History, months: range, priors: Priors, columns: list[str] | None = None):
+def examples(history: History, months: range, priors: Priors):
     """Each example is a cell in a past month. The answer is whether a recall followed in a year."""
     rows, answers = [], []
     for month in months:
         use = candidates(history, month)
         rows.append(features(history, month, priors)[use])
         answers.append(history.recall[use] <= month + HORIZON)
-    model = HistGradientBoostingClassifier(
-        learning_rate=0.05,
-        max_iter=200,
-        max_leaf_nodes=15,
-        min_samples_leaf=50,
+    return pd.concat(rows, ignore_index=True), np.concatenate(answers)
+
+
+def trees(leaves=6, leaf_size=200, rounds=300, rate=0.03):
+    return HistGradientBoostingClassifier(
+        learning_rate=rate,
+        max_iter=rounds,
+        max_leaf_nodes=leaves,
+        min_samples_leaf=leaf_size,
         l2_regularization=1.0,
         categorical_features=["part"],
         random_state=0,
     )
-    examples = pd.concat(rows)
-    return model.fit(examples[columns or list(examples)], np.concatenate(answers))
+
+
+def line(columns):
+    numbers = [name for name in columns if name != "part"]
+    return make_pipeline(
+        make_column_transformer(
+            (make_pipeline(FunctionTransformer(np.log1p), StandardScaler()), numbers),
+            (OneHotEncoder(handle_unknown="ignore"), ["part"]),
+        ),
+        LogisticRegression(C=0.1, max_iter=1000),
+    )
