@@ -15,10 +15,10 @@ history            one row per vehicle and part, one column per month
    |  19 numbers: level, jump, crashes, recalls of related vehicles...
    |  warning model: one weight per number
    v
-gold.warnings      the parts with the highest chance of a recall
+gold.warnings      the parts where a recall looks most likely
 ```
 
-Two models work here. The **text model** reads a complaint and names the part. The **warning model** looks at the counts and estimates the chance that this part will be recalled within 12 months.
+Two models work here. The **text model** reads a complaint and names the part. The **warning model** looks at the counts and ranks the parts by how likely a recall is within 12 months.
 
 | Job in Databricks | What it does | Results |
 | --- | --- | --- |
@@ -80,6 +80,8 @@ It is a word model, not a neural network. We tried both, and [decision 9](decisi
 **A sudden change says more than a high number.** Many cars have a known weak part for years, and nobody recalls it. The method of the drug safety agencies, which compares a car with similar cars, was only slightly better than counting. The jump against the car's own past was much better.
 
 **Simple beat complex, twice.** Logistic regression beat decision trees, and counting words beat the neural networks that we could afford to train. More data closes the gap: the small network was 15 points behind with 5,000 examples and only 2 with 50,000.
+
+**The model promises too much at the top.** Where it said "14% chance" on 2019 to 2022, 13% were recalled, which is honest. Where it said 38%, only 19% were, and where it said 62%, only 27%. So the dashboard shows the place on the list and no percentage. Checking whether stated chances hold is called calibration.
 
 **Most warnings are about new cars.** The age of the vehicle is one of the strongest numbers in the model. With all other numbers equal, a newer car is more likely to be recalled. So the list says little about older cars, even though people complain about them too.
 
@@ -155,6 +157,9 @@ Because the alternative is worse. Only about 3% of the candidates are recalled w
 
 **Why logistic regression and not a stronger model?**
 I tried boosted trees with several settings on the same replay, and the simple model won. There are only a few hundred recalls to learn from, so a flexible model learns accidents. The simple one also gives every number one weight, so I can tell the investigator why a part is on the list.
+
+**Can I read the score of your model as a probability?**
+No, and I checked. Below 30% the numbers hold, above that they are about twice as high as what really happened. The order is useful, the percentage is not, so people see only the place. With more recalls to learn from, I would correct the scores with a second small model, trained on later months.
 
 **What did you do about missing sales numbers? A popular car always has more complaints.**
 Drug safety agencies have the same problem, because nobody counts who takes a drug. They compare reports with each other: is the share of steering complaints on this car higher than on others of its age? I used that, plus the car's own past. The jump against its own past turned out to be the more useful of the two.

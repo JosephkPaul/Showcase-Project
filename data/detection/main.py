@@ -95,7 +95,7 @@ def main():
     model, priors = train(history, options)
     current = warnings(history, model, priors)
     print(current.head(20).to_string(index=False))
-    save(current, "warnings", "Vehicle parts with the highest chance of a recall", options)
+    save(current, "warnings", "Vehicle parts where a recall looks most likely", options)
 
 
 if __name__ == "__main__":

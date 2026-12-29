@@ -157,7 +157,7 @@ def test_the_final_model_lists_open_parts_with_reasons(busy):
     model, priors, _, _ = final_model(history)
     table = warnings(history, model, priors)
     assert ("A", "BRAKES") not in set(zip(table.model, table.component_group, strict=True))
-    assert table.chance.is_monotonic_decreasing and table.chance.between(0, 1).all()
+    assert table.score.is_monotonic_decreasing and table.place.tolist()[0] == 1
     assert set(table.model_year.map(str)) == {"2018"}
     assert table.reasons.map(lambda why: isinstance(why, list) and len(why) <= 3).all()
     assert table.month.unique().tolist() == [MONTHS[-2].to_timestamp().date()]

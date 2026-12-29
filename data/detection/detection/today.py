@@ -27,13 +27,15 @@ def warnings(history, model, priors, most=200):
     """The current month is not finished, so the last full month is used."""
     month = len(history.months) - 2
     rows = features(history, month, priors)
-    chance = model.predict_proba(rows)[:, 1]
+    score = model.predict_proba(rows)[:, 1]
     best = np.flatnonzero(candidates(history, month))
-    best = best[np.argsort(-chance[best])[:most]]
+    best = best[np.argsort(-score[best])[:most]]
     numbers = rows.loc[best, ["last_3_months", "last_12_months", "crashes", "fires", "injured"]]
     return pd.concat([history.cells.loc[best, CELL], numbers.astype(int)], axis=1).assign(
         model_year=history.cells.model_year.loc[best].astype(int),
-        chance=chance[best],
+        # High scores promise too much (see `promises`), so people get a place, not a percentage.
+        place=range(1, len(best) + 1),
+        score=score[best],
         reasons=reasons(model, rows.loc[best]),
         month=history.months[month].to_timestamp().date(),
     )

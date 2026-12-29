@@ -32,7 +32,7 @@ Open <http://localhost:3000>. Both services should show **Running**. To stop, pr
 | `data/fetcher` | Python | Downloads NHTSA files and keeps every original |
 | `data/pipeline` | Databricks, PySpark, Auto Loader, Delta Lake | Turns the files into clean tables |
 | `data/part_reader` | scikit-learn, PyTorch, MLflow, Model Serving | Reads a complaint and names the vehicle part |
-| `data/detection` | scikit-learn, MLflow, Unity Catalog | Ranks vehicle parts by the chance of a recall, and tests this on past years |
+| `data/detection` | scikit-learn, MLflow, Unity Catalog | Ranks vehicle parts by how likely a recall is, and tests this on past years |
 | `data/dashboard` | Databricks AI/BI dashboard | Shows the warnings, and complaints before each recall |
 
 The `data` parts run in Databricks Free Edition. [Stage 2](docs/stage-2-data.md) and [stage 3](docs/stage-3-detection.md) show how to run them.

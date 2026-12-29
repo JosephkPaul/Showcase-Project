@@ -66,10 +66,10 @@
       "name": "now",
       "displayName": "Current warnings",
       "queryLines": [
-        "SELECT concat_ws(' ', model_year, make, model) AS vehicle, component_group, chance,\n",
+        "SELECT place, concat_ws(' ', model_year, make, model) AS vehicle, component_group,\n",
         "  last_3_months, last_12_months, array_join(reasons, '; ') AS reasons, month\n",
         "FROM gold.warnings\n",
-        "ORDER BY chance DESC\n",
+        "ORDER BY place\n",
         "LIMIT 50\n"
       ]
     },
@@ -285,16 +285,16 @@
                   "datasetName": "now",
                   "fields": [
                     {
+                      "name": "place",
+                      "expression": "`place`"
+                    },
+                    {
                       "name": "vehicle",
                       "expression": "`vehicle`"
                     },
                     {
                       "name": "component_group",
                       "expression": "`component_group`"
-                    },
-                    {
-                      "name": "chance",
-                      "expression": "`chance`"
                     },
                     {
                       "name": "last_3_months",
@@ -319,6 +319,11 @@
               "encodings": {
                 "columns": [
                   {
+                    "fieldName": "place",
+                    "displayName": "Place",
+                    "type": "integer"
+                  },
+                  {
                     "fieldName": "vehicle",
                     "displayName": "Vehicle",
                     "type": "string"
@@ -327,18 +332,6 @@
                     "fieldName": "component_group",
                     "displayName": "Part",
                     "type": "string"
-                  },
-                  {
-                    "fieldName": "chance",
-                    "displayName": "Estimated chance of a recall in 12 months",
-                    "type": "float",
-                    "format": {
-                      "type": "number-percent",
-                      "decimalPlaces": {
-                        "type": "max",
-                        "places": 0
-                      }
-                    }
                   },
                   {
                     "fieldName": "last_3_months",
