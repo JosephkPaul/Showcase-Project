@@ -5,7 +5,7 @@ import argparse
 import mlflow
 from databricks.sdk.runtime import spark
 
-from detection.compare import compare, interval, summarize
+from detection.compare import compare, interval, promises, summarize
 from detection.history import build_history
 from detection.today import final_model, warnings, weights
 
@@ -31,6 +31,7 @@ def log_replay(history, alerts, options):
     measures = ["precision", "caught", "median_lead_months"]
     means = results.groupby("way", sort=False)[measures].mean()
     print(means.sort_values("precision").round(3).to_string())
+    print(promises(alerts).round(3).to_string())
     with mlflow.start_run(run_name=f"replay {options.years[0]} to {options.years[-1]}"):
         mlflow.log_params({"years": options.years, "alerts_per_month": options.per_month})
         for way, row in means.iterrows():

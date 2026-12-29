@@ -21,11 +21,11 @@ def replay(history: History, score: Score, months: range, per_month: int = 20) -
     alerts = []
     for month in months:
         open_cells = np.flatnonzero(candidates(history, month) & ~flagged)
-        values = score(history, month)[open_cells]
-        best = open_cells[np.argsort(-values, kind="stable")[:per_month]]
+        values = score(history, month)
+        best = open_cells[np.argsort(-values[open_cells], kind="stable")[:per_month]]
         flagged[best] = True
-        alerts += [(int(cell), month) for cell in best]
-    result = pd.DataFrame(alerts, columns=["cell", "month"])
+        alerts += [(int(cell), month, float(values[cell])) for cell in best]
+    result = pd.DataFrame(alerts, columns=["cell", "month", "score"])
     result["months_to_recall"] = history.recall[result.cell] - result.month
     return result
 

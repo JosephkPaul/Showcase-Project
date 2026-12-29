@@ -58,6 +58,14 @@ def summarize(alerts: pd.DataFrame, history: History) -> pd.DataFrame:
     return pd.DataFrame(results)
 
 
+def promises(alerts: pd.DataFrame) -> pd.DataFrame:
+    """Do the chances of the model hold? Compares what it said with what happened."""
+    model = alerts[alerts.way == "model"]
+    said = pd.cut(model.score, [0, 0.1, 0.2, 0.3, 0.5, 1])
+    groups = model.assign(right=model.months_to_recall <= HORIZON).groupby(said, observed=True)
+    return groups.agg(warnings=("cell", "size"), said=("score", "mean"), happened=("right", "mean"))
+
+
 def interval(alerts: pd.DataFrame, history: History, way: str, other: str, rounds: int = 2000):
     """How sure is it that one way is better? The 95% range of the difference in precision.
 

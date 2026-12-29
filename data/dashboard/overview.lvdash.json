@@ -145,7 +145,7 @@
                 "showTitle": true,
                 "title": "Warnings that were right",
                 "showDescription": true,
-                "description": "Recalled within 12 months, in the replay of past years"
+                "description": "Recalled within 12 months, in the final test on 2024 and 2025"
               }
             }
           },
@@ -264,7 +264,7 @@
                 "showTitle": true,
                 "title": "How often was each way of ranking right?",
                 "showDescription": true,
-                "description": "Replay of past years with 20 warnings a month, using only what was known then"
+                "description": "Final test on 2024 and 2025, 20 warnings a month, using only what was known then"
               }
             }
           },

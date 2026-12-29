@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from detection.compare import interval, months_of
+from detection.compare import interval, months_of, promises
 from detection.history import CELL, build_history
 from detection.model import examples, features, reasons, risk_model
 from detection.replay import candidates, evaluate, replay
@@ -164,3 +164,12 @@ def test_the_final_model_lists_open_parts_with_reasons(busy):
     assert {"last_12_months", "BRAKES"} <= {
         name.removeprefix("part_") for name in weights(model).index
     }
+
+
+def test_promises_compare_what_was_said_with_what_happened():
+    alerts = pd.DataFrame(
+        {"cell": range(4), "way": "model", "score": [0.4, 0.4, 0.05, 0.05]}
+    ).assign(months_to_recall=[3, np.inf, np.inf, np.inf])
+    table = promises(alerts)
+    assert table.said.round(2).tolist() == [0.05, 0.4]
+    assert table.happened.tolist() == [0, 0.5]
