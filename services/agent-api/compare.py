@@ -16,7 +16,7 @@ from langchain_core.callbacks import UsageMetadataCallbackHandler
 
 import investigate
 from evaluation.cases import as_warning, load_cases
-from evaluation.scores import difference, summary
+from evaluation.scores import difference, separation, summary
 from evaluation.ways import WAYS
 from investigate.checks import problems
 from investigate.evidence import Evidence
@@ -130,6 +130,9 @@ async def main():
         tools = await adapter.list_tools()
         with mlflow.start_run(run_name=f"{options.part}: {options.model}"):
             mlflow.log_params(vars(options))
+            if options.part == "final":
+                # All these warnings come from one model, so its score is the mark to beat.
+                mlflow.log_metric("score_separation", separation(cases.score, cases.recalled))
             for way in options.ways:
                 with mlflow.start_run(run_name=way, nested=True):
                     begin = time.monotonic()
