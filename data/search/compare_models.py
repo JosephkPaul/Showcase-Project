@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 from databricks.sdk.runtime import spark
 
-from search.embed import Embedder, embed_table, places
+from search.embed import Embedder, embed_table, keep_model, places
 from search.judge import gain, judge
 from search.questions import load_questions
 
@@ -41,9 +41,10 @@ def main():
     tried = {}
     with mlflow.start_run(run_name="embedding models"):
         for model in options.models:
-            embedder = Embedder(model)
+            files = keep_model(model, f"/Volumes/{options.catalog}/ml/open_models")
+            embedder = Embedder(model, files)
             begin = time.time()
-            numbers = embed_table(table, model).toPandas().set_index("campaign").embedding
+            numbers = embed_table(table, model, files).toPandas().set_index("campaign").embedding
             texts = np.stack(numbers.loc[documents.campaign])
             per_second = len(texts) / (time.time() - begin)
             begin = time.time()

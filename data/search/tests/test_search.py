@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 from search.documents import vehicle_word
-from search.embed import as_questions, embed, places
+from search.embed import as_questions, copy_files, embed, places
 from search.judge import gain, judge
 from search.questions import make_questions, named_recalls, split, without_the_answer
 from search.rewrite import rewrite
@@ -123,6 +123,15 @@ def test_numbers_come_back_in_the_order_of_the_texts():
     numbers = embed(Lengths(), ["four", "a", "three"])
     assert np.allclose(numbers[:, 0] / numbers[:, 1], [4, 1, 5])
     assert np.allclose(np.linalg.norm(numbers, axis=1), 1)
+
+
+def test_the_copy_of_a_model_holds_files_and_not_links(tmp_path):
+    (tmp_path / "original.onnx").write_text("weights")
+    (tmp_path / "cache" / "onnx").mkdir(parents=True)
+    (tmp_path / "cache" / "onnx" / "model.onnx").symlink_to(tmp_path / "original.onnx")
+    copy_files(tmp_path / "cache", tmp_path / "copy")
+    copied = tmp_path / "copy" / "onnx" / "model.onnx"
+    assert copied.read_text() == "weights" and not copied.is_symlink()
 
 
 def test_only_some_models_need_an_instruction():

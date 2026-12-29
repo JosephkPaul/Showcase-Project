@@ -7,7 +7,7 @@ from databricks.ai_search.client import AISearchClient
 from databricks.sdk.runtime import spark
 
 from search.documents import CREATE, MERGE, SAVE_EMBEDDINGS, TO_EMBED
-from search.embed import Embedder, embed_table
+from search.embed import Embedder, embed_table, keep_model
 
 COLUMNS = ["campaign", "text", "parts", "vehicles", "reported_date"]
 
@@ -23,13 +23,13 @@ def main():
     for statement in (CREATE, MERGE):
         spark.sql(statement.format(**names)).show()
     begin = time.time()
-    embed_table(spark.sql(TO_EMBED.format(**names)), options.model).createOrReplaceTempView(
-        "new_embeddings"
-    )
+    files = keep_model(options.model, f"/Volumes/{options.catalog}/ml/open_models")
+    embedded = embed_table(spark.sql(TO_EMBED.format(**names)), options.model, files)
+    embedded.createOrReplaceTempView("new_embeddings")
     spark.sql(SAVE_EMBEDDINGS.format(**names)).show()
     print(f"New texts turned into numbers in {time.time() - begin:.0f} seconds")
 
-    update_index(options, Embedder(options.model).size)
+    update_index(options, Embedder(options.model, files).size)
 
 
 def update_index(options, size: int):

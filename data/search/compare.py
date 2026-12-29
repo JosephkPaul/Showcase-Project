@@ -8,7 +8,7 @@ import pandas as pd
 from databricks.ai_search.client import AISearchClient
 from databricks.sdk.runtime import spark
 
-from search.embed import Embedder
+from search.embed import Embedder, keep_model
 from search.judge import gain, judge
 from search.questions import load_questions
 from search.rewrite import databricks_chat, rewrite
@@ -41,7 +41,8 @@ def main():
             f"{old} {new}" for old, new in zip(texts["own words"], rewritten, strict=True)
         ]
         print(texts["own words and rewritten"][:3])
-    embedder = Embedder(options.model)
+    files = keep_model(options.model, f"/Volumes/{options.catalog}/ml/open_models")
+    embedder = Embedder(options.model, files)
     numbers = {name: embedder.questions(asked) for name, asked in texts.items()}
 
     client = AISearchClient(disable_notice=True)

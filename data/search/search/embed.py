@@ -1,5 +1,8 @@
 """Turns texts into lists of numbers with a small open model. A normal processor is enough."""
 
+import shutil
+from pathlib import Path
+
 import numpy as np
 
 # These models were trained with a short instruction in front of every question.
@@ -17,12 +20,36 @@ def embed(model, texts: list[str]) -> np.ndarray:
     return numbers / np.linalg.norm(numbers, axis=1, keepdims=True)
 
 
+def keep_model(model: str, folder: str) -> str:
+    """Downloads an open model once and keeps a copy, so later runs do not depend on the internet.
+
+    Returns the folder with the files of this model.
+    """
+    copy = Path(folder) / model.replace("/", "--")
+    if not (copy / "complete").exists():
+        from fastembed import TextEmbedding
+
+        copy_files(Path(TextEmbedding(model).model._model_dir), copy)
+        (copy / "complete").touch()
+    return str(copy)
+
+
+def copy_files(source: Path, target: Path):
+    # Contents only, because storage in the cloud knows no links and no file permissions.
+    for file in source.rglob("*"):
+        if file.is_file():
+            place = target / file.relative_to(source)
+            place.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(file, place)
+
+
 class Embedder:
-    def __init__(self, model: str):
+    def __init__(self, model: str, files: str | None = None):
+        """`files` is the folder from `keep_model`. Without it, the model is downloaded."""
         from fastembed import TextEmbedding
 
         self.name = model
-        self.model = TextEmbedding(model)
+        self.model = TextEmbedding(model, specific_model_path=files)
         self.size = self.model.embedding_size
 
     def texts(self, texts: list[str]) -> np.ndarray:
@@ -32,8 +59,11 @@ class Embedder:
         return self.texts(as_questions(self.name, questions))
 
 
-def embed_table(table, model: str, parts: int = 32):
-    """Many machines share the texts. `table` is a Spark table with `campaign` and `text`."""
+def embed_table(table, model: str, files: str, parts: int = 32):
+    """Many machines share the texts. `table` is a Spark table with `campaign` and `text`.
+
+    These machines have no internet, so they read the model from `files`.
+    """
     from pyspark import cloudpickle
 
     from search import embed as this_file
@@ -42,7 +72,7 @@ def embed_table(table, model: str, parts: int = 32):
     cloudpickle.register_pickle_by_value(this_file)
 
     def one_part(pages):
-        embedder = this_file.Embedder(model)
+        embedder = this_file.Embedder(model, files)
         for page in pages:
             numbers = embedder.texts(page.text.tolist())
             yield page[["campaign"]].assign(embedding=list(numbers))

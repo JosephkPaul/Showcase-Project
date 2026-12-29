@@ -28,6 +28,11 @@ resources:
       schema_name: ${resources.schemas.bronze.name}
       name: landing
       comment: The same rows in a format Auto Loader can read.
+    open_models:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.ml.name}
+      name: open_models
+      comment: Copies of open models from the internet, so the jobs can run without it.
 
   pipelines:
     recall_radar:
