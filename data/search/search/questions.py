@@ -34,6 +34,12 @@ def without_the_answer(text: str) -> str:
     return " ".join(keep)
 
 
+def without_the_vehicle(question: str, vehicle: str) -> str:
+    """Removes year, make and model, so that only the failure is left to search for."""
+    names = "|".join(vehicle.split("_"))
+    return re.sub(rf"\b({names})\b", "", question, flags=re.IGNORECASE)
+
+
 def make_questions(
     complaints: pd.DataFrame, documents: pd.DataFrame, per_recall: int = 2, minimum: int = 150
 ) -> pd.DataFrame:

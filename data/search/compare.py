@@ -10,7 +10,7 @@ from databricks.sdk.runtime import spark
 
 from search.embed import Embedder
 from search.judge import TOP, gain, judge
-from search.questions import load_questions
+from search.questions import load_questions, without_the_vehicle
 from search.rerank import Reranker
 from search.rewrite import databricks_chat, rewrite
 from search.ways import WAYS, try_way
@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--rerankers", nargs="*", default=[])
     parser.add_argument("--rerank-way", choices=WAYS, default="meaning")
     parser.add_argument("--rewriter", help="Also try questions rewritten by this language model")
+    parser.add_argument("--hide-vehicle", action="store_true", help="Also try without its name")
     parser.add_argument("--part", choices=["choose", "final"], default="choose")
     parser.add_argument("--questions", type=int, default=300)
     options = parser.parse_args()
@@ -37,6 +38,10 @@ def main():
     questions = {"choose": choose, "final": final}[options.part].head(options.questions)
 
     texts = {"own words": questions.question.tolist()}
+    if options.hide_vehicle:
+        pairs = zip(questions.question, questions.vehicle, strict=True)
+        texts["vehicle hidden"] = [without_the_vehicle(*pair) for pair in pairs]
+        print(texts["vehicle hidden"][:3])
     if options.rewriter:
         rewritten = rewrite(databricks_chat(options.rewriter), texts["own words"])
         texts["rewritten"] = rewritten

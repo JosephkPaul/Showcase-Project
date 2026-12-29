@@ -11,6 +11,7 @@ from search.questions import (
     sample_with,
     split,
     without_the_answer,
+    without_the_vehicle,
 )
 from search.rewrite import rewrite
 from search.ways import CANDIDATES, WAYS, find, try_way
@@ -48,6 +49,11 @@ def test_recall_numbers_are_read_in_every_spelling():
 def test_the_question_does_not_give_the_answer_away():
     question = without_the_answer(STORY + LINK + "He was told about the recall. The end.")
     assert question == STORY + "The end."
+
+
+def test_the_name_of_the_vehicle_can_be_hidden():
+    text = "The 2014 Ford F-150 stalled at 50 MPH."
+    assert without_the_vehicle(text, "2014_FORD_F_150") == "The   - stalled at 50 MPH."
 
 
 def test_only_questions_with_one_sure_answer_are_used():
