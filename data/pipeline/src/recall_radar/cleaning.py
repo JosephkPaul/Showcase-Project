@@ -69,7 +69,7 @@ def check_complaints(lines: DataFrame) -> DataFrame:
 def clean_complaints(checked: DataFrame) -> DataFrame:
     """One row for each complaint, product and component.
 
-    Personal details (names, city, VIN, dealer contacts) are left behind on purpose.
+    Personal details (city, vehicle number, dealer contacts) are left behind on purpose.
     """
     return checked.where("problem IS NULL").select(
         # CMPLID is not used as the key, because NHTSA can change it between files.

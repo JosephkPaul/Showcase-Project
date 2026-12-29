@@ -21,7 +21,7 @@ COMPLAINT = {
     "VIN": "ABC123",
     "CDESCR": 'The pedal went "soft".',
     "PROD_TYPE": "V",
-    "VEHICLE_OPERATOR": "Example Person",
+    "DEALER_NAME": "Example Dealer",
 }
 RECALL = {
     "RECORD_ID": "1",
@@ -66,8 +66,8 @@ def test_complaint_values_get_the_right_types(complaints):
 def test_personal_details_do_not_reach_silver(complaints):
     row = complaints({}).first()
 
-    assert not {"city", "vin", "vehicle_operator", "dealer_name"} & set(row.asDict())
-    assert "Example Person" not in str(row)
+    assert not {"city", "vin", "dealer_name"} & set(row.asDict())
+    assert not any(detail in str(row) for detail in ("Springfield", "ABC123", "Example Dealer"))
 
 
 def test_unknown_values_become_null(complaints):
