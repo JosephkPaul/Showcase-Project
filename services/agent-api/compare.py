@@ -72,10 +72,14 @@ async def investigate_all(graph, tools, model, cases, at_once: int) -> pd.DataFr
 
     async def one(row):
         async with gate:
-            return await investigate_one(graph, tools, model, row)
+            return row.Index, await investigate_one(graph, tools, model, row)
 
-    results = await asyncio.gather(*(one(row) for row in cases.itertuples()))
-    return pd.concat([cases, pd.DataFrame(results, index=cases.index)], axis=1)
+    results = {}
+    for work in asyncio.as_completed([one(row) for row in cases.itertuples()]):
+        index, results[index] = await work
+        if len(results) % 10 == 0:
+            mlflow.log_metric("done", len(results), step=len(results))
+    return cases.join(pd.DataFrame.from_dict(results, orient="index"))
 
 
 def save(results: pd.DataFrame, way: str, options):
