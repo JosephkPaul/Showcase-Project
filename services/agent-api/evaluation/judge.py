@@ -34,12 +34,21 @@ async def judge(model, failures, answers) -> list[Verdict]:
     return await asyncio.gather(*map(ask.ainvoke, questions))
 
 
+def other_recall(row, results: pd.DataFrame) -> str:
+    """A recall of another maker, for the same part where possible. Vehicles of one maker often
+    share a recall, so they would not be a fair comparison."""
+    others = results[results.make != row.make]
+    same_part = others[others.part == row.part]
+    return (same_part if len(same_part) else others).answer.iloc[0]
+
+
 async def compare_with_recalls(model, results: pd.DataFrame) -> pd.DataFrame:
-    """`same` is the verdict. `luck` is the verdict for the recall of another vehicle, with the
-    same part where possible. It shows how often the judge says yes without a reason."""
-    results = results.sort_values("part")
+    """`same` is the verdict. `luck` is the verdict for the recall of another maker. It shows how
+    often the judge says yes without a reason."""
+    results = results.sample(frac=1, random_state=0)
     verdicts = await judge(model, results.failure, results.answer)
-    others = await judge(model, results.failure, [*results.answer[1:], *results.answer[:1]])
+    others = [other_recall(row, results) for row in results.itertuples()]
+    others = await judge(model, results.failure, others)
     return results.assign(
         same=[verdict.same for verdict in verdicts],
         why=[verdict.why for verdict in verdicts],
