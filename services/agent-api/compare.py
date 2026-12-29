@@ -5,29 +5,30 @@ import asyncio
 import os
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-# A job runs this file directly, so both services have to be on the path.
-SERVICES = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(SERVICES / "agent-api"), str(SERVICES / "evidence")]
+import mlflow
+import pandas as pd
+from databricks.sdk import WorkspaceClient
+from databricks.sdk.runtime import spark
+from langchain.mcp import MCPAdapter
+from langchain_core.callbacks import UsageMetadataCallbackHandler
 
-import mlflow  # noqa: E402
-import pandas as pd  # noqa: E402
-from databricks.sdk import WorkspaceClient  # noqa: E402
-from databricks.sdk.runtime import spark  # noqa: E402
+import investigate
+from evaluation.cases import as_warning, load_cases
+from evaluation.scores import difference, summary
+from evaluation.ways import WAYS
+from investigate.checks import problems
+from investigate.evidence import Evidence
+from investigate.graph import Context
+from investigate.model import chat_model
+
+# The evidence server is a service of its own. For the test it runs inside this program.
+sys.path.append(str(Path(investigate.__file__).parents[2] / "evidence"))
 from evidence.embed import question_embedder  # noqa: E402
 from evidence.server import build_server  # noqa: E402
 from evidence.store import DatabricksStore  # noqa: E402
-from langchain.mcp import MCPAdapter  # noqa: E402
-from langchain_core.callbacks import UsageMetadataCallbackHandler  # noqa: E402
-
-from evaluation.cases import as_warning, load_cases  # noqa: E402
-from evaluation.scores import difference, summary  # noqa: E402
-from evaluation.ways import WAYS  # noqa: E402
-from investigate.checks import problems  # noqa: E402
-from investigate.evidence import Evidence  # noqa: E402
-from investigate.graph import Context  # noqa: E402
-from investigate.model import chat_model  # noqa: E402
 
 
 class Usage(UsageMetadataCallbackHandler):
@@ -44,7 +45,7 @@ class Usage(UsageMetadataCallbackHandler):
         return sum(used["total_tokens"] for used in self.usage_metadata.values())
 
 
-async def investigate(graph, tools, model, row) -> dict:
+async def investigate_one(graph, tools, model, row) -> dict:
     evidence, usage, begin = Evidence(tools, as_warning(row)), Usage(), time.monotonic()
     first, case, error = None, None, None
     try:
@@ -70,7 +71,7 @@ async def investigate_all(graph, tools, model, cases, at_once: int) -> pd.DataFr
 
     async def one(row):
         async with gate:
-            return await investigate(graph, tools, model, row)
+            return await investigate_one(graph, tools, model, row)
 
     results = await asyncio.gather(*(one(row) for row in cases.itertuples()))
     return pd.concat([cases, pd.DataFrame(results, index=cases.index)], axis=1)
@@ -125,4 +126,5 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    # A job already runs an event loop in this thread, so the work gets a thread of its own.
+    ThreadPoolExecutor(1).submit(lambda: asyncio.run(main())).result()

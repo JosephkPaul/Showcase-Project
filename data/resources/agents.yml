@@ -28,7 +28,7 @@ resources:
           max_retries: 0
           disable_auto_optimization: true
           spark_python_task:
-            python_file: ../../services/agent-api/evaluation/run.py
+            python_file: ../../services/agent-api/compare.py
             parameters:
               - --catalog=${var.catalog}
               - --warehouse=${var.warehouse_id}
