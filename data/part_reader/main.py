@@ -1,13 +1,13 @@
 """Runs in Databricks: trains the model, and replaces the old one only if the new one is as good."""
 
 import argparse
-from pathlib import Path
 
 import mlflow
 import pandas as pd
 from databricks.sdk.runtime import spark
 from mlflow.exceptions import MlflowException
 
+import part_reader
 from part_reader.answer import PartReader, best_parts
 from part_reader.examples import QUERY, UNKNOWN, one_known_part, split_by_time
 from part_reader.judge import judge
@@ -42,7 +42,7 @@ def main():
         saved = mlflow.pyfunc.log_model(
             name="model",
             python_model=PartReader(model),
-            code_paths=[str(Path(__file__).parent / "part_reader")],
+            code_paths=[part_reader.__path__[0]],
             input_example=example,
             signature=mlflow.models.infer_signature(example, best_parts(model, example.text)),
             pip_requirements=["mlflow>=3.19,<4", "scikit-learn>=1.10,<2", "pandas>=2.2,<4"],
