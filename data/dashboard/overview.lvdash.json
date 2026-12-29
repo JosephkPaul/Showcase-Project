@@ -31,7 +31,8 @@
         "  concat(vehicle, ', ', lower(component_group)) AS vehicle_and_part,\n",
         "  first_recall_date, complaints_before, months_of_warning\n",
         "FROM gold.warning_before_recall\n",
-        "WHERE complaints_before > 0\n"
+        "WHERE complaints_before > 0\n",
+        "ORDER BY complaints_before DESC\n"
       ]
     },
     {
@@ -303,7 +304,15 @@
                   "scale": {
                     "type": "quantitative"
                   },
-                  "displayName": "Complaints before the recall month"
+                  "displayName": "Complaints before the recall month",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
                 },
                 "y": {
                   "fieldName": "vehicle_and_part",

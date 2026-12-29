@@ -29,8 +29,9 @@ Open <http://localhost:3000>. Both services should show **Running**. To stop, pr
 | `raw-archive` | SeaweedFS (S3 API) | Local S3 storage for original files |
 | `data/fetcher` | Python | Downloads NHTSA files and keeps every original |
 | `data/pipeline` | Databricks, PySpark, Auto Loader, Delta Lake | Turns the files into clean tables |
+| `data/dashboard` | Databricks AI/BI dashboard | Shows complaints before each recall |
 
-The two `data` parts run in Databricks Free Edition. [Stage 2](docs/stage-2-data.md) shows how to run them.
+The `data` parts run in Databricks Free Edition. [Stage 2](docs/stage-2-data.md) shows how to run them.
 
 ## Test it
 

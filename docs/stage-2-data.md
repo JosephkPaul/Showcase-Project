@@ -63,7 +63,7 @@ These counts do not prove that a complaint was about the recalled defect, only t
 
 ### Safe to run twice
 
-Every step can run again without harm. The fetcher skips a file that has not changed. Auto Loader remembers the files it has read. AUTO CDC writes the same key again instead of adding a row. If a run stops halfway, the repair is to run it again.
+Every step can run again without harm. We ran the full job twice on the first day, and the second run added no rows. The fetcher skips a file that has not changed. Auto Loader remembers the files it has read. AUTO CDC writes the same key again instead of adding a row. If a run stops halfway, the repair is to run it again.
 
 ### Looking into the future by accident
 
@@ -84,6 +84,7 @@ The complaint files are public, but they contain the driver's city, part of the 
 | What are the rules for a good row? | `data/pipeline/src/recall_radar/cleaning.py` |
 | How is the comparison calculated? | `data/pipeline/src/recall_radar/summaries.py` |
 | How do the steps connect in Databricks? | `data/pipeline/src/transformations/` |
+| What does the dashboard show? | `data/dashboard/overview.lvdash.json` |
 | What gets created in Databricks? | `data/databricks.yml` and `data/resources/` |
 
 The cleaning and counting code does not know about Databricks. It takes a table and returns a table, so its tests run on any computer in under a minute.
@@ -102,7 +103,7 @@ databricks bundle deploy
 databricks bundle run refresh
 ```
 
-The first command creates or updates everything. The second downloads new files and fills the tables. Open **Jobs & Pipelines**, then **recall-radar**, to watch each table fill.
+The first command creates or updates everything. The second downloads new files and fills the tables. Open **Jobs & Pipelines**, then **recall-radar**, to watch each table fill. The results are under **Dashboards**, in **Recall Radar**.
 
 ## 7. Interview questions and model answers
 
