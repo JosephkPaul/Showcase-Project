@@ -1,0 +1,51 @@
+resources:
+  experiments:
+    search_runs:
+      name: /Workspace/Users/${workspace.current_user.userName}/recall-radar-search
+  jobs:
+    search_index:
+      name: recall-radar-search-index
+      description: Writes the recall texts and brings the search index up to date
+      max_concurrent_runs: 1
+      environments: &environments
+        - environment_key: search
+          spec:
+            environment_version: "4"
+            dependencies:
+              - databricks-ai-search>=0.85,<1
+              - mlflow>=3.19,<4
+              - numpy>=2
+              - pandas>=2.2,<4
+      tasks:
+        - task_key: build
+          environment_key: search
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../search/build.py
+            parameters:
+              - --catalog=${var.catalog}
+              - --endpoint=recall-radar
+              - --models
+              - databricks-gte-large-en
+              - databricks-qwen3-embedding-0-6b
+    search_comparison:
+      name: recall-radar-search-comparison
+      description: Tries each way to search on real questions with known answers
+      max_concurrent_runs: 1
+      environments: *environments
+      tasks:
+        - task_key: compare
+          environment_key: search
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../search/compare.py
+            parameters:
+              - --catalog=${var.catalog}
+              - --endpoint=recall-radar
+              - --experiment=${resources.experiments.search_runs.name}
+              - --part=choose
+              - --models
+              - databricks-gte-large-en
+              - databricks-qwen3-embedding-0-6b
