@@ -16,6 +16,12 @@ class Source:
 
 SOURCES = [
     Source(
+        "complaints_2015_2019",
+        "complaints",
+        f"{BASE_URL}/cmpl/COMPLAINTS_RECEIVED_2015-2019.zip",
+        51,
+    ),
+    Source(
         "complaints_2020_2024",
         "complaints",
         f"{BASE_URL}/cmpl/COMPLAINTS_RECEIVED_2020-2024.zip",
