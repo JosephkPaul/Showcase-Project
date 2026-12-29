@@ -93,7 +93,12 @@ def risk_model() -> Pipeline:
     """One weight per number. It beat the trees in the replay, and each weight can be explained."""
     return make_pipeline(
         make_column_transformer(
-            (make_pipeline(FunctionTransformer(np.log1p), StandardScaler()), list(NUMBERS)),
+            (
+                make_pipeline(
+                    FunctionTransformer(np.log1p, feature_names_out="one-to-one"), StandardScaler()
+                ),
+                list(NUMBERS),
+            ),
             (OneHotEncoder(handle_unknown="ignore", sparse_output=False), ["part"]),
         ),
         LogisticRegression(alpha=10, max_iter=1000),

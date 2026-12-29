@@ -7,6 +7,7 @@ from detection.history import CELL, build_history
 from detection.model import examples, features, reasons, risk_model
 from detection.replay import candidates, evaluate, replay
 from detection.scores import cautious_ratio, expected, fit_priors, surge
+from detection.today import final_model, warnings, weights
 
 MONTHS = pd.period_range("2020-01", "2022-12", freq="M")
 
@@ -149,3 +150,16 @@ def test_the_interval_is_narrow_and_positive_for_a_clear_winner():
     )
     low, high = interval(alerts, history, "model", "count")
     assert 0.25 < low < 0.4 < high < 0.55
+
+
+def test_the_final_model_lists_open_parts_with_reasons(busy):
+    history = build_history(*busy)
+    model, priors, _, _ = final_model(history)
+    table = warnings(history, model, priors)
+    assert ("A", "BRAKES") not in set(zip(table.model, table.component_group, strict=True))
+    assert table.chance.is_monotonic_decreasing and table.chance.between(0, 1).all()
+    assert table.reasons.map(lambda why: isinstance(why, list) and len(why) <= 3).all()
+    assert table.month.unique().tolist() == [MONTHS[-2].to_timestamp().date()]
+    assert {"last_12_months", "BRAKES"} <= {
+        name.removeprefix("part_") for name in weights(model).index
+    }

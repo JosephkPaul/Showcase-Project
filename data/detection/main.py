@@ -3,15 +3,11 @@
 import argparse
 
 import mlflow
-import numpy as np
-import pandas as pd
 from databricks.sdk.runtime import spark
 
-from detection.compare import FIRST_MONTH, compare, interval, summarize
-from detection.history import CELL, build_history
-from detection.model import HORIZON, examples, features, reasons, risk_model
-from detection.replay import candidates
-from detection.scores import fit_priors
+from detection.compare import compare, interval, summarize
+from detection.history import build_history
+from detection.today import final_model, warnings, weights
 
 MONTHLY = """
 SELECT make, model, model_year, component_group, month, sum(complaints) AS complaints,
@@ -48,11 +44,7 @@ def log_replay(history, alerts, options):
 
 
 def train(history, options):
-    """The final model learns from every month whose answers are complete."""
-    last = len(history.months) - 1
-    priors = fit_priors(history, last - 1)
-    rows, answers = examples(history, range(FIRST_MONTH, last - HORIZON + 1), priors)
-    model = risk_model().fit(rows, answers)
+    model, priors, rows, answers = final_model(history)
     with mlflow.start_run(run_name="final model"):
         mlflow.log_params({"examples": len(rows), "recalled": int(answers.sum())})
         mlflow.sklearn.log_model(
@@ -63,24 +55,8 @@ def train(history, options):
             pip_requirements=["mlflow>=3.19,<4", "scikit-learn>=1.10,<2", "pandas>=2.2,<4"],
             registered_model_name=f"{options.catalog}.ml.recall_risk",
         )
-    weights = pd.Series(model[-1].coef_[0], model[0].get_feature_names_out())
-    print(weights.sort_values(key=np.abs, ascending=False).head(12).round(2).to_string())
+    print(weights(model).head(12).round(2).to_string())
     return model, priors
-
-
-def warnings(history, model, priors, most=200):
-    """The current month is not finished, so the last full month is used."""
-    month = len(history.months) - 2
-    rows = features(history, month, priors)
-    chance = model.predict_proba(rows)[:, 1]
-    best = np.flatnonzero(candidates(history, month))
-    best = best[np.argsort(-chance[best])[:most]]
-    numbers = rows.loc[best, ["last_3_months", "last_12_months", "crashes", "fires", "injured"]]
-    return pd.concat([history.cells.loc[best, CELL], numbers.astype(int)], axis=1).assign(
-        chance=chance[best],
-        reasons=reasons(model, rows.loc[best]),
-        month=history.months[month].to_timestamp().date(),
-    )
 
 
 def save(table, name, comment, options):

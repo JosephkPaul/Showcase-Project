@@ -1,0 +1,38 @@
+"""The finished model: learns from every month with a known answer, then ranks today's parts."""
+
+import numpy as np
+import pandas as pd
+
+from detection.compare import FIRST_MONTH
+from detection.history import CELL
+from detection.model import HORIZON, examples, features, reasons, risk_model
+from detection.replay import candidates
+from detection.scores import fit_priors
+
+
+def final_model(history):
+    """Months of the last year are left out, because their answers are not complete yet."""
+    last = len(history.months) - 1
+    priors = fit_priors(history, last - 1)
+    rows, answers = examples(history, range(FIRST_MONTH, last - HORIZON + 1), priors)
+    return risk_model().fit(rows, answers), priors, rows, answers
+
+
+def weights(model) -> pd.Series:
+    names = [name.split("__")[-1] for name in model[0].get_feature_names_out()]
+    return pd.Series(model[-1].coef_[0], names).sort_values(key=np.abs, ascending=False)
+
+
+def warnings(history, model, priors, most=200):
+    """The current month is not finished, so the last full month is used."""
+    month = len(history.months) - 2
+    rows = features(history, month, priors)
+    chance = model.predict_proba(rows)[:, 1]
+    best = np.flatnonzero(candidates(history, month))
+    best = best[np.argsort(-chance[best])[:most]]
+    numbers = rows.loc[best, ["last_3_months", "last_12_months", "crashes", "fires", "injured"]]
+    return pd.concat([history.cells.loc[best, CELL], numbers.astype(int)], axis=1).assign(
+        chance=chance[best],
+        reasons=reasons(model, rows.loc[best]),
+        month=history.months[month].to_timestamp().date(),
+    )
