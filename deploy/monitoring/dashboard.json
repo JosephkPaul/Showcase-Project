@@ -291,8 +291,9 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "round(sum by (result) (increase(investigations_total[$__rate_interval])))",
-     "legendFormat": "{{result}}"
+     "expr": "round(sum by (result) (increase(investigations_total[$__interval])))",
+     "legendFormat": "{{result}}",
+     "interval": "1m"
     }
    ]
   },
