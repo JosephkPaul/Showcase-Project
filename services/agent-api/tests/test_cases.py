@@ -82,3 +82,10 @@ def test_without_a_recording_the_page_says_so(ask, monkeypatch, tmp_path):
     monkeypatch.setenv("RECORDINGS", str(tmp_path))
     [(kind, data)] = ask(FakeCases())
     assert kind == "failed" and "no recording" in data["reason"]
+
+
+def test_an_unknown_case_proves_that_all_services_reach_each_other(ask):
+    """The check after each release asks for case 0. It must see the difference to a failure."""
+    failed = [("failed", {"reason": "There is no such case"})]
+    assert ask(lambda request: httpx2.Response(404)) == failed
+    assert ask(lambda request: httpx2.Response(500)) != failed

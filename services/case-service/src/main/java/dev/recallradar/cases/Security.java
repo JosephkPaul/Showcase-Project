@@ -41,6 +41,8 @@ class Security {
                 .logout(logout -> logout
                         .logoutUrl("/api/logout")
                         .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
+                // Otherwise every refused request would leave a session in the database.
+                .requestCache(cache -> cache.disable())
                 .exceptionHandling(problems -> problems.authenticationEntryPoint(unauthorized()))
                 .build();
     }

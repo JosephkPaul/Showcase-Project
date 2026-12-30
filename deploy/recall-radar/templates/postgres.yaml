@@ -1,0 +1,62 @@
+# One copy, so a restart of the database is a short outage. A company would use a managed one,
+# such as Lakebase. See docs/decisions/0021-one-schema-for-any-postgresql.md
+apiVersion: v1
+kind: Secret
+metadata:
+  name: passwords
+stringData: {{- toYaml .Values.passwords | nindent 2 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  selector: { app: postgres }
+  ports: [{ port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+spec:
+  serviceName: postgres
+  selector:
+    matchLabels: { app: postgres }
+  template:
+    metadata:
+      labels: { app: postgres }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        fsGroup: 999
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: postgres
+          image: pgvector/pgvector:pg17
+          ports: [{ containerPort: 5432 }]
+          env:
+            - { name: POSTGRES_DB, value: recall_radar }
+            - { name: POSTGRES_USER, value: recall }
+            - { name: POSTGRES_PASSWORD, valueFrom: { secretKeyRef: { name: passwords, key: database } } }
+            - { name: PGDATA, value: /data/pgdata }
+          readinessProbe:
+            exec: { command: [pg_isready, -U, recall, -d, recall_radar] }
+            periodSeconds: 2
+          resources:
+            requests: { cpu: 50m, memory: 256Mi }
+            limits: { memory: 256Mi }
+          securityContext: {{- include "container-rights" . | nindent 12 }}
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: tmp, mountPath: /tmp }
+            - { name: run, mountPath: /var/run/postgresql }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - { name: run, emptyDir: {} }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 1Gi } }

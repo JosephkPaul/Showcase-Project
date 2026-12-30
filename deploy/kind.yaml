@@ -1,0 +1,9 @@
+# A small Kubernetes cluster inside Docker: kind create cluster --config deploy/kind.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: recall-radar
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      # The page is at http://localhost:3000, as with Docker Compose.
+      - { containerPort: 30300, hostPort: 3000, listenAddress: 127.0.0.1 }

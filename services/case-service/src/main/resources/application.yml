@@ -13,6 +13,10 @@ spring:
       data-source-properties:
         # In seconds, for a running query. Ours take milliseconds. A long migration would need more.
         socketTimeout: 3
+  session:
+    jdbc:
+      # Flyway creates the tables, like all others.
+      initialize-schema: never
 
 server:
   servlet:

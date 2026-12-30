@@ -1,0 +1,4 @@
+apiVersion: v2
+name: recall-radar
+description: The page, the case service, the agents and their database
+version: 0.1.0

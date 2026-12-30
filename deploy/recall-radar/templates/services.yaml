@@ -1,0 +1,74 @@
+{{- range $name, $service := .Values.services }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  selector: { app: {{ $name }} }
+  {{- if eq $name "web" }}
+  # The only door. deploy/kind.yaml connects it with port 3000 of this computer.
+  type: NodePort
+  ports: [{ port: {{ $service.port }}, nodePort: 30300 }]
+  {{- else }}
+  ports: [{ port: {{ $service.port }} }]
+  {{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+spec:
+  replicas: {{ $.Values.copies }}
+  selector:
+    matchLabels: { app: {{ $name }} }
+  strategy:
+    # An old copy leaves only when a new one is ready. If it never gets ready, nobody notices.
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels: { app: {{ $name }} }
+      annotations:
+        # New passwords start new copies.
+        passwords: {{ toJson $.Values.passwords | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: {{ $service.secondsToFinish }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: {{ $name }}
+          image: recall-radar-{{ $name }}:{{ $.Values.version }}
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: {{ $service.port }} }]
+          env:
+            {{- range $key, $value := $service.env }}
+            - { name: {{ $key }}, value: {{ $value | quote }} }
+            {{- end }}
+            {{- range $key, $password := $service.secrets }}
+            - { name: {{ $key }}, valueFrom: { secretKeyRef: { name: passwords, key: {{ $password }} } } }
+            {{- end }}
+          startupProbe:
+            httpGet: { path: {{ $service.live }}, port: {{ $service.port }} }
+            periodSeconds: 1
+            failureThreshold: 90
+          livenessProbe:
+            httpGet: { path: {{ $service.live }}, port: {{ $service.port }} }
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet: { path: {{ $service.ready }}, port: {{ $service.port }} }
+            periodSeconds: 5
+            # The case service needs up to three seconds to notice that its database is frozen.
+            timeoutSeconds: 4
+          lifecycle:
+            # For a moment, others still send requests to a copy that is about to leave.
+            preStop: { sleep: { seconds: 5 } }
+          resources:
+            requests: { cpu: 50m, memory: {{ $service.memory }} }
+            limits: { memory: {{ $service.memory }} }
+          securityContext: {{- include "container-rights" $ | nindent 12 }}
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+{{- end }}

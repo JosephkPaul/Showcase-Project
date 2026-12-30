@@ -79,6 +79,8 @@ async def investigate_case(number: int) -> AsyncIterator[tuple[str, dict]]:
     """Leaves the draft with the case service, and only tells its number."""
     async with CaseService() as cases:
         found = await cases.read(number)
+        if not found:
+            raise Refused("There is no such case")
         if found["about"]["status"] not in ("NEW", "SENT_BACK"):
             raise Refused("This case already has a draft or a decision")
         warning = as_warning(found["about"])

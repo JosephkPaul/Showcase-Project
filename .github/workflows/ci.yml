@@ -95,3 +95,42 @@ jobs:
         run: npm ci && npm run e2e
       - if: failure()
         run: docker compose --profile live logs
+
+  kubernetes:
+    needs: [python-services, case-service, web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build two versions, and start a cluster inside Docker
+        run: |
+          kind create cluster --config deploy/kind.yaml --quiet &
+          docker compose build --quiet case-service agent-api web
+          VERSION=v2 docker compose build --quiet case-service agent-api web
+          docker pull --quiet pgvector/pgvector:pg17
+          wait
+          kind load docker-image --name recall-radar pgvector/pgvector:pg17 \
+            recall-radar-{case-service,agent-api,web}:{dev,v2}
+      - name: Install the first version
+        run: |
+          kubectl apply -f deploy/namespace.yaml
+          helm install recall-radar deploy/recall-radar --namespace recall-radar --atomic --timeout 4m
+          kubectl --namespace recall-radar logs job/check
+      - name: The agents cannot reach the database, even if they wanted to
+        run: |
+          try() { kubectl --namespace recall-radar exec deploy/agent-api -- python -c \
+            "import socket; socket.create_connection(('$1', $2), 5)"; }
+          try case-service 8080
+          if try postgres 5432; then echo "They can!" && exit 1; fi
+      - uses: actions/setup-node@v7
+        with: { node-version: "22", cache: npm, cache-dependency-path: services/web/package-lock.json }
+      - name: A real browser goes the whole way, now on Kubernetes
+        working-directory: services/web
+        run: npm ci && npm run e2e
+      - name: Release good and bad versions while a person works, then break things
+        shell: bash
+        run: python deploy/rehearse.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: failure()
+        run: |
+          kubectl --namespace recall-radar get pods,events
+          kubectl --namespace recall-radar logs --prefix --tail 40 --selector 'app in (web, case-service, agent-api, postgres)'
+          kubectl --namespace recall-radar logs job/check

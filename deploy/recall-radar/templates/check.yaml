@@ -1,0 +1,44 @@
+# Runs after every release. "Ready" only means that each program is well. This check goes the way of
+# a person through all of them. If it fails, Helm goes back to the version before.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: check
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 60
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: check
+          image: recall-radar-web:{{ .Values.version }}
+          imagePullPolicy: IfNotPresent
+          securityContext: {{- include "container-rights" . | nindent 12 }}
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+          env:
+            - { name: PASSWORD, valueFrom: { secretKeyRef: { name: passwords, key: investigator } } }
+          command: [sh, -euc]
+          args:
+            - |
+              ask() { curl -sS --max-time 20 -b /tmp/cookies -c /tmp/cookies "$@"; }
+              ask -o /dev/null http://web:8080/api/session
+              proof=$(awk '/XSRF-TOKEN/ {print $7}' /tmp/cookies)
+              ask -f -H "X-XSRF-TOKEN: $proof" -d username=investigator \
+                --data-urlencode "password=$PASSWORD" http://web:8080/api/login
+              echo "Signed in"
+              ask -f http://web:8080/api/cases | grep -q '"place"'
+              echo "The list has cases"
+              # There is no case 0. To know that, the agents must reach the case service, and that
+              # one its database. Nothing is changed.
+              ask -f -X POST http://web:8080/api/investigations/0 | tee /tmp/answer
+              grep -q "There is no such case" /tmp/answer
+      volumes: [{ name: tmp, emptyDir: {} }]

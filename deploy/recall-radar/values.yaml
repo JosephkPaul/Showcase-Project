@@ -1,0 +1,50 @@
+# The tag of all three images. A release is a new version, and going back is an old one.
+version: dev
+# With two copies, one can work while the other is replaced.
+copies: 2
+
+# For a cluster on your own computer only. Set your own with --set or a file that is not in Git.
+passwords:
+  database: local-dev-only
+  investigator: local-dev-only
+  agents: local-dev-only-agents
+
+services:
+  web:
+    port: 8080
+    live: /
+    ready: /
+    memory: 64Mi
+    # It passes on the steps of the agents, so it may leave only after them.
+    secondsToFinish: 330
+    env: {}
+    secrets: {}
+  case-service:
+    port: 8080
+    live: /actuator/health/liveness
+    ready: /actuator/health/readiness
+    memory: 640Mi
+    secondsToFinish: 40
+    # Only these may talk to it.
+    callers: [web, agent-api]
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/recall_radar
+      SPRING_DATASOURCE_USERNAME: recall
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/demo
+    secrets:
+      SPRING_DATASOURCE_PASSWORD: database
+      INVESTIGATOR_PASSWORD: investigator
+      AGENT_PASSWORD: agents
+  agent-api:
+    port: 8000
+    live: /health
+    ready: /health
+    memory: 768Mi
+    # An investigation may take five minutes. The old version finishes it before it stops.
+    secondsToFinish: 320
+    callers: [web]
+    env:
+      CASES_URL: http://case-service:8080
+      RECORDINGS: /srv/recordings
+    secrets:
+      AGENT_PASSWORD: agents

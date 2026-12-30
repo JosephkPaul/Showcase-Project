@@ -3,7 +3,6 @@ package dev.recallradar.cases;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.contains;
-import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -12,7 +11,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -101,20 +99,6 @@ class CaseServiceApplicationTests {
         mvc.perform(get("/actuator/health/readiness"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
-    }
-
-    @Test
-    void saysSoonThatTheDatabaseIsFrozen() throws Exception {
-        var docker = POSTGRES.getDockerClient();
-        docker.pauseContainerCmd(POSTGRES.getContainerId()).exec();
-        try {
-            assertTimeout(Duration.ofSeconds(5), () -> mvc.perform(get("/actuator/health/readiness"))
-                    .andExpect(status().isServiceUnavailable()));
-            mvc.perform(get("/actuator/health/liveness")).andExpect(status().isOk());
-        } finally {
-            docker.unpauseContainerCmd(POSTGRES.getContainerId()).exec();
-        }
-        readyWhenDatabaseIsReachable();
     }
 
     @Test

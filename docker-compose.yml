@@ -33,6 +33,7 @@ services:
 
   case-service:
     build: services/case-service
+    image: recall-radar-case-service:${VERSION:-dev}
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/recall_radar
       SPRING_DATASOURCE_USERNAME: recall
@@ -67,6 +68,7 @@ services:
 
   agent-api:
     build: services/agent-api
+    image: recall-radar-agent-api:${VERSION:-dev}
     ports: ["127.0.0.1:8000:8000"]
     environment:
       CASES_URL: http://case-service:8080
@@ -88,12 +90,13 @@ services:
 
   web:
     build: services/web
-    ports: ["127.0.0.1:3000:80"]
+    image: recall-radar-web:${VERSION:-dev}
+    ports: ["127.0.0.1:3000:8080"]
     depends_on:
       case-service: { condition: service_healthy }
       agent-api: { condition: service_healthy }
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/"]
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/"]
       interval: 5s
       timeout: 3s
       retries: 12

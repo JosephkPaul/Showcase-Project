@@ -14,8 +14,10 @@ class CaseService(httpx2.AsyncClient):
         password = os.environ.get("AGENT_PASSWORD", "")
         super().__init__(base_url=address, auth=("agents", password), timeout=10, **settings)
 
-    async def read(self, number: int) -> dict:
+    async def read(self, number: int) -> dict | None:
         response = await self.get(f"/api/cases/{number}")
+        if response.status_code == 404:
+            return None
         return response.raise_for_status().json()
 
     async def add_draft(self, number: int, content: dict, embedding: list[float]) -> int:
