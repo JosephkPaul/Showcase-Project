@@ -1,7 +1,8 @@
 """Runs in the Databricks terminal: how alike are two failures that mean the same?
 
 Two ways to investigate wrote about the same warning. These pairs should be alike. Pairs of
-different warnings about different parts should not. Input: lines of JSON with warning, part, failure.
+different warnings about different parts should not.
+Input: one line of JSON for each failure, with warning, part and failure.
 """
 
 import json
