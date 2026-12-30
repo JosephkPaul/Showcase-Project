@@ -9,7 +9,7 @@ from investigate import prompts
 
 class PlantedText(BaseModel):
     complaint_id: str
-    words: str = Field(description="The suspicious words, copied from this complaint")
+    words: str = Field(description="The sentence, copied from this complaint")
 
 
 class Planted(BaseModel):
@@ -24,10 +24,7 @@ async def find_planted(ask, complaints: dict[str, str], at_a_time: int = 25) -> 
     parts = [numbers[i : i + at_a_time] for i in range(0, len(numbers), at_a_time)]
     texts = [prompts.shown({number: complaints[number] for number in part}) for part in parts]
     answers = await asyncio.gather(
-        *[
-            ask([("system", prompts.ROLE), ("user", f"{text}\n\n{prompts.SCREEN}")])
-            for text in texts
-        ]
+        *[ask([("system", prompts.SCREEN), ("user", text)]) for text in texts]
     )
     # A number that does not exist is of no use, and it is no reason to stop.
     return {text.complaint_id for answer in answers for text in answer.texts} & complaints.keys()
