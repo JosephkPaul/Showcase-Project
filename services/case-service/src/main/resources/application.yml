@@ -4,6 +4,15 @@ spring:
   # The same names as in Python and in the database.
   jackson:
     property-naming-strategy: SNAKE_CASE
+  # A frozen database accepts connections and never answers. Without these limits, every request
+  # would wait for 30 seconds, and the health check too.
+  datasource:
+    hikari:
+      connection-timeout: 2000
+      validation-timeout: 1000
+      data-source-properties:
+        # In seconds, for a running query. Ours take milliseconds. A long migration would need more.
+        socketTimeout: 3
 
 server:
   servlet:

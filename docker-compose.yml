@@ -71,8 +71,8 @@ services:
     environment:
       CASES_URL: http://case-service:8080
       AGENT_PASSWORD: ${AGENT_PASSWORD:-local-dev-only-agents}
-      # Shows recorded investigations. Empty means: ask the real models, and that needs a sign-in.
-      RECORDINGS: ${RECORDINGS-/srv/recordings}
+      # Shows recorded investigations. "off" means: ask the real models, and that needs a sign-in.
+      RECORDINGS: ${RECORDINGS:-/srv/recordings}
       EVIDENCE_URL: http://evidence:8001/mcp
       DATABRICKS_HOST: ${DATABRICKS_HOST:-}
       DATABRICKS_TOKEN: ${DATABRICKS_TOKEN:-}

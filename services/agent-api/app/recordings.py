@@ -13,8 +13,9 @@ SPEED = 2
 
 
 def folder() -> Path | None:
-    """If it is set, nothing is asked and only recordings are shown."""
-    return Path(os.environ["RECORDINGS"]) if os.environ.get("RECORDINGS") else None
+    """If there is one, nothing is asked and only recordings are shown."""
+    place = os.environ.get("RECORDINGS", "off")
+    return None if place == "off" else Path(place)
 
 
 def file_for(warning: Warning) -> str:

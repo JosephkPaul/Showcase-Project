@@ -27,17 +27,18 @@ If liveness checked the database, a short database outage would restart every he
 
 ### See it yourself
 
-With the system running, stop the database:
+With the system running, stop the database, and look at the health of all parts:
 
 ```
 docker compose stop postgres
+docker compose ps
 ```
 
-Refresh the page. Both services become **Not reachable**, because their readiness checks include the database. They keep running, so nothing has to restart. Start the database again with `docker compose start postgres`, and both return by themselves.
+After a few seconds, the case service is **unhealthy**, because its readiness check includes the database. It keeps running, so nothing has to restart. The agent service stays **healthy**: it has no database, and it can still tell the person what is wrong. Start the database again with `docker compose start postgres`, and the case service returns by itself.
 
 ### The detail that is easy to miss
 
-A database can fail in two ways. If it is stopped, the connection is refused at once. If it hangs, the connection opens and then nothing happens. Without a time limit, the health check would hang too, and requests would pile up behind it. The agent service gives up after two seconds without a connection, or one second without an answer. A test uses a server that accepts connections and stays silent.
+A database can fail in two ways. If it is stopped, the connection is refused at once. If it freezes, the connection opens and then nothing happens. Try it with `docker compose pause postgres`, and end it with `unpause`. With the normal settings, our health check then took 30 seconds, and requests would have piled up behind it. Now it gives up after three. A test freezes a real database and checks this.
 
 The reasons, and the price of this choice, are in [decision 2](decisions/0002-readiness-includes-the-database.md).
 
@@ -56,7 +57,7 @@ Say these in your own words. The answers are short on purpose, so the interviewe
 For a small product with one engineer, it would be. I would start with one service and separate modules. Here the split protects something: agents are slow and can fail, while cases need exact changes and an audit trail. Only the case service can change a case, so an agent cannot skip a rule. The price is two deployments and a network call that can fail.
 
 **Your database is down for 30 seconds. What does each service do?**
-Both keep running. Their readiness checks fail, so they get no new traffic, and requests already on their way return an error. Nothing restarts, because liveness does not look at the database. When it returns, the next readiness check passes.
+Both keep running. The readiness check of the case service fails, so it gets no new traffic, and requests already on their way return an error within a few seconds. Nothing restarts, because liveness does not look at the database. The agent service has no database. It stays up and answers that the investigation could not be finished. When the database returns, the next readiness check passes.
 
 **What is the difference between liveness and readiness, and what goes wrong if you mix them up?**
 Liveness asks if the process should be restarted. Readiness asks if it should get traffic. If liveness includes the database, a short outage restarts every service at once. They then all start cold and reconnect together, just when the database is recovering.
