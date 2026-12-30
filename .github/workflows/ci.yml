@@ -106,10 +106,8 @@ jobs:
           kind create cluster --config deploy/kind.yaml --quiet &
           docker compose build --quiet case-service agent-api web
           VERSION=v2 docker compose build --quiet case-service agent-api web
-          docker pull --quiet pgvector/pgvector:pg17
           wait
-          kind load docker-image --name recall-radar pgvector/pgvector:pg17 \
-            recall-radar-{case-service,agent-api,web}:{dev,v2}
+          kind load docker-image --name recall-radar recall-radar-{case-service,agent-api,web}:{dev,v2}
       - name: Install the first version
         run: |
           kubectl apply -f deploy/namespace.yaml
