@@ -38,7 +38,7 @@ The very first look at this job showed a gap. Our tests in stage 5 had told the 
 
 - Each change of the agents needs about MINUTES minutes in Databricks before it can be merged.
 - The file could be edited by hand. The fingerprint protects against forgetting, not against cheating. In a company, GitHub would sign in to Databricks without a key (OpenID Connect) and start the job itself.
-- A model can change behind its name while our code stays the same. Only a regular measurement finds this. Our monthly job could do it, and it is switched off for now.
+- A model can change behind its name while our code stays the same. Only a regular measurement finds this. For now, somebody has to start the job by hand.
 
 ## When to choose differently
 
