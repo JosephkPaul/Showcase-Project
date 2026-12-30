@@ -111,7 +111,7 @@ jobs:
       - name: Install the first version
         run: |
           kubectl apply -f deploy/namespace.yaml
-          helm install recall-radar deploy/recall-radar --namespace recall-radar --atomic --timeout 4m
+          helm install recall-radar deploy/recall-radar --namespace recall-radar --rollback-on-failure --wait --timeout 4m
           kubectl --namespace recall-radar logs job/check
       - name: The agents cannot reach the database, even if they wanted to
         run: |

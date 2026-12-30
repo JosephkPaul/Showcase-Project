@@ -18,7 +18,7 @@ CHART = str(Path(__file__).parent / "recall-radar")
 UPGRADE = [
     *("helm", "upgrade", "recall-radar", CHART, "--namespace", "recall-radar"),
     # Wait until everything is ready and checked. Otherwise go back to the version before.
-    *("--atomic", "--timeout", "90s", "--set", "version=v2"),
+    *("--rollback-on-failure", "--wait", "--timeout", "90s", "--set", "version=v2"),
 ]
 WRONG_DATABASE = "services.case-service.env.SPRING_DATASOURCE_URL=jdbc:postgresql://postgers:5432/x"
 WRONG_ADDRESS = "services.agent-api.env.CASES_URL=http://case-servise:8080"

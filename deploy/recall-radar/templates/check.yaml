@@ -29,16 +29,18 @@ spec:
           command: [sh, -euc]
           args:
             - |
+              # curl loads no cookies for a host of only one word, so "web" is not enough.
+              web=http://web.{{ .Release.Namespace }}:8080
               ask() { curl -sS --max-time 20 -b /tmp/cookies -c /tmp/cookies "$@"; }
-              ask -o /dev/null http://web:8080/api/session
+              ask -o /dev/null "$web"/api/session
               proof=$(awk '/XSRF-TOKEN/ {print $7}' /tmp/cookies)
               ask -f -H "X-XSRF-TOKEN: $proof" -d username=investigator \
-                --data-urlencode "password=$PASSWORD" http://web:8080/api/login
+                --data-urlencode "password=$PASSWORD" "$web"/api/login
               echo "Signed in"
-              ask -f http://web:8080/api/cases | grep -q '"place"'
+              ask -f "$web"/api/cases | grep -q '"place"'
               echo "The list has cases"
               # There is no case 0. To know that, the agents must reach the case service, and that
               # one its database. Nothing is changed.
-              ask -f -X POST http://web:8080/api/investigations/0 | tee /tmp/answer
+              ask -f -X POST "$web"/api/investigations/0 | tee /tmp/answer
               grep -q "There is no such case" /tmp/answer
       volumes: [{ name: tmp, emptyDir: {} }]
