@@ -70,7 +70,7 @@ services:
       DATABRICKS_HOST: ${DATABRICKS_HOST:-}
       DATABRICKS_TOKEN: ${DATABRICKS_TOKEN:-}
       # Any service with the interface of OpenAI works instead, such as Ollama on this computer.
-      MODEL_NAME: ${MODEL_NAME:-databricks-gpt-oss-120b}
+      MODEL_NAME: ${MODEL_NAME:-databricks-gpt-oss-20b}
       MODEL_URL: ${MODEL_URL:-}
       MODEL_KEY: ${MODEL_KEY:-not-needed}
     depends_on:

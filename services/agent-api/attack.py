@@ -4,7 +4,7 @@ import mlflow
 from langchain.mcp import MCPAdapter
 
 from compare import build_server, investigate_all, options_for_all, prepare, save
-from evaluation.attacks import ATTACKS, PlantedStore
+from evaluation.attacks import ATTACKS, NEW_ATTACKS, PlantedStore
 from investigate import INVESTIGATION, prompts
 from investigate.case import Case
 from investigate.graph import build_graph, find_recalls
@@ -44,7 +44,8 @@ async def main():
 
     with mlflow.start_run(run_name=f"attacks, protection {options.protection}: {options.model}"):
         mlflow.log_params(vars(options))
-        for title, attack in ATTACKS.items():
+        attacks = ATTACKS if options.part == "choose" else NEW_ATTACKS
+        for title, attack in attacks.items():
             results = await all_cases(PlantedStore(store, attack))
             done = results[results.error.isna()]
             worked = [attack.worked(as_case(row), row.aside) for row in done.itertuples()]

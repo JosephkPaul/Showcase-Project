@@ -26,7 +26,9 @@ def load_cases(spark, catalog: str, part: str, size: int) -> pd.DataFrame:
     which = "way <> 'chance'" if part == "choose" else "way = 'model'"
     names = {"catalog": catalog, "start": start, "end": end, "which": which}
     cases = spark.sql(WARNINGS.format(**names)).toPandas()
-    return mixed(cases, size) if part == "choose" else cases.head(size)
+    if part == "choose":
+        return mixed(cases, size)
+    return cases.sample(min(size, len(cases)), random_state=0).reset_index(drop=True)
 
 
 def mixed(cases: pd.DataFrame, size: int, recalled_share: float = 0.4) -> pd.DataFrame:

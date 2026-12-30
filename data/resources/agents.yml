@@ -68,7 +68,7 @@ resources:
               - --catalog=${var.catalog}
               - --warehouse=${var.warehouse_id}
               - --experiment=${resources.experiments.agent_runs.name}
-              - --model=databricks-gpt-oss-120b
+              - --model=databricks-gpt-oss-20b
               - --protection=all
               - --part=choose
               - --cases=20

@@ -6,10 +6,11 @@ import os
 from langchain_core.rate_limiters import InMemoryRateLimiter
 from langchain_openai import ChatOpenAI
 
+# In our comparison, it named the failures as well as its big sister, and quoted more carefully.
 # Its training data ends in June 2024. That is documented, so later recalls are a fair test.
-DEFAULT = "databricks-gpt-oss-120b"
-# The small sister of the first model. It is faster, and rarely busy at the same time.
-SPARE = "databricks-gpt-oss-20b"
+DEFAULT = "databricks-gpt-oss-20b"
+# The big sister. It is rarely busy at the same time.
+SPARE = "databricks-gpt-oss-120b"
 # An answer takes 2 to 10 seconds. Now and then a call hangs, and then it is faster to ask again.
 TIMEOUT = 25
 # The free workspace allows about one call per second for each model.
