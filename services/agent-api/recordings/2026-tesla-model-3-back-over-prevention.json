@@ -1,0 +1,131 @@
+{
+ "recorded": {
+  "on": "2026-12-30",
+  "note": ""
+ },
+ "events": [
+  [
+   1.6,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 7 complaints"
+   }
+  ],
+  [
+   1.8,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   3.7,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 6 past recalls"
+   }
+  ],
+  [
+   7.7,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   7.7,
+   "step",
+   {
+    "step": "check",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   7.7,
+   "case",
+   {
+    "case": {
+     "failure": "The back over prevention system fails to detect or warn of obstacles during reverse, leading to collision with stationary objects. The recall states: \"The parking control unit may fail to display the rearview camera image and cause the parking sensors to misidentify or fail to detect objects.\"",
+     "evidence": [
+      {
+       "complaint_id": "11785032",
+       "words": "the system subsequently selected a parking space on the right and initiated a reversing maneuver."
+      },
+      {
+       "complaint_id": "11783566",
+       "words": "The vehicle drove into the garage door frame, scraping the right front bumper and fender down to the primer."
+      },
+      {
+       "complaint_id": "11761157",
+       "words": "While reversing under FSD (Supervised), the vehicle's right rear corner collided with the corner of a stationary structural pillar in the parking garage."
+      },
+      {
+       "complaint_id": "11749677",
+       "words": "During the maneuver, the vehicle made initial contact with the adjacent vehicle."
+      },
+      {
+       "complaint_id": "11730303",
+       "words": "The system failed to provide any audio chimes or visual warnings prior to the impact."
+      }
+     ],
+     "recalls": [
+      {
+       "campaign": "21V228000",
+       "same_failure": true
+      }
+     ],
+     "doubts": [
+      {
+       "reason": "different failures mixed together",
+       "complaints": [
+        "11785032",
+        "11783566",
+        "11774044",
+        "11761157",
+        "11749677",
+        "11733346",
+        "11730303"
+       ]
+      },
+      {
+       "reason": "poor repair or wrong use",
+       "complaints": [
+        "11783566"
+       ]
+      }
+     ]
+    },
+    "complaints": {
+     "11730303": "On February 5, 2026, at 12:21 PM PST, my 2026 Tesla Model 3 (Hardware 4) collided with a 5-inch wooden pillar while using the Autopark feature. The system failed to provide any audio chimes or visual warnings prior to the impact. I officially requested the driving logs from Tesla to investigate the cause of this failure, but Tesla refused to provide any logs or data. Furthermore, Tesla Service Center technicians insisted there were no hardware defects, effectively confirming that the collision was caused by a software/algorithmic failure of the Tesla Vision system to detect a stationary vertical object. Despite Tesla’s claim that the vehicle is \"operating as designed,\" the system's inability to recognize common infrastructure and its failure to warn the driver constitutes a severe safety risk. This defect must be investigated to ensure the safety of the Hardware 4 autonomous platform, …",
+     "11749677": "Incident involving my 2026 Tesla Model 3 equipped with HW4 hardware and the latest FSD (Supervised) software. During a garage reverse maneuver performed under FSD supervision, the vehicle had sufficient time to assess the surrounding environment before initiating the maneuver. There were no pedestrians or moving obstacles nearby. An adjacent parked vehicle was present next to the intended reversing path. During the maneuver, the vehicle made initial contact with the adjacent vehicle. At no point did the vehicle provide any collision warning, alert, or indication that a collision had occurred. After the initial contact, the vehicle continued moving and a second impact occurred shortly afterward, resulting in additional damage. Immediately after the second impact, the driver intervened and took control of the vehicle to stop the maneuver, before further damage is caused. My main concer…",
+     "11761157": "On August 26, 2026, at approximately 8:56 AM, I entered a public parking garage in Washington, DC. Full Self-Driving (Supervised) was engaged and controlling the vehicle during a reversing maneuver. I remained attentive to the vehicle's surroundings, including pedestrians and surrounding traffic. While reversing under FSD (Supervised), the vehicle's right rear corner collided with the corner of a stationary structural pillar in the parking garage. I did not command the vehicle to steer into the pillar. Upon becoming aware of the impact, I immediately applied the brake. There were no injuries. The collision resulted in damage to the right rear area of the vehicle. After the incident, I photographed and recorded the scene and vehicle damage and saved the available Tesla Dashcam footage. I also requested the vehicle data from Tesla. I am reporting this incident because the vehicle collid…",
+     "11783566": "On [XXX], at about 12:25 PM PT, my 2026 Tesla Model 3 (VIN [XXX], CA plate [XXX]) was entering my home garage in Milpitas, CA with Full Self-Driving (Supervised) active. The vehicle drove into the garage door frame, scraping the right front bumper and fender down to the primer. No one was injured and no other vehicle was involved. I previously asked Tesla to retrieve the vehicle data for this event. Repair estimate from Tesla-certified Chilton Auto Body (Santa Clara) is $1,955.59 for bumper repair and repaint. I am reporting this so Tesla can review the vehicle data and improve FSD. Dashcam footage is no longer available; photos of the damage are available on request. INFORMATION REDACTED PURSUANT TO THE FREEDOM OF INFORMATION ACT (FOIA), 5 U.S.C. 552(B)(6)",
+     "11785032": "On December 12, 2026, at approximately 4:37 PM PST, my Tesla Model 3 was operating under Full Self-Driving (Supervised) in a parking lot. I attempted to select a parking space on the left using the touchscreen, but the selection was not visibly confirmed. The system subsequently selected a parking space on the right and initiated a reversing maneuver. During the automated parking maneuver, the vehicle failed to maintain sufficient clearance from a stationary concrete light pole base, resulting in extensive scraping damage along the driver's side of the vehicle. I did not hear any audible collision warning before or during the contact. I applied the brake immediately after hearing the vehicle scraping against the pillar, took manual control, and moved the vehicle forward. Vehicle telemetry obtained directly from Tesla shows that the Self-Driving feature status was recorded as UNAVAILA…"
+    },
+    "recalls": {
+     "21V228000": {
+      "campaign": "21V228000",
+      "reported": "2021-04-01",
+      "parts": "BACK OVER PREVENTION",
+      "text": "Mercedes-Benz USA, LLC (MBUSA) is recalling certain 2021 E350, E450, E450 Wagon, and AMG E63 vehicles. The parking control unit may fail to display the rearview camera image and cause the parking sensors to misidentify or fail to detect objects. An inoperative rearview camera display and/or parking sensors can reduce the driver's view and awareness of what is behind the vehicle, increasing the risk of a crash.",
+      "where": "other vehicles"
+     }
+    },
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 3,
+     "seconds": 7.7,
+     "tokens": 8516
+    }
+   }
+  ]
+ ]
+}

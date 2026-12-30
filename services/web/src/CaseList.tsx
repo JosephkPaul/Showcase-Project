@@ -2,7 +2,7 @@ import type { Case } from "./api";
 import { month, part, STATUS, vehicle } from "./words";
 
 export function CaseList({ cases, open }: { cases: Case[]; open: number | null }) {
-  if (!cases.length) return null;
+  if (!cases.length) return <p className="quiet">There are no warnings yet.</p>;
   const most = Math.max(...cases.map((one) => one.last_3_months));
   return (
     <>

@@ -74,8 +74,8 @@ jobs:
           DATABRICKS_WAREHOUSE_ID: none
       - name: Reach both services through the web address
         run: |
-          curl --fail --silent --show-error http://127.0.0.1:3000/api/cases/health
-          curl --fail --silent --show-error http://127.0.0.1:3000/api/agents/health
+          curl --fail --silent --show-error http://127.0.0.1:3000/api/health/cases
+          curl --fail --silent --show-error http://127.0.0.1:3000/api/health/agents
       - name: The agents reach their tools
         run: |
           docker compose exec -T agent-api python - <<'EOF'
@@ -88,5 +88,10 @@ jobs:
 
           assert asyncio.run(names()) == ["count_complaints", "read_complaints", "find_recalls"]
           EOF
+      - uses: actions/setup-node@v7
+        with: { node-version: "22", cache: npm, cache-dependency-path: services/web/package-lock.json }
+      - name: A real browser goes the whole way from a warning to a decision
+        working-directory: services/web
+        run: npm ci && npm run e2e
       - if: failure()
         run: docker compose --profile live logs

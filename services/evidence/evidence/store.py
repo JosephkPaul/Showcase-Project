@@ -32,7 +32,8 @@ FROM known GROUP BY model_year ORDER BY model_year
 
 TEXTS = """
 SELECT complaint_id, received, miles, crash, fire, injured,
-       left(text, :letters) AS text, count(*) OVER () AS matching
+       if(length(text) > :letters, left(text, :letters) || '…', text) AS text,
+       count(*) OVER () AS matching
 FROM known
 WHERE :pattern = '' OR text RLIKE :pattern
 ORDER BY received DESC, complaint_id

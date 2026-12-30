@@ -1,0 +1,121 @@
+{
+ "recorded": {
+  "on": "2026-12-30",
+  "note": ""
+ },
+ "events": [
+  [
+   1.7,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 25 complaints"
+   }
+  ],
+  [
+   1.9,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   3.6,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 8 past recalls"
+   }
+  ],
+  [
+   15.4,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   15.4,
+   "step",
+   {
+    "step": "check",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   15.4,
+   "case",
+   {
+    "case": {
+     "failure": "Engine connecting rod bearings may seize, which can result in engine failure and loss of drive power.",
+     "evidence": [
+      {
+       "complaint_id": "11777385",
+       "words": "The vehicle engine has failed with 5,525 miles and it will require a full engine replacement."
+      },
+      {
+       "complaint_id": "11775120",
+       "words": "Has 3600 miles and engine suddenly lost power and had back knocking/squealing noise and check engine light started flashing."
+      },
+      {
+       "complaint_id": "11775241",
+       "words": "Car with $13000 miles had sudden engine failure. Have heard numerous other new Yukons have had this issue."
+      },
+      {
+       "complaint_id": "11771549",
+       "words": "Was operating Yukon on st route 5 doing 55mph when the Yukons engine blew up and the vehicle shut down on me in the middle of the road."
+      },
+      {
+       "complaint_id": "11767887",
+       "words": "Engine failed . Stalled in the middle of the road . Engine ran bad . Shaking knocking and trebling. No engine lights on ."
+      },
+      {
+       "complaint_id": "11764153",
+       "words": "Engine stopped. Would not restart. I had it towed to dealership. They told me the engine is blown. There is only 7700 miles on the truck."
+      }
+     ],
+     "recalls": [],
+     "doubts": [
+      {
+       "reason": "different failures mixed together",
+       "complaints": [
+        "11788218",
+        "11787378",
+        "11781640"
+       ]
+      },
+      {
+       "reason": "parts wear out",
+       "complaints": [
+        "11777385",
+        "11775120",
+        "11775241"
+       ]
+      }
+     ]
+    },
+    "complaints": {
+     "11764153": "Engine stopped. Would not restart. I had it towed to dealership. They told me the engine is blown. There is only 7700 miles on the truck.",
+     "11767887": "Engine failed . Stalled in the middle of the road . Engine ran bad . Shaking knocking and trebling. No engine lights on .",
+     "11771549": "Was operating Yukon on st route 5 doing 55mph when the Yukons engine blew up and the vehicle shut down on me in the middle of the road.",
+     "11775120": "Has 3600 miles and engine suddenly lost power and had back knocking/squealing noise and check engine light started flashing.",
+     "11775241": "Car with $13000 miles had sudden engine failure. Have heard numerous other new Yukons have had this issue.",
+     "11777385": "The vehicle engine has failed with 5,525 miles and it will require a full engine replacement."
+    },
+    "recalls": {},
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 3,
+     "seconds": 15.4,
+     "tokens": 14527
+    }
+   }
+  ]
+ ]
+}

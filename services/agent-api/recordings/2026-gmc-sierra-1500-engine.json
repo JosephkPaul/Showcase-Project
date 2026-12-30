@@ -1,0 +1,123 @@
+{
+ "recorded": {
+  "on": "2026-12-30",
+  "note": ""
+ },
+ "events": [
+  [
+   2.7,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 25 complaints"
+   }
+  ],
+  [
+   3,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   4.5,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 7 past recalls"
+   }
+  ],
+  [
+   9.5,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   9.5,
+   "step",
+   {
+    "step": "check",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   9.5,
+   "case",
+   {
+    "case": {
+     "failure": "The engine may seize, causing loss of drive power and potential crash.",
+     "evidence": [
+      {
+       "complaint_id": "11787207",
+       "words": "I was driving down a country road and my gauge cluster screen told me to hit the start button."
+      },
+      {
+       "complaint_id": "11787213",
+       "words": "On Friday, December 18, a faint tapping sound was noticed coming from the engine."
+      },
+      {
+       "complaint_id": "11787330",
+       "words": "With no warning and only 10,100 miles, the engine seized, shut down, and did not restart."
+      },
+      {
+       "complaint_id": "11786099",
+       "words": "The contact owns a 2026 GMC Sierra 1500. The contact stated that while driving, there was an abnormal knocking sound coming from under the hood."
+      },
+      {
+       "complaint_id": "11783775",
+       "words": "Vehicle: 2026 GMC Sierra 1500 SLT 4WD Engine: 6.2L V8 L87 VIN: [XXX] Mileage: Approximately 29,000 miles"
+      }
+     ],
+     "recalls": [
+      {
+       "campaign": "25V274000",
+       "same_failure": true
+      }
+     ],
+     "doubts": [
+      {
+       "reason": "parts wear out",
+       "complaints": [
+        "11787207",
+        "11787213",
+        "11787330",
+        "11786099",
+        "11783775"
+       ]
+      }
+     ]
+    },
+    "complaints": {
+     "11783775": "Vehicle: 2026 GMC Sierra 1500 SLT 4WD Engine: 6.2L V8 L87 VIN: [XXX] Mileage: Approximately 29,000 miles I am filing this complaint because my 2026 GMC Sierra experienced a catastrophic engine failure that created a serious safety hazard. While driving, I pulled out and passed a tractor-trailer. Immediately after completing the pass, my truck suddenly lost power and shut down. The tractor-trailer was close enough that it nearly struck my vehicle. This placed me in an extremely dangerous situation through no fault of my own. The dashboard and electrical systems remained illuminated, but the engine would not crank. After the vehicle sat for a period of time, it still would not start. The dealership subsequently determined that the 6.2L engine was seized. General Motors has approved a replacement engine under warranty. My concern is that a relatively new 2026 vehicle with approximately…",
+     "11786099": "The contact owns a 2026 GMC Sierra 1500. The contact stated that while driving, there was an abnormal knocking sound coming from under the hood. The vehicle was taken to a local dealer, where it was diagnosed with a lower thrust bearing failure, and it was determined that the engine needed to be replaced. Upon further investigation, the contact associated the failure with NHTSA Action Number: EA26005 (Engine) and NHTSA Campaign Number: 25V274000 (Engine and Engine Cooling); however, the VIN was not included. The manufacturer was made aware of the failure by the local dealer. The failure mileage was approximately 17,000.",
+     "11787207": "I was driving down a country road and my gauge cluster screen told me to hit the start button. I did that, both the gauge cluster screen and infotainment screen went black and I lost all propulsion. I then had to pull over and put the truck in park. From there, the engine would not start but all the electrics were still working. Engine would not turn over. I had to get it towed to the dealership and their preliminary diagnosis was a seized engine.",
+     "11787213": "On Friday, December 18, a faint tapping sound was noticed coming from the engine. Also some intermittent sluggishness from the engine. Saturday, December 19 while driving home from work. Approximately a 22 mile trip. The engine started knocking tapping making chirping sounds. On Sunday, December 20. I tried to make an online appointment for Monday, December 21. The soonest appointment was December 24. I called first thing Monday morning December 21 and they could not get me in until the 24th. I explained my concern over being able to drive the vehicle anymore. They said I could bring it in and they would accept it and get to it when they had a chance. I mentioned that I would try to drive at the 14 miles but might not make it and have to have it towed in. Monday morning, December 21st I left my house and after about five minutes of driving loud tapping noise started. I decided not to get…",
+     "11787330": "With no warning and only 10,100 miles, the engine seized, shut down, and did not restart. Vehicle was towed to local dealership, and a new engine is being replaced in."
+    },
+    "recalls": {
+     "25V274000": {
+      "campaign": "25V274000",
+      "reported": "2025-04-24",
+      "parts": "ENGINE",
+      "text": "General Motors LLC (GM) is recalling certain 2021-2024 Cadillac Escalade and Escalade ESV, Chevrolet Silverado 1500, Suburban, and Tahoe, GMC Sierra 1500, Yukon, and Yukon XL vehicles equipped with a 6.2L V8 gas engine. The connecting rod and/or crankshaft engine components may have manufacturing defects that can lead to engine damage and engine failure. Engine failure increases the risk of a crash.",
+      "where": "other vehicles"
+     }
+    },
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 3,
+     "seconds": 9.5,
+     "tokens": 11767
+    }
+   }
+  ]
+ ]
+}

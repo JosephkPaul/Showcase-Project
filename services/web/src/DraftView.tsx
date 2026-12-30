@@ -1,4 +1,5 @@
 import type { Draft } from "./api";
+import { day } from "./words";
 
 /** Only letters and digits count, as in `checks.py` of the agents. */
 export function split(text: string, quote: string): [string, string, string] {
@@ -41,7 +42,7 @@ export function DraftView({ draft, number }: { draft: Draft; number: number }) {
       <h3>Draft {number} by the agents</h3>
       {recorded && (
         <p className="recorded">
-          This is a recording of a real investigation from {recorded.on}. {recorded.note}
+          This is a recording of a real investigation from {day(recorded.on)}. {recorded.note}
         </p>
       )}
       <p className="failure">{found.failure}</p>

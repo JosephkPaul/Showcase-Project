@@ -1,0 +1,132 @@
+{
+ "recorded": {
+  "on": "2026-12-30",
+  "note": ""
+ },
+ "events": [
+  [
+   1.7,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 25 complaints"
+   }
+  ],
+  [
+   2,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   3.8,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 8 past recalls"
+   }
+  ],
+  [
+   23.9,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   23.9,
+   "step",
+   {
+    "step": "check",
+    "found": "Claims without a source: 1"
+   }
+  ],
+  [
+   93.6,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 2"
+   }
+  ],
+  [
+   93.6,
+   "step",
+   {
+    "step": "check",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   93.6,
+   "case",
+   {
+    "case": {
+     "failure": "Engine main bearing failure resulting in engine seizure and loss of drive power.",
+     "evidence": [
+      {
+       "complaint_id": "11785835",
+       "words": "internal main bearing failure resulting in complete engine seizure."
+      },
+      {
+       "complaint_id": "11780426",
+       "words": "main-bearing failure resulting in engine seizure."
+      },
+      {
+       "complaint_id": "11780471",
+       "words": "loud rhythmic tick coming from the front wheel well area."
+      },
+      {
+       "complaint_id": "11785835",
+       "words": "catastrophic engine failure while traveling northbound on [XXX] in [XXX] with approximately 9,600 miles."
+      }
+     ],
+     "recalls": [],
+     "doubts": [
+      {
+       "reason": "different failures mixed together",
+       "complaints": [
+        "11786850",
+        "11780471",
+        "11785346"
+       ]
+      },
+      {
+       "reason": "annoying but not dangerous",
+       "complaints": [
+        "11786850",
+        "11780471",
+        "11785346"
+       ]
+      },
+      {
+       "reason": "poor repair or wrong use",
+       "complaints": [
+        "11787182"
+       ]
+      }
+     ]
+    },
+    "complaints": {
+     "11780426": "My 2026 Chevrolet Silverado 1500 ZR2, equipped with the 6.2L L87 engine, experienced catastrophic engine failure on October 31, 2026, with fewer than 10,000 miles while traveling on Interstate 81. The vehicle suffered a sudden and complete loss of propulsion, creating a serious highway safety hazard. An authorized Chevrolet dealership confirmed main-bearing failure resulting in engine seizure. General Motors authorized replacement of the complete engine assembly, radiator, engine oil cooler lines, starter, and Battery Disconnect Unit. This failure occurred despite GM's previous representations that manufacturing improvements had addressed identified L87 engine defects. I have repeatedly requested that GM identify the precise root cause of the failure and explain whether the proposed replacement engine incorporates corrective measures sufficient to prevent recurrence. These questions r…",
+     "11780471": "I remote started the truck on Wednesday, November 12 2026 getting ready for work in the morning. I noticed a loud rhythmic tick coming from the front wheel well area. It was cold outside so I decided to just keep an eye on it. The tick continued as I went about the day and got louder. I checked the oil to make sure it was full. I continued to monitor it through Friday and over the weekend. Sunday afternoon it got very loud, so i took a video of it, and after work on Monday November 16, I stopped by Westphal Chevrolet in Oswego Illinois, and showed service advisor Zack. He said he thought it was a lifter, and said e could make an appointment to look at it next week. I left the dealership and headed to the right on [XXX] and stopped for gas at Delta Sonic, since at that point I was almost empty. When I pulled up to the gas pump, the noise had turned into a full blown rod knock. After filli…",
+     "11785835": "On XXX, my 2026 Chevrolet Silverado 1500 ZR2, equipped with a 6.2L L87 V8 engine, experienced catastrophic engine failure while traveling northbound on [XXX] in [XXX] with approximately 9,600 miles. The vehicle suddenly lost propulsion during highway operation, creating a serious collision hazard for myself, my passenger, and surrounding motorists. I maneuvered the disabled vehicle onto the shoulder. The vehicle became inoperable and required emergency towing. On XXX, an authorized Chevrolet dealership confirmed an internal main bearing failure resulting in complete engine seizure. GM's Technical Assistance Center authorized replacement of the complete engine assembly, radiator, engine oil cooler lines, starter, and Battery Disconnect Unit under warranty. The failure is particularly concerning given GM's previous Recall 25V-274, NHTSA Recall Query RQ26001, and Engineering Analysis EA2…"
+    },
+    "recalls": {},
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 4,
+     "seconds": 93.6,
+     "tokens": 30206
+    }
+   }
+  ]
+ ]
+}

@@ -25,3 +25,5 @@ target/
 spark-warehouse/
 metastore_db/
 .databricks/
+test-results/
+playwright-report/

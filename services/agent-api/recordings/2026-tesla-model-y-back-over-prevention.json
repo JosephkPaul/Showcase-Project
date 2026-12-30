@@ -1,0 +1,180 @@
+{
+ "recorded": {
+  "on": "2026-12-30",
+  "note": ""
+ },
+ "events": [
+  [
+   2.2,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 25 complaints"
+   }
+  ],
+  [
+   3.8,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   6.6,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 10 past recalls"
+   }
+  ],
+  [
+   73.6,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   73.6,
+   "step",
+   {
+    "step": "check",
+    "found": "Claims without a source: 1"
+   }
+  ],
+  [
+   82.4,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 2"
+   }
+  ],
+  [
+   82.4,
+   "step",
+   {
+    "step": "check",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   82.4,
+   "case",
+   {
+    "case": {
+     "failure": "The back-over prevention system may allow the vehicle to reverse or accelerate while in reverse without warning, failing to detect obstacles and not displaying the rear-camera image, which can lead to collisions.",
+     "evidence": [
+      {
+       "complaint_id": "11780350",
+       "words": "The Model Y's only rearview camera is mounted on the liftgate. When the liftgate is open, the camera faces upward and cannot show the area behind the vehicle."
+      },
+      {
+       "complaint_id": "11769981",
+       "words": "The vehicle failed to detect a stationary iron pole in the parking space and continued reversing into it, resulting in a collision that scuffed the paint."
+      },
+      {
+       "complaint_id": "11758297",
+       "words": "i was in FSD mode and my car began parallel parking."
+      },
+      {
+       "complaint_id": "11756048",
+       "words": "While Autopark was controlling the vehicle, my Tesla continued reversing and failed to stop before striking the parked transit van."
+      },
+      {
+       "complaint_id": "11774971",
+       "words": "I was using FSD while backing into a parking space and the car collided with a cement flower box on the rear driver side."
+      }
+     ],
+     "recalls": [
+      {
+       "campaign": "24V892000",
+       "same_failure": false
+      },
+      {
+       "campaign": "24V748000",
+       "same_failure": false
+      },
+      {
+       "campaign": "22V501000",
+       "same_failure": false
+      },
+      {
+       "campaign": "25V658000",
+       "same_failure": false
+      }
+     ],
+     "doubts": [
+      {
+       "reason": "different failures mixed together",
+       "complaints": [
+        "11787900",
+        "11765401",
+        "11758297",
+        "11763912"
+       ]
+      },
+      {
+       "reason": "annoying but not dangerous",
+       "complaints": [
+        "11779573",
+        "11763912",
+        "11756048"
+       ]
+      }
+     ]
+    },
+    "complaints": {
+     "11756048": "I am submitting this complaint to report what I believe is a potential safety defect involving the Tesla Autopark feature on my 2026 Tesla Model Y Premium All-Wheel Drive. On 7/21/26 at approximately 7:40 a.m., I activated Autopark to park my vehicle in my driveway. A transit van was already parked nearby and remained stationary throughout the parking maneuver. While Autopark was controlling the vehicle, my Tesla continued reversing and failed to stop before striking the parked transit van. The collision caused damage to the right rear passenger side of my vehicle. Based on what I observed, the vehicle did not recognize or respond appropriately to the presence of the stationary van. This raises serious concerns regarding the ability of the Autopark system to detect nearby stationary vehicles and avoid collisions during low-speed automated parking. Although I understand that Tesla sta…",
+     "11758297": "i was in FSD mode and my car began parallel parking.As the car was in reverse it automatically accelerated and crashed into the car behind me. I did not step on the accelerator pedal, nor the brake and my hands were not on the steering wheel. I in no way caused this accident. What is most surprising is that there was no warning response. Normally if I get too close to any object a color warning shows up on the screen, if I decide to make a change while driving the screen comes up with 4 options as to why I took control but in this case with the car hitting an object there was no response at all.Teslas standard answer is always that it's my fault. I know what happened and it was not my fault.I now have a repair estimate for $1,897.98 which I must be responsible for",
+     "11769981": "On XXX at approximately 3:52 PM, I was reversing my 2026 Tesla Model Y (VIN [XXX]) in the parking lot of the Tesla store/service center in [XXX], while Full Self-Driving (Supervised) was engaged. The vehicle failed to detect a stationary iron pole in the parking space and continued reversing into it, resulting in a collision that scuffed the paint and left a small dent on the rear lower bumper trim. The FSD system gave no warning and did not brake before impact. I have dashcam footage confirming FSD was active at the time of the collision. When I reported the incident to Tesla service staff at the location, they stated the collision was the driver's fault and denied any responsibility of the FSD system. I am concerned that FSD's failure to detect a large stationary metal obstacle at low speed indicates a safety defect in the driver-assistance system. INFORMATION REDACTED PURSUANT TO THE …",
+     "11774971": "I was using FSD while backing into a parking space and the car collided with a cement flower box on the rear driver side causing a dent and multiple scratches on the body of the car.",
+     "11780350": "On November 24, 2026, at about 7:09 PM, the driver reversed our Tesla Model Y out of our residential driveway with the power liftgate fully open. Two children were walking directly behind the vehicle while it was moving in reverse. A collision was narrowly avoided. Our home security camera recorded the incident, and the video is attached. The Model Y's only rearview camera is mounted on the liftgate. When the liftgate is open, the camera faces upward and cannot show the area behind the vehicle. The open liftgate also blocks the view through the rear window, so the driver has essentially no rear visibility. Despite this, the vehicle allows the driver to shift into Reverse and move without preventing it or giving a clear warning that the rear camera view is unavailable. We believe this is a safety defect that creates a serious risk of backover injuries, especially to children. We request…"
+    },
+    "recalls": {
+     "24V892000": {
+      "campaign": "24V892000",
+      "reported": "2024-11-26",
+      "parts": "BACK OVER PREVENTION",
+      "text": "Maserati North America, Inc. (Maserati) is recalling certain 2023-2024 Grecale and 2024 GranTurismo vehicles. The Central Vision Park Assist Module (CVPAM) software may prevent the rearview image from displaying when the vehicle is placed in reverse. As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 111, \"Rear Visibility.\" An inoperative rearview camera display reduces the driver's rear visibility, increasing the risk of injury or crash.",
+      "where": "other vehicles"
+     },
+     "24V748000": {
+      "campaign": "24V748000",
+      "reported": "2024-10-03",
+      "parts": "BACK OVER PREVENTION; EQUIPMENT",
+      "text": "Nissan North America, Inc. (Nissan) is recalling certain 2024-2025 Rogue and 2025 INFINITI QX80 vehicles. A software error may cause the rearview camera to display a blank screen when the vehicle is in reverse. As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 111, \"Rear Visibility.\" The loss of the rearview camera image while in reverse can reduce the driver's rear visibility, increasing the risk of a crash.",
+      "where": "other vehicles"
+     },
+     "22V501000": {
+      "campaign": "22V501000",
+      "reported": "2022-07-13",
+      "parts": "BACK OVER PREVENTION; ELECTRICAL SYSTEM",
+      "text": "Toyota Motor Engineering & Manufacturing (Toyota) is recalling certain 2022 Tundra and Tundra Hybrid vehicles equipped with a Panoramic View Monitor (PVM) system. Incorrect programming of the parking-assist electronic control unit (ECU) software, may cause the front camera image to appear on the multimedia display instead of the rear camera image when the shifter is placed into reverse. As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 111, \"Rear Visibility.\" A rearview camera that fails to display the correct image can reduce the driver's rear view, increasing the risk of a crash.",
+      "where": "other vehicles"
+     },
+     "25V658000": {
+      "campaign": "25V658000",
+      "reported": "2025-10-01",
+      "parts": "ELECTRICAL SYSTEM; EXTERIOR LIGHTING",
+      "text": "Tesla, Inc. (Tesla) is recalling certain 2026 Model Y vehicles. The reverse lights may fail to illuminate while the vehicle is in reverse, due to a defect in the wiring. As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) number 108, \"Lamps, Reflective Devices, and Associated Equipment.\" Reverse lights that fail to illuminate reduce visibility and may not alert pedestrians or other drivers that the vehicle is backing up, increasing the risk of a crash.",
+      "where": "this vehicle"
+     }
+    },
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-120b-080525",
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 4,
+     "seconds": 82.4,
+     "tokens": 25933
+    }
+   }
+  ]
+ ]
+}

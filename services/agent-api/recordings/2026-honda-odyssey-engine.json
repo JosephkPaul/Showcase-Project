@@ -1,0 +1,131 @@
+{
+ "recorded": {
+  "on": "2026-12-30",
+  "note": ""
+ },
+ "events": [
+  [
+   1.7,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 25 complaints"
+   }
+  ],
+  [
+   2,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   3.8,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 7 past recalls"
+   }
+  ],
+  [
+   12.4,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   12.4,
+   "step",
+   {
+    "step": "check",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   12.4,
+   "case",
+   {
+    "case": {
+     "failure": "The engine may fail to restart after the auto idle stop system shuts off the engine, increasing the risk of a crash.",
+     "evidence": [
+      {
+       "complaint_id": "11785001",
+       "words": "Was at a red light. Engine shut off as part of the automatic start stop system. Engine would not restart for a good 5 minutes."
+      },
+      {
+       "complaint_id": "11785009",
+       "words": "The battery warning light illuminated on the dashboard."
+      },
+      {
+       "complaint_id": "11784649",
+       "words": "It takes 20 seconds to minutes to restart the car."
+      },
+      {
+       "complaint_id": "11783416",
+       "words": "Vehicle turned off - 7:40pm on 12/7/26 at Stoplight."
+      },
+      {
+       "complaint_id": "11780359",
+       "words": "The engine shut off at a traffic light and failed to restart when we attempted to proceed."
+      }
+     ],
+     "recalls": [
+      {
+       "campaign": "24V816000",
+       "same_failure": true
+      },
+      {
+       "campaign": "26V332000",
+       "same_failure": false
+      }
+     ],
+     "doubts": [
+      {
+       "reason": "different failures mixed together",
+       "complaints": [
+        "11780084",
+        "11780019"
+       ]
+      }
+     ]
+    },
+    "complaints": {
+     "11780359": "My 2026 Honda Odyssey has repeatedly failed to restart after the automatic idle-stop system shuts off the engine while stopped at traffic lights. This creates an immediate safety hazard because the vehicle becomes immobilized in active traffic when the light changes and surrounding vehicles begin moving. On November 24, 2026, this malfunction nearly resulted in a serious rear-end collision. The engine shut off at a traffic light and failed to restart when we attempted to proceed. An approaching vehicle had to swerve at the last moment to avoid striking us from behind. There were seven occupants in the Odyssey, including four young children and two elderly passengers. A collision was narrowly avoided only because the approaching driver reacted in time. This was not an isolated event. The same engine restart failure had previously been reported to an authorized Honda dealership. During t…",
+     "11783416": "I was at a stoplight and the vehicle completely failed to restart - with the auto-stop-restart. Vehicle turned off - 7:40pm on 12/7/26 at Stoplight. Had to completely turn off and turn back on vehicle to restart vehicle.",
+     "11784649": "We have had multiple > 5 instances where when we are stopped at a light or even stop and go traffic on the freeway, the minivan goes into a gas saving mode and then the whole car goes dark. The electrical system shuts off. It takes 20 seconds to minutes to restart the car. It is very dangerous. It used to happen our the previous honda odyssey and so we sold it. Seems it happens to this new one as well and now I realize why, a manufacturing defect!",
+     "11785001": "Was at a red light. Engine shut off as part of the automatic start stop system. Engine would not restart for a good 5 minutes. Was stuck at light with cars behind me. This has happened multiple times with this vehicle now.",
+     "11785009": "My 2026 Honda Odyssey EX-L, purchased in January 2026 and currently having only 11,627 miles, has experienced five separate incidents involving a failure of the Auto Idle Stop system. During each incident, the engine automatically shut off while stopped at a traffic light and failed to restart when the brake pedal was released. The battery warning light illuminated on the dashboard. I had to manually shift the transmission into Park (P) and press the ENGINE START/STOP button to restart the engine. It took approximately 10-20 seconds to successfully restart the engine EACH TIME this occurred, leaving the vehicle completely immobilized in an active traffic lane and creating a serious risk of a rear-end collision. On November 9, 2026, at 10,300 miles, I brought the vehicle to an authorized Honda dealership for scheduled maintenance. I specifically requested that the dealership check Hond…"
+    },
+    "recalls": {
+     "24V816000": {
+      "campaign": "24V816000",
+      "reported": "2024-10-31",
+      "parts": "ELECTRICAL SYSTEM; POWER TRAIN",
+      "text": "Mazda North American Operations (Mazda) is recalling certain 2024 CX-90 vehicles. The engine may not restart after the idling stop feature (i-stop) turns off the engine due to a software issue. An engine that fails to restart increases the risk of a crash.",
+      "where": "other vehicles"
+     },
+     "26V332000": {
+      "campaign": "26V332000",
+      "reported": "2026-05-21",
+      "parts": "AIR BAGS",
+      "text": "Honda (American Honda Motor Co.) is recalling certain 2018-2021, 2023 Acura TLX, 2019-2024 RDX, 2017-2020, 2022-2026 MDX, 2017-2021, 2023, 2025 Honda Ridgeline, 2017-2022 Pilot, 2019-2021 Passport, 2018-2026 Odyssey, 2019-2022 Insight, 2019-2021 HR-V, 2018-2020 Fit, 2020-2022 CR-V Hybrid, 2017-2022 CR-V, 2017-2018, 2021 Civic Type R, 2017-2021 Civic hatchback, 2016-2020 Civic coupe, 2016-2022 Civic, 2017-2022 Accord Hybrid, and 2016-2022 Accord vehicles. The front passenger seat weight sensor may crack and short circuit, which can cause the air bags to deploy unintentionally during a crash. Air bags that deploy unintentionally during a crash increase the risk of injury.",
+      "where": "this vehicle"
+     }
+    },
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 3,
+     "seconds": 12.4,
+     "tokens": 15782
+    }
+   }
+  ]
+ ]
+}

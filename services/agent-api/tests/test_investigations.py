@@ -34,10 +34,10 @@ def test_every_step_is_reported_and_the_case_comes_with_its_sources(ask):
     *steps, (kind, result) = events(ask(wrong, a_case()))
     assert [step["found"] for _, step in steps] == [
         "Read 2 complaints",
-        "Set aside 0 complaints with planted instructions",
+        "Set aside because of planted instructions: 0",
         "Found 2 past recalls",
         "Wrote draft 1",
-        "2 claims have no source",
+        "Claims without a source: 2",
         "Wrote draft 2",
         "Every claim has a source",
     ]
@@ -53,7 +53,7 @@ def test_a_second_model_takes_over_when_the_first_does_not_answer(ask):
 def test_the_person_sees_the_complaints_that_were_set_aside(ask):
     case = a_case(evidence=a_case().evidence[:1])
     steps = events(ask(case, planted=["2"]))
-    assert steps[1][1]["found"] == "Set aside 1 complaints with planted instructions"
+    assert steps[1][1]["found"] == "Set aside because of planted instructions: 1"
     assert steps[-1][1]["set_aside"] == {"2": "The engine died while turning left."}
 
 

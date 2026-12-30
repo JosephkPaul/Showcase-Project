@@ -25,8 +25,12 @@ export const vehicle = (about: Pick<Case, "make" | "model" | "model_year">) =>
 
 export const part = (words: string) => words[0] + words.slice(1).toLowerCase();
 
-export const month = (day: string) =>
-  new Date(`${day}T12:00`).toLocaleDateString("en", { month: "long", year: "numeric" });
+const date = (day: string, form: Intl.DateTimeFormatOptions) =>
+  new Date(`${day}T12:00`).toLocaleDateString("en", form);
+
+export const month = (on: string) => date(on, { month: "long", year: "numeric" });
+
+export const day = (on: string) => date(on, { dateStyle: "long" });
 
 export const moment = (at: string) =>
   new Date(at).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });

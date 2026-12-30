@@ -38,12 +38,12 @@ def words_for(step: str, change: dict, evidence: Evidence) -> str:
         case "look_up":
             return f"Read {len(evidence.complaints)} complaints"
         case "set_aside":
-            return f"Set aside {len(evidence.set_aside)} complaints with planted instructions"
+            return f"Set aside because of planted instructions: {len(evidence.set_aside)}"
         case "write":
             return f"Wrote draft {change['drafts']}"
         case "check":
             wrong = len(change["problems"])
-            return f"{wrong} claims have no source" if wrong else "Every claim has a source"
+            return f"Claims without a source: {wrong}" if wrong else "Every claim has a source"
         case _:
             return f"Found {len(evidence.recalls)} past recalls"
 

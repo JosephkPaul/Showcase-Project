@@ -1,0 +1,129 @@
+{
+ "recorded": {
+  "on": "2026-12-30",
+  "note": ""
+ },
+ "events": [
+  [
+   2.4,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 25 complaints"
+   }
+  ],
+  [
+   2.7,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   4,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 10 past recalls"
+   }
+  ],
+  [
+   20.5,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   20.5,
+   "step",
+   {
+    "step": "check",
+    "found": "Claims without a source: 3"
+   }
+  ],
+  [
+   25.5,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 2"
+   }
+  ],
+  [
+   25.5,
+   "step",
+   {
+    "step": "check",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   25.5,
+   "case",
+   {
+    "case": {
+     "failure": "The interior door handle mechanism may fail, resulting in the door being unable to be opened by using the inside door handle.",
+     "evidence": [
+      {
+       "complaint_id": "11780022",
+       "words": "Drivers door interior door handle broke inside the door."
+      },
+      {
+       "complaint_id": "11780022",
+       "words": "Unable to open drivers door from inside the vehicle."
+      },
+      {
+       "complaint_id": "11784308",
+       "words": "Passenger side door handle failed."
+      },
+      {
+       "complaint_id": "11784308",
+       "words": "Not being able to open a vehicle door from the inside is a significant safety issue preventing emergency egress."
+      }
+     ],
+     "recalls": [
+      {
+       "campaign": "20V151000",
+       "same_failure": true
+      }
+     ],
+     "doubts": [
+      {
+       "reason": "parts wear out",
+       "complaints": [
+        "11780022",
+        "11784308"
+       ]
+      }
+     ]
+    },
+    "complaints": {
+     "11780022": "Drivers door interior door handle broke inside the door. Unable to open drivers door from inside the vehicle. Must roll down window and open door with outside door handle. Due to local dealers stating parts are on backorder, I found an online OEM parts dealer to order a replacement interior door handle assembly, and replaced it myself. I did not want to deal with the long term safety hazard of not being able to open the door from the interior of the vehicle.",
+     "11784308": "Passenger side door handle failed. Broke off from door while attempting to open door. Not being able to open a vehicle door from the inside is a significant safety issue preventing emergency egress. Yes the problem has been confirmed by a toyota dealer."
+    },
+    "recalls": {
+     "20V151000": {
+      "campaign": "20V151000",
+      "reported": "2020-03-18",
+      "parts": "STRUCTURE",
+      "text": "Lamborghini (Automobili Lamborghini) is recalling certain 2020 Aventador SVJ Coupe and Aventador SVJ Roadster vehicles. The interior door handle mechanism may fail, resulting in the vehicle's door being unable to be opened by using the inside door handle. If a door cannot be opened with the interior handle in the case of an emergency, it can increase the risk of injury for the driver or passenger.",
+      "where": "other vehicles"
+     }
+    },
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 4,
+     "seconds": 25.5,
+     "tokens": 21775
+    }
+   }
+  ]
+ ]
+}
