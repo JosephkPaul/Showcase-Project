@@ -31,6 +31,8 @@ class Context:
     # Looks for planted instructions. A model of another kind is not fooled by the same tricks.
     guard: object = None
     form: type[Case] = Case
+    # What a person wants to be better than in the last draft.
+    note: str = ""
 
     async def ask(self, form: type[BaseModel], messages: list):
         """Asks for an answer in a fixed form."""
@@ -84,7 +86,10 @@ async def find_recalls(state: State, runtime: Runtime[Context]) -> State:
 async def write(state: State, runtime: Runtime[Context]) -> State:
     evidence = runtime.context.evidence
     found = prompts.findings(evidence, state["counts"], state["reports"])
-    messages = [("system", prompts.ROLE), ("user", f"{found}\n\n{prompts.WRITE}")]
+    task = prompts.WRITE
+    if runtime.context.note:
+        task += f"\n\n{prompts.SENT_BACK}\n{runtime.context.note}"
+    messages = [("system", prompts.ROLE), ("user", f"{found}\n\n{task}")]
     if state.get("problems"):
         listed = "\n".join(f"- {problem}" for problem in state["problems"])
         messages += [

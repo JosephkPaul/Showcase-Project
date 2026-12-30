@@ -1,0 +1,84 @@
+import json
+
+import httpx2
+import pytest
+from fakes import ScriptedModel, a_case, fake_server
+from fastapi.testclient import TestClient
+from test_investigations import events
+
+from app import investigations
+from app.cases import CaseService
+from app.main import app
+
+ABOUT = {"make": "FORD", "model": "FOCUS", "model_year": 2013, "part": "ENGINE"}
+
+
+class FakeCases:
+    """Answers like the case service."""
+
+    def __init__(self, status="NEW", trail=()):
+        self.answer = {"about": ABOUT | {"status": status}, "events": list(trail)}
+        self.drafts = []
+
+    def __call__(self, request):
+        assert request.headers["authorization"].startswith("Basic ")
+        if request.method == "GET":
+            return httpx2.Response(200, json=self.answer)
+        self.drafts.append(json.loads(request.content))
+        return httpx2.Response(200, json={"draft": 1})
+
+
+@pytest.fixture
+def ask(monkeypatch):
+    def send(cases: FakeCases, model=None):
+        models = {"model": model, "guard": ScriptedModel()}
+        settings = {"transport": httpx2.MockTransport(cases)}
+        monkeypatch.setattr(investigations, "CaseService", lambda: CaseService(**settings))
+        monkeypatch.setattr(investigations, "evidence_server", lambda: fake_server([]))
+        monkeypatch.setattr(investigations, "models_for_the_service", lambda: models)
+        monkeypatch.setattr(investigations, "embed", lambda failure: [0.5, 0.5])
+        return events(TestClient(app).post("/api/investigations/7"))
+
+    return send
+
+
+def test_the_draft_goes_to_the_case_service_and_the_page_gets_its_number(ask):
+    cases = FakeCases()
+    assert ask(cases, ScriptedModel(a_case()))[-1] == ("case", {"draft": 1})
+    [draft] = cases.drafts
+    assert draft["embedding"] == [0.5, 0.5]
+    assert draft["content"]["case"]["failure"] == "The engine may stall."
+    assert draft["content"]["run"].keys() == {"models", "calls", "tokens", "seconds"}
+
+
+def test_the_model_hears_why_the_last_draft_was_sent_back(ask):
+    model = ScriptedModel(a_case())
+    trail = [{"action": "DRAFTED", "note": None}, {"action": "SENT_BACK", "note": "Split by age"}]
+    ask(FakeCases("SENT_BACK", trail), model)
+    assert "Split by age" in str(model.heard[-1])
+
+
+@pytest.mark.parametrize("status", ["DRAFTED", "OPENED", "CLOSED"])
+def test_nothing_is_spent_on_a_case_that_waits_for_a_person_or_is_decided(ask, status):
+    model, cases = ScriptedModel(), FakeCases(status)
+    [(kind, _)] = ask(cases, model)
+    assert kind == "failed" and not model.heard and not cases.drafts
+
+
+def test_a_recording_is_shown_as_a_recording(ask, monkeypatch, tmp_path):
+    draft = {"case": {"failure": "The engine may stall."}}
+    recording = {
+        "recorded": {"on": "2026-12-30", "note": ""},
+        "events": [[0.0, "step", {"step": "look_up", "found": "Read 2"}], [0.1, "case", draft]],
+    }
+    (tmp_path / "2013-ford-focus-engine.json").write_text(json.dumps(recording))
+    monkeypatch.setenv("RECORDINGS", str(tmp_path))
+    cases = FakeCases()
+    assert [kind for kind, _ in ask(cases)] == ["step", "case"]
+    assert cases.drafts[0]["content"] == draft | {"recorded": recording["recorded"]}
+
+
+def test_without_a_recording_the_page_says_so(ask, monkeypatch, tmp_path):
+    monkeypatch.setenv("RECORDINGS", str(tmp_path))
+    [(kind, data)] = ask(FakeCases())
+    assert kind == "failed" and "no recording" in data["reason"]

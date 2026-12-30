@@ -13,7 +13,6 @@ import pandas as pd
 from databricks.sdk import WorkspaceClient
 from databricks.sdk.runtime import spark
 from langchain.mcp import MCPAdapter
-from langchain_core.callbacks import UsageMetadataCallbackHandler
 
 import investigate
 from evaluation.cases import as_warning, load_cases
@@ -25,6 +24,7 @@ from investigate.checks import problems
 from investigate.evidence import Evidence
 from investigate.graph import Context
 from investigate.model import GUARD, chat_model
+from investigate.usage import Usage
 from own_thread import run
 
 # The evidence server is a service of its own. For the test it runs inside this program.
@@ -34,22 +34,8 @@ from evidence.server import build_server  # noqa: E402
 from evidence.store import DatabricksStore  # noqa: E402
 
 
-class Usage(UsageMetadataCallbackHandler):
-    """Counts the calls and the tokens of one investigation."""
-
-    calls = 0
-
-    def on_llm_end(self, response, **kwargs):
-        self.calls += 1
-        super().on_llm_end(response, **kwargs)
-
-    @property
-    def tokens(self) -> int:
-        return sum(used["total_tokens"] for used in self.usage_metadata.values())
-
-
 async def investigate_one(graph, tools, model, form, row) -> dict:
-    evidence, usage, begin = Evidence(tools, as_warning(row)), Usage(), time.monotonic()
+    evidence, usage = Evidence(tools, as_warning(row)), Usage()
     first, case, error, steps = None, None, None, []
     try:
         async for step in graph.astream(
@@ -59,13 +45,13 @@ async def investigate_one(graph, tools, model, form, row) -> dict:
         ):
             for name, change in step.items():
                 case = (change or {}).get("case", case)
-                steps.append(f"{name} until {time.monotonic() - begin:.0f} s")
+                steps.append(f"{name} until {usage.seconds:.0f} s")
                 if name == "write" and first is None:
                     first = problems(case, evidence)
     except Exception as problem:
         error = f"{type(problem).__name__}: {problem}"[:300]
     result = {"error": error, "calls": usage.calls, "tokens": usage.tokens, "steps": steps}
-    result["seconds"] = time.monotonic() - begin
+    result["seconds"] = usage.seconds
     if not error:
         result |= {"first_problems": len(first), "problems": first, "quotes": len(case.evidence)}
         result |= {"aside": len(evidence.set_aside), "set_aside": list(evidence.set_aside)}

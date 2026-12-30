@@ -37,6 +37,10 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/recall_radar
       SPRING_DATASOURCE_USERNAME: recall
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+      # The list of November 2026 comes along, so the page has something to show.
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/demo
+      INVESTIGATOR_PASSWORD: ${INVESTIGATOR_PASSWORD:-local-dev-only}
+      AGENT_PASSWORD: ${AGENT_PASSWORD:-local-dev-only-agents}
     depends_on:
       postgres: { condition: service_healthy }
     healthcheck:
@@ -65,7 +69,10 @@ services:
     build: services/agent-api
     ports: ["127.0.0.1:8000:8000"]
     environment:
-      DATABASE_URL: postgresql://recall:${POSTGRES_PASSWORD:-local-dev-only}@postgres:5432/recall_radar
+      CASES_URL: http://case-service:8080
+      AGENT_PASSWORD: ${AGENT_PASSWORD:-local-dev-only-agents}
+      # Shows recorded investigations. Empty means: ask the real models, and that needs a sign-in.
+      RECORDINGS: ${RECORDINGS-/srv/recordings}
       EVIDENCE_URL: http://evidence:8001/mcp
       DATABRICKS_HOST: ${DATABRICKS_HOST:-}
       DATABRICKS_TOKEN: ${DATABRICKS_TOKEN:-}
@@ -73,10 +80,8 @@ services:
       MODEL_NAME: ${MODEL_NAME:-databricks-gpt-oss-20b}
       MODEL_URL: ${MODEL_URL:-}
       MODEL_KEY: ${MODEL_KEY:-not-needed}
-    depends_on:
-      postgres: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready', timeout=4)"]
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
       interval: 5s
       timeout: 5s
       retries: 12

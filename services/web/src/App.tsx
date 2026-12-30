@@ -1,56 +1,92 @@
-import { useEffect, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
+import { allCases, type Case, Problem, signIn, signOut, whoAmI } from "./api";
+import { CaseList } from "./CaseList";
+import { CasePage } from "./CasePage";
 
-type Status = "checking" | "up" | "down";
+function SignIn({ onDone }: { onDone: () => void }) {
+  const [problem, setProblem] = useState("");
 
-const SERVICES = [
-  { name: "Case service", job: "Cases, approvals and the audit trail", url: "/api/cases/health" },
-  { name: "Agent service", job: "Runs the investigation agents", url: "/api/agents/health" },
-];
-
-const LABELS: Record<Status, string> = { checking: "Checking", up: "Running", down: "Not reachable" };
-
-async function check(url: string): Promise<Status> {
-  try {
-    const response = await fetch(url);
-    return response.ok ? "up" : "down";
-  } catch {
-    return "down";
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    try {
+      await signIn(String(fields.get("name")), String(fields.get("password")));
+      onDone();
+    } catch (error) {
+      const wrong = error instanceof Problem && error.status === 401;
+      setProblem(wrong ? "Name or password is wrong" : "The case service does not answer");
+    }
   }
-}
-
-function ServiceRow({ name, job, url }: (typeof SERVICES)[number]) {
-  const [status, setStatus] = useState<Status>("checking");
-
-  useEffect(() => {
-    let current = true;
-    check(url).then((result) => current && setStatus(result));
-    return () => {
-      current = false;
-    };
-  }, [url]);
 
   return (
-    <li>
-      <div>
-        <strong>{name}</strong>
-        <p>{job}</p>
+    <main className="sign-in">
+      <h1>Recall Radar</h1>
+      <p>Early warning of vehicle defects from public driver complaints.</p>
+      <form onSubmit={submit}>
+        <label>
+          Name
+          <input name="name" autoComplete="username" required />
+        </label>
+        <label>
+          Password
+          <input name="password" type="password" autoComplete="current-password" required />
+        </label>
+        <button className="main">Sign in</button>
+        <p role="alert">{problem}</p>
+      </form>
+    </main>
+  );
+}
+
+const chosen = () => Number(location.hash.slice(1)) || null;
+
+function Workspace({ person, onSignOut }: { person: string; onSignOut: () => void }) {
+  const [cases, setCases] = useState<Case[]>([]);
+  const [open, setOpen] = useState(chosen);
+  const [problem, setProblem] = useState("");
+  const reload = () => allCases().then(setCases, (error: Problem) => setProblem(error.message));
+
+  useEffect(() => {
+    void reload();
+    const follow = () => setOpen(chosen());
+    addEventListener("hashchange", follow);
+    return () => removeEventListener("hashchange", follow);
+  }, []);
+
+  return (
+    <>
+      <header>
+        <a href="#">Recall Radar</a>
+        <span>{person}</span>
+        <button onClick={() => signOut().finally(onSignOut)}>Sign out</button>
+      </header>
+      <div className={open ? "workspace open" : "workspace"}>
+        <nav aria-label="Cases">
+          <p role="alert">{problem}</p>
+          <CaseList cases={cases} open={open} />
+        </nav>
+        <main>
+          {open ? (
+            <CasePage key={open} id={open} onChange={reload} />
+          ) : (
+            <p className="hint">
+              Choose a case. Drivers’ complaints are not verified, so a place on this list says
+              “worth a look” and never “this vehicle is defective”.
+            </p>
+          )}
+        </main>
       </div>
-      <span className={`status ${status}`}>{LABELS[status]}</span>
-    </li>
+    </>
   );
 }
 
 export function App() {
-  return (
-    <main>
-      <h1>Recall Radar</h1>
-      <p>Early warning of vehicle defects from public driver complaints.</p>
-      <h2>System status</h2>
-      <ul>
-        {SERVICES.map((service) => (
-          <ServiceRow key={service.name} {...service} />
-        ))}
-      </ul>
-    </main>
-  );
+  const [person, setPerson] = useState<string | null>();
+  const check = () => whoAmI().then(({ name }) => setPerson(name), () => setPerson(null));
+
+  useEffect(() => void check(), []);
+
+  if (person === undefined) return null;
+  if (person === null) return <SignIn onDone={check} />;
+  return <Workspace person={person} onSignOut={check} />;
 }

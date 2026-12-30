@@ -1,6 +1,25 @@
 spring:
   application:
     name: case-service
+  # The same names as in Python and in the database.
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+
+server:
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        # Never sent when another website starts the request.
+        same-site: strict
+        http-only: true
+
+recall-radar:
+  # On Lakebase, this is the copy of the Databricks table gold.warnings.
+  warnings-table: warnings
+  # There are no default passwords here, so a forgotten setting stops the start.
+  investigator-password: ${INVESTIGATOR_PASSWORD}
+  agent-password: ${AGENT_PASSWORD}
 
 management:
   endpoints:
