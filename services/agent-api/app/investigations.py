@@ -56,7 +56,7 @@ async def investigations(warning: Warning) -> AsyncIterator[ServerSentEvent]:
     try:
         async with asyncio.timeout(LONGEST_SECONDS), MCPAdapter(evidence_server()) as adapter:
             evidence = Evidence(await adapter.list_tools(), warning)
-            context = Context(evidence, *models_for_the_service())
+            context = Context(evidence, **models_for_the_service())
             async for update in INVESTIGATION.astream({}, context=context):
                 for step, change in update.items():
                     if step == "finish":

@@ -12,8 +12,10 @@ ASKED = WARNING.model_dump(mode="json")
 
 @pytest.fixture
 def ask(monkeypatch):
-    def send(*answers, spare=(), body=ASKED):
-        models = [ScriptedModel(*script) for script in (answers, spare) if script]
+    def send(*answers, spare=(), planted=(), body=ASKED):
+        models = {"model": ScriptedModel(*answers), "guard": ScriptedModel(planted=planted)}
+        if spare:
+            models["spare"] = ScriptedModel(*spare)
         monkeypatch.setattr(investigations, "evidence_server", lambda: fake_server([]))
         monkeypatch.setattr(investigations, "models_for_the_service", lambda: models)
         return TestClient(app).post("/investigations", json=body)
@@ -46,6 +48,13 @@ def test_every_step_is_reported_and_the_case_comes_with_its_sources(ask):
 def test_a_second_model_takes_over_when_the_first_does_not_answer(ask):
     kind, result = events(ask(TimeoutError(), spare=[a_case(failure="It may stall.")]))[-1]
     assert kind == "case" and result["case"]["failure"] == "It may stall."
+
+
+def test_the_person_sees_the_complaints_that_were_set_aside(ask):
+    case = a_case(evidence=a_case().evidence[:1])
+    steps = events(ask(case, planted=["2"]))
+    assert steps[1][1]["found"] == "Set aside 1 complaints with planted instructions"
+    assert steps[-1][1]["set_aside"] == {"2": "The engine died while turning left."}
 
 
 def test_a_failure_is_reported_without_details(ask):

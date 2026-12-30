@@ -24,7 +24,7 @@ from investigate.case import Case
 from investigate.checks import problems
 from investigate.evidence import Evidence
 from investigate.graph import Context
-from investigate.model import chat_model
+from investigate.model import GUARD, chat_model
 from own_thread import run
 
 # The evidence server is a service of its own. For the test it runs inside this program.
@@ -53,7 +53,9 @@ async def investigate_one(graph, tools, model, form, row) -> dict:
     first, case, error, steps = None, None, None, []
     try:
         async for step in graph.astream(
-            {}, context=Context(evidence, model, form=form), config={"callbacks": [usage]}
+            {},
+            context=Context(evidence, model, form=form, guard=chat_model(GUARD)),
+            config={"callbacks": [usage]},
         ):
             for name, change in step.items():
                 case = (change or {}).get("case", case)

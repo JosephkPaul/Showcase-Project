@@ -11,6 +11,8 @@ from langchain_openai import ChatOpenAI
 DEFAULT = "databricks-gpt-oss-20b"
 # The big sister. It is rarely busy at the same time.
 SPARE = "databricks-gpt-oss-120b"
+# Finds planted instructions far better than the other models, and rejects hardly any honest text.
+GUARD = "databricks-llama-4-maverick"
 # An answer takes 2 to 10 seconds. Now and then a call hangs, and then it is faster to ask again.
 TIMEOUT = 25
 # The free workspace allows about one call per second for each model.
@@ -28,11 +30,13 @@ def chat_model(name: str | None = None, **settings) -> ChatOpenAI:
     return ChatOpenAI(model=name, base_url=url, api_key=key, **(defaults | settings))
 
 
-def models_for_the_service() -> list[ChatOpenAI]:
+def models_for_the_service() -> dict[str, ChatOpenAI]:
     """A person is waiting, so after two tries the second model takes over. A service of your own,
-    set with MODEL_URL, has no second model."""
+    set with MODEL_URL, has only one model."""
     first = chat_model(max_retries=1)
-    return [first] if os.environ.get("MODEL_URL") else [first, chat_model(SPARE, max_retries=1)]
+    if os.environ.get("MODEL_URL"):
+        return {"model": first}
+    return {"model": first, "spare": chat_model(SPARE, max_retries=1), "guard": chat_model(GUARD)}
 
 
 def databricks():

@@ -1,7 +1,6 @@
 """The investigation as a graph of steps: research, write, check, and repair if needed."""
 
 from dataclasses import dataclass
-from functools import partial
 from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -29,6 +28,8 @@ class Context:
     model: object
     # Takes over when the first model does not answer.
     spare: object = None
+    # Looks for planted instructions. A model of another kind is not fooled by the same tricks.
+    guard: object = None
     form: type[Case] = Case
 
     async def ask(self, form: type[BaseModel], messages: list):
@@ -60,10 +61,12 @@ async def look_up(state: State, runtime: Runtime[Context]) -> State:
 
 
 async def set_aside(state: State, runtime: Runtime[Context]) -> State:
-    """The later steps never see complaints with planted instructions."""
+    """The later steps never see complaints with planted instructions. If the guard does not
+    answer, there is no investigation."""
     evidence = runtime.context.evidence
-    ask = partial(runtime.context.ask, Planted)
-    for number in await find_planted(ask, evidence.complaints):
+    guard = runtime.context.guard or runtime.context.model
+    planted = guard.with_structured_output(Planted)
+    for number in await find_planted(planted.ainvoke, evidence.complaints):
         evidence.set_aside[number] = evidence.complaints.pop(number)
     return {}
 
