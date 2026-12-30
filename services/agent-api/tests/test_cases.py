@@ -6,7 +6,7 @@ from fakes import ScriptedModel, a_case, fake_server
 from fastapi.testclient import TestClient
 from test_investigations import events
 
-from app import investigations
+from app import investigations, main
 from app.cases import CaseService
 from app.main import app
 
@@ -48,7 +48,7 @@ def test_the_draft_goes_to_the_case_service_and_the_page_gets_its_number(ask):
     [draft] = cases.drafts
     assert draft["embedding"] == [0.5, 0.5]
     assert draft["content"]["case"]["failure"] == "The engine may stall."
-    assert draft["content"]["run"].keys() == {"models", "calls", "tokens", "seconds"}
+    assert draft["content"]["run"].keys() == {"models", "calls", "tokens", "seconds", "dollars"}
 
 
 def test_the_model_hears_why_the_last_draft_was_sent_back(ask):
@@ -89,3 +89,10 @@ def test_an_unknown_case_proves_that_all_services_reach_each_other(ask):
     failed = [("failed", {"reason": "There is no such case"})]
     assert ask(lambda request: httpx2.Response(404)) == failed
     assert ask(lambda request: httpx2.Response(500)) != failed
+
+
+@pytest.mark.parametrize("answer, expected", [(404, 200), (401, 503), (500, 503)])
+def test_a_copy_gets_no_work_before_the_case_service_knows_it(monkeypatch, answer, expected):
+    settings = {"transport": httpx2.MockTransport(lambda request: httpx2.Response(answer))}
+    monkeypatch.setattr(main, "CaseService", lambda: CaseService(**settings))
+    assert TestClient(app).get("/health/start").status_code == expected

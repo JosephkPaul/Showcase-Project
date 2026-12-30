@@ -1,0 +1,41 @@
+# Alarms are about what a person notices, not about the inside of a program.
+# They appear in Grafana. A company would add an address for e-mail or chat there.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: People notice this
+    folder: Recall Radar
+    interval: 30s
+    rules:
+      - uid: investigations-fail
+        title: More than one of ten investigations fails
+        condition: too-many
+        for: 1m
+        noDataState: OK
+        annotations:
+          summary: Look at the newest failed trace, then at docs/stage-7-operations.md, section 6
+        data:
+          - refId: too-many
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: too-many
+              instant: true
+              expr: >-
+                sum(increase(investigations_total{result="failed"}[10m]))
+                / sum(increase(investigations_total{result=~"failed|finished"}[10m])) > 0.1
+      - uid: requests-fail
+        title: The case service cannot answer
+        condition: errors
+        for: 1m
+        noDataState: OK
+        annotations:
+          summary: Usually the database. See docs/incidents/2026-12-30-frozen-database.md
+        data:
+          - refId: errors
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 300, to: 0 }
+            model:
+              refId: errors
+              instant: true
+              expr: sum(increase(http_server_requests_milliseconds_count{status=~"5.."}[5m])) > 3

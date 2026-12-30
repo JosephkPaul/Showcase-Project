@@ -64,6 +64,8 @@ jobs:
   whole-system:
     needs: [python-services, case-service, web, data]
     runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: docker-compose.yml:deploy/monitoring.yml
     steps:
       - uses: actions/checkout@v7
       # The evidence server starts here without a real sign-in, so it runs but cannot read data.
@@ -93,6 +95,15 @@ jobs:
       - name: A real browser goes the whole way from a warning to a decision
         working-directory: services/web
         run: npm ci && npm run e2e
+      - name: The monitoring shows this way as one trace through both services
+        run: |
+          sleep 15
+          grafana=http://127.0.0.1:3001/api
+          curl -fsSG "$grafana/datasources/proxy/uid/tempo/api/search" --data-urlencode \
+            'q={ resource.service.name = "agent-api" } && { resource.service.name = "case-service" }' |
+            tee /tmp/traces | grep -q '/api/investigations/' || (cat /tmp/traces; exit 1)
+          curl -fsS "$grafana/dashboards/uid/recall-radar" | grep -q "Price of one investigation"
+          curl -fsS "$grafana/v1/provisioning/alert-rules" | grep -q "investigations-fail"
       - if: failure()
         run: docker compose --profile live logs
 

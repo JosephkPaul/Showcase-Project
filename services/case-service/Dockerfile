@@ -11,4 +11,6 @@ WORKDIR /srv
 COPY --from=build /src/target/case-service.jar app.jar
 USER nobody
 EXPOSE 8080
+# Monitoring is off until someone sets the OTEL_ variables, as deploy/monitoring.yml does.
+ENV OTEL_SDK_DISABLED=true
 CMD ["java", "-jar", "app.jar"]

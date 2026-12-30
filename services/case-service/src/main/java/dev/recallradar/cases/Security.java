@@ -1,5 +1,6 @@
 package dev.recallradar.cases;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,6 +26,8 @@ class Security {
     SecurityFilterChain rules(HttpSecurity http) throws Exception {
         return http
                 .authorizeHttpRequests(ask -> ask
+                        // A second look at our own error pages would turn every "500" into a "403".
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.POST, DRAFTS).hasRole("AGENT")
                         .requestMatchers(HttpMethod.POST, "/api/cases/*/decisions").hasRole("INVESTIGATOR")

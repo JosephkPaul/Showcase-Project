@@ -17,4 +17,6 @@ ENV PATH="/srv/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 ENV FASTEMBED_CACHE_PATH=/srv/model HF_HUB_OFFLINE=1
 USER nobody
 EXPOSE 8001
-CMD ["uvicorn", "evidence.main:app", "--host", "0.0.0.0", "--port", "8001"]
+# Monitoring is off until someone sets the OTEL_ variables, as deploy/monitoring.yml does.
+ENV OTEL_SDK_DISABLED=true
+CMD ["opentelemetry-instrument", "uvicorn", "evidence.main:app", "--host", "0.0.0.0", "--port", "8001"]

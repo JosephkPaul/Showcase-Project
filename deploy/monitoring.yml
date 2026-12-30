@@ -1,0 +1,34 @@
+# Adds monitoring to the system on one machine:
+#   docker compose -f docker-compose.yml -f deploy/monitoring.yml up --build
+# Then open http://localhost:3001. Every service speaks the open standard OpenTelemetry, so another
+# monitoring product needs only another address here.
+x-report: &report
+  OTEL_SDK_DISABLED: "false"
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://monitoring:4318
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+  # Few people work here, so we keep every trace. A busy system would keep a sample.
+  OTEL_TRACES_SAMPLER: parentbased_always_on
+  OTEL_METRIC_EXPORT_INTERVAL: "10000"
+  # The logs stay in Docker. Each line about a request carries the number of its trace.
+  OTEL_LOGS_EXPORTER: none
+  OTEL_PYTHON_LOG_CORRELATION: "true"
+  OTEL_SEMCONV_STABILITY_OPT_IN: http
+  # Without this, each step that is sent to the page would be a line of its own in the trace.
+  OTEL_PYTHON_ASGI_EXCLUDE_SPANS: send,receive
+  OTEL_PYTHON_EXCLUDED_URLS: health
+
+services:
+  monitoring:
+    image: grafana/otel-lgtm:0.44.0
+    ports: ["127.0.0.1:3001:3000"]
+    volumes:
+      - ./deploy/monitoring/dashboard.json:/otel-lgtm/recall-radar.json:ro
+      - ./deploy/monitoring/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/recall-radar.yaml:ro
+      - ./deploy/monitoring/alarms.yaml:/otel-lgtm/grafana/conf/provisioning/alerting/recall-radar.yaml:ro
+
+  case-service:
+    environment: { <<: *report, OTEL_SERVICE_NAME: case-service }
+  agent-api:
+    environment: { <<: *report, OTEL_SERVICE_NAME: agent-api }
+  evidence:
+    environment: { <<: *report, OTEL_SERVICE_NAME: evidence }

@@ -51,8 +51,9 @@ spec:
             - { name: {{ $key }}, valueFrom: { secretKeyRef: { name: passwords, key: {{ $password }} } } }
             {{- end }}
           startupProbe:
-            httpGet: { path: {{ $service.live }}, port: {{ $service.port }} }
+            httpGet: { path: {{ $service.start | default $service.live }}, port: {{ $service.port }} }
             periodSeconds: 1
+            timeoutSeconds: 5
             failureThreshold: 90
           livenessProbe:
             httpGet: { path: {{ $service.live }}, port: {{ $service.port }} }

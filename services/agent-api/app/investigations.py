@@ -8,6 +8,7 @@ from collections.abc import AsyncIterator
 from fastapi import APIRouter
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from langchain.mcp import MCPAdapter
+from opentelemetry import metrics
 
 from app import recordings
 from app.cases import CaseService, as_warning, last_note
@@ -22,6 +23,15 @@ from investigate.usage import Usage
 log = logging.getLogger(__name__)
 router = APIRouter()
 LONGEST_SECONDS = 300
+
+# Two numbers that no library can know. They go nowhere until deploy/monitoring.yml starts.
+numbers = metrics.get_meter("recall-radar")
+investigations = numbers.create_counter("investigations")
+dollars = numbers.create_counter("investigations.cost", unit="USD")
+# Start at zero, so that the very first failure is a change too.
+dollars.add(0)
+for result in ("finished", "refused", "failed"):
+    investigations.add(0, {"result": result})
 
 
 class Refused(Exception):
@@ -70,6 +80,7 @@ async def investigate(
         async for update in INVESTIGATION.astream({}, context=context, config=config):
             for step, change in update.items():
                 if step == "finish":
+                    dollars.add(usage.dollars)
                     yield "case", with_sources(change["case"], evidence) | {"run": usage.summary()}
                 else:
                     yield "step", {"step": step, "found": words_for(step, change or {}, evidence)}
@@ -105,11 +116,14 @@ async def as_events(events: AsyncIterator[tuple[str, dict]]) -> AsyncIterator[Se
     try:
         async for kind, data in events:
             yield ServerSentEvent(data=data, event=kind)
+        investigations.add(1, {"result": "finished"})
     except Refused as reason:
+        investigations.add(1, {"result": "refused"})
         yield ServerSentEvent(data={"reason": str(reason)}, event="failed")
     except Exception:
         # The reason goes to the log. It may contain addresses that callers should not see.
         log.exception("An investigation failed")
+        investigations.add(1, {"result": "failed"})
         reason = "The investigation could not be finished"
         yield ServerSentEvent(data={"reason": reason}, event="failed")
 

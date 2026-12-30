@@ -46,6 +46,9 @@ class RunningServiceTests {
             assertTimeout(Duration.ofSeconds(5), () -> browser().get().uri("/actuator/health/readiness")
                     .exchange().expectStatus().isEqualTo(503));
             browser().get().uri("/actuator/health/liveness").exchange().expectStatus().isOk();
+            // Not "you may not do this", because it is not the fault of the person.
+            browser().get().uri("/api/cases").headers(ask -> ask.setBasicAuth("agents", "for-tests-too"))
+                    .exchange().expectStatus().isEqualTo(500);
         } finally {
             docker.unpauseContainerCmd(POSTGRES.getContainerId()).exec();
         }

@@ -22,6 +22,8 @@ UPGRADE = [
 ]
 WRONG_DATABASE = "services.case-service.env.SPRING_DATASOURCE_URL=jdbc:postgresql://postgers:5432/x"
 WRONG_ADDRESS = "services.agent-api.env.CASES_URL=http://case-servise:8080"
+WRONG_RULE = "services.agent-api.callers={wep}"
+KUBECTL = ["kubectl", "--namespace", "recall-radar"]
 
 
 class Person:
@@ -42,16 +44,18 @@ class Person:
         proof = next((c.value for c in self.cookies if c.name == "XSRF-TOKEN"), "")
         headers = {"X-XSRF-TOKEN": proof, "Content-Type": kind}
         request = urllib.request.Request(PAGE + path, body, headers)
-        with self.browser.open(request, timeout=30) as answer:
+        with self.browser.open(request, timeout=90) as answer:
             return answer.read().decode()
 
     def investigate_and_send_back(self, case: int):
         """The longest and most fragile thing a person can do: watch agents work, then decide."""
-        answer = self.ask(f"/api/investigations/{case}", b"")
-        if "event: case" not in answer:
-            raise ValueError(answer[-200:])
-        draft = json.loads(answer.rsplit("data: ", 1)[1])["draft"]
-        decision = {"decision": "SEND_BACK", "draft": draft, "note": "Rehearsal: please try again"}
+        about = json.loads(self.ask(f"/api/cases/{case}"))["about"]
+        if about["status"] != "DRAFTED":
+            answer = self.ask(f"/api/investigations/{case}", b"")
+            if "event: case" not in answer:
+                raise ValueError(answer[-200:])
+            about = json.loads(answer.rsplit("data: ", 1)[1])
+        decision = {"decision": "SEND_BACK", "draft": about["draft"], "note": "Please try again"}
         self.ask(f"/api/cases/{case}/decisions", json.dumps(decision).encode(), "application/json")
 
 
@@ -107,33 +111,42 @@ def rehearse(
         "outage": round(clicks.failed[-1] - clicks.failed[0], 1) if clicks.failed else 0,
         "investigations": work.done + len(work.failed),
         "failed investigations": len(work.failed),
+        "slowest investigation": round(work.slowest, 1),
     }
     print(json.dumps(row), *set(clicks.reasons + work.reasons), sep="\n", flush=True)
     return row
+
+
+def one_copy_of(service: str) -> str:
+    ask = [*KUBECTL, "get", "pod", "--selector", f"app={service}", "--output", "name"]
+    return subprocess.run(ask, capture_output=True, text=True, check=True).stdout.split()[0]
 
 
 def main():
     person = Person()
     cases = json.loads(person.ask("/api/cases"))
     [case] = [c["id"] for c in cases if (c["model"], c["part"]) == ("ODYSSEY", "ENGINE")]
-    kubectl = ["kubectl", "--namespace", "recall-radar"]
-    database_dies = ["delete", "pod", "postgres-0", "--grace-period=0", "--force"]
-    copy = ["get", "pod", "--selector", "app=case-service", "--output", "name"]
-    copies = subprocess.run(kubectl + copy, capture_output=True, text=True, check=True).stdout
-    copy_dies = ["delete", copies.split()[0], "--grace-period=0", "--force"]
+    dies = ["--grace-period=0", "--force"]
 
     def play(name: str, command: list[str], expect_success=True) -> dict:
         return rehearse(name, command, expect_success, person, case)
 
     rows = [
         play("A good new version", UPGRADE),
-        play("A version that never gets ready", UPGRADE + ["--set", WRONG_DATABASE], False),
-        play("A version that looks well and is not", UPGRADE + ["--set", WRONG_ADDRESS], False),
+        play("A version with a wrong database", UPGRADE + ["--set", WRONG_DATABASE], False),
+        play(
+            "A version whose agents have a wrong address", UPGRADE + ["--set", WRONG_ADDRESS], False
+        ),
     ]
     disturbed = [r["what"] for r in rows if r["failed clicks"] + r["failed investigations"]]
     rows += [
-        play("One copy of the case service dies", kubectl + copy_dies),
-        play("The database dies", kubectl + database_dies),
+        # Network rules are not replaced step by step. They hold at once, for the old copies too.
+        play("A wrong network rule", UPGRADE + ["--set", WRONG_RULE], False),
+        play(
+            "One copy of the case service dies",
+            [*KUBECTL, "delete", one_copy_of("case-service"), *dies],
+        ),
+        play("The database dies", [*KUBECTL, "delete", "pod", "postgres-0", *dies]),
     ]
     person.ask("/api/cases")
     print("\n| " + " | ".join(rows[0]) + " |\n|" + " --- |" * len(rows[0]))

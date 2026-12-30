@@ -37,6 +37,8 @@ services:
       AGENT_PASSWORD: agents
   agent-api:
     port: 8000
+    # A new copy gets work only after it reached the case service once, with its own settings.
+    start: /health/start
     live: /health
     ready: /health
     memory: 768Mi
