@@ -67,7 +67,7 @@ class CaseServiceApplicationTests {
     private long newCase(String model, int place) {
         jdbc.update("""
                 INSERT INTO warnings VALUES ('TESLA', ?, 2026, 'BACK OVER PREVENTION', '2026-11-01',
-                    ?, 0.7, ARRAY['how new the vehicle is'], 17, 31, 19, 0, 1)""", model, place);
+                    ?, 0.7, '["how new the vehicle is"]', 17, 31, 19, 0, 1)""", model, place);
         warnings.run();
         return jdbc.queryForObject("SELECT id FROM cases WHERE model = ?", Long.class, model);
     }

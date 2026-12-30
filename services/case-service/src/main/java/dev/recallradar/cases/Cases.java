@@ -24,8 +24,11 @@ public class Cases {
     /** Somebody else was faster, or this step is not possible now. */
     public static class Conflict extends RuntimeException {}
 
-    /** Below this likeness, two failures have little in common. */
-    private static final double SIMILAR = 0.8;
+    /**
+     * Measured with evaluation/likeness.py: 72% of the pairs of drafts about the same warning are
+     * at least this alike, but only 0.4% of the pairs about different parts.
+     */
+    private static final double SIMILAR = 0.88;
 
     private final JdbcClient db;
     private final JsonMapper json;

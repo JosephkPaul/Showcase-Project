@@ -24,7 +24,8 @@ class WarningImport {
                 WITH imported AS (
                     INSERT INTO cases (make, model, model_year, part, month, place, score, reasons,
                                        last_3_months, last_12_months, crashes, fires, injured)
-                    SELECT make, model, model_year, component_group, month, place, score, reasons,
+                    SELECT make, model, model_year, component_group, month, place, score,
+                           ARRAY(SELECT jsonb_array_elements_text(reasons)),
                            last_3_months, last_12_months, crashes, fires, injured
                     FROM %s
                     ON CONFLICT (make, model, model_year, part) DO UPDATE SET

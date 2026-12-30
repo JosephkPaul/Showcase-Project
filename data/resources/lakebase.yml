@@ -1,0 +1,31 @@
+# PostgreSQL inside Databricks, as an alternative to the one in docker-compose.yml.
+# See docs/decisions/0021-one-schema-for-any-postgresql.md
+resources:
+  postgres_projects:
+    cases:
+      project_id: recall-radar
+      display_name: Recall Radar
+      pg_version: 17
+      default_endpoint_settings:
+        autoscaling_limit_min_cu: 0.5
+        autoscaling_limit_max_cu: 0.5
+        # Nobody needs it at night: after five quiet minutes it stops.
+        suspend_timeout_duration: 300s
+  schemas:
+    product:
+      catalog_name: ${var.catalog}
+      name: product
+      comment: Tables that Databricks copies into PostgreSQL for the case service
+  postgres_synced_tables:
+    # The case service sees it as the table product.warnings.
+    warnings:
+      synced_table_id: ${resources.schemas.product.catalog_name}.${resources.schemas.product.name}.warnings
+      source_table_full_name: ${var.catalog}.gold.warnings
+      branch: ${resources.postgres_projects.cases.id}/branches/production
+      postgres_database: databricks_postgres
+      primary_key_columns: [make, model, model_year, component_group]
+      # The list is new once a month, so a full copy each time is the simplest way.
+      scheduling_policy: SNAPSHOT
+      new_pipeline_spec:
+        storage_catalog: ${var.catalog}
+        storage_schema: ${resources.schemas.product.name}

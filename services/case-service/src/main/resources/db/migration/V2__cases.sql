@@ -1,7 +1,8 @@
 -- The monthly list from Databricks. Another program fills it. See recall-radar.warnings-table.
+-- Lakebase turns a list of texts into jsonb when it copies a table, so it is jsonb here too.
 CREATE TABLE warnings (
     make text, model text, model_year int, component_group text, month date,
-    place int, score double precision, reasons text[],
+    place int, score double precision, reasons jsonb,
     last_3_months int, last_12_months int, crashes int, fires int, injured int
 );
 
