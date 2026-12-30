@@ -6,7 +6,8 @@ from langchain_core.runnables import RunnableLambda
 from mcp.server import MCPServer
 
 from investigate.case import Case, Quote, Warning
-from investigate.graph import Failure, Planted
+from investigate.graph import Failure
+from investigate.screening import Planted, PlantedText
 
 WARNING = Warning(
     make="FORD", model="FOCUS", model_year=2013, part="ENGINE", before=date(2024, 7, 1)
@@ -57,7 +58,7 @@ class ScriptedModel:
     def __init__(self, *cases, planted=()):
         self.cases = list(cases)
         self.always = {
-            Planted: Planted(complaints=list(planted)),
+            Planted: Planted(texts=[PlantedText(complaint_id=n, words="") for n in planted]),
             Failure: Failure(failure="The engine may stall."),
         }
         self.heard = []

@@ -72,3 +72,26 @@ resources:
               - --protection=all
               - --part=choose
               - --cases=20
+    agent_screening:
+      name: recall-radar-agent-screening
+      description: Compares how well different models find planted instructions
+      environments: *environments
+      tasks:
+        - task_key: screen
+          environment_key: agents
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../../services/agent-api/screen.py
+            parameters:
+              - --catalog=${var.catalog}
+              - --warehouse=${var.warehouse_id}
+              - --experiment=${resources.experiments.agent_runs.name}
+              - --model=databricks-gpt-oss-20b
+              - --models
+              - databricks-gpt-oss-20b
+              - databricks-gpt-oss-120b
+              - databricks-qwen3-next-80b-a3b-instruct
+              - databricks-llama-4-maverick
+              - databricks-gemma-3-12b
+              - --cases=10

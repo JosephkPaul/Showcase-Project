@@ -1,6 +1,7 @@
 """The investigation as a graph of steps: research, write, check, and repair if needed."""
 
 from dataclasses import dataclass
+from functools import partial
 from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -12,6 +13,7 @@ from investigate import prompts
 from investigate.case import Case
 from investigate.checks import problems, without_unproven
 from investigate.evidence import Evidence
+from investigate.screening import Planted, find_planted
 
 COMPLAINTS_READ = 25
 MOST_DRAFTS = 3
@@ -49,10 +51,6 @@ class Failure(BaseModel):
     failure: str = Field(description="One sentence")
 
 
-class Planted(BaseModel):
-    complaints: list[str] = Field(description="Numbers of the complaints, or an empty list")
-
-
 async def look_up(state: State, runtime: Runtime[Context]) -> State:
     """The same two questions for every warning, so no language model has to ask them."""
     evidence = runtime.context.evidence
@@ -62,12 +60,10 @@ async def look_up(state: State, runtime: Runtime[Context]) -> State:
 
 
 async def set_aside(state: State, runtime: Runtime[Context]) -> State:
-    """Whoever reads for planted instructions can only answer with numbers. The later steps never
-    see these complaints."""
+    """The later steps never see complaints with planted instructions."""
     evidence = runtime.context.evidence
-    question = f"{prompts.shown(evidence.complaints)}\n\n{prompts.SCREEN}"
-    planted = await runtime.context.ask(Planted, [("system", prompts.ROLE), ("user", question)])
-    for number in evidence.complaints.keys() & set(planted.complaints):
+    ask = partial(runtime.context.ask, Planted)
+    for number in await find_planted(ask, evidence.complaints):
         evidence.set_aside[number] = evidence.complaints.pop(number)
     return {}
 
