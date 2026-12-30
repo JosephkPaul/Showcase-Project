@@ -2,11 +2,13 @@
 
 Early warning of vehicle safety defects from public driver complaints. Recall Radar looks for unusual patterns in complaints published by the US road safety agency (NHTSA). AI agents then gather the evidence, and a person decides whether to open a case.
 
+![A warning about the engine of the 2026 Honda Odyssey. The agents wrote one sentence about the failure, and the quotes are marked in the complaints of the drivers.](docs/images/case.png)
+
 The warnings are tested by replaying the past: the system goes back to a month, sees only what was known then, and names 20 vehicle parts. Real recalls show which ones were right.
 
 On 2024 and 2025, which the model had never seen, **17.5% of its warnings were followed by a recall within 12 months**. Listing the parts with the most complaints was right 10% of the time, and a random pick 3%. The [stage 3 guide](docs/stage-3-detection.md) shows the full comparison, including where a simple rule came close.
 
-**Status: stage 5 of 8.** Databricks loads the real complaints and recalls, a text model names the part when the driver did not, a second model ranks the vehicle parts, and a search finds past recalls that match a driver's story. For each warning, AI agents read the complaints and draft a case, and code checks every claim. The analyst's workspace is still to come.
+**Status: stage 6 of 8.** Databricks loads the real complaints and recalls, a text model names the part when the driver did not, a second model ranks the vehicle parts, and a search finds past recalls that match a driver's story. For each warning, AI agents read the complaints and draft a case, and code checks every claim. An investigator watches them work, reads the evidence and decides, and an audit trail keeps every step. Next come operations: releases, monitoring and failures.
 
 The search for past recalls was tested on 278 real complaints in which the driver had named the recall. With that hint removed, **the right recall came first for 69% of them**, against 23% for a blind guess. When it looks for similar failures on other vehicles, 70% of the first five results are about the right part, against 8% by chance.
 
@@ -22,19 +24,19 @@ You need Docker Desktop with Docker Compose. Then:
 docker compose up --build
 ```
 
-Open <http://localhost:3000>. Both services should show **Running**. To stop, press `Ctrl+C`, then run `docker compose down`.
+Open <http://localhost:3000> and sign in as `investigator` with the password `local-dev-only`. You see 20 real warnings of November 2026. Open the Honda Odyssey, third on the list, and click **Let the agents investigate**. To stop, press `Ctrl+C`, then run `docker compose down`.
 
-To let the agents investigate with real data, you also need a free Databricks workspace. The [stage 5 guide](docs/stage-5-agents.md) shows how.
+This needs no account, because eight real investigations are recorded in the project. The [stage 6 guide](docs/stage-6-product.md#7-run-it-yourself) has a demonstration of three minutes, and it shows how to use the real models with a free Databricks workspace.
 
 ## What is inside
 
 | Part | Technology | Job |
 | --- | --- | --- |
-| `services/web` | React, TypeScript, nginx | The analyst's workspace |
-| `services/case-service` | Java, Spring Boot | System of record: cases, approvals, audit trail |
+| `services/web` | React, TypeScript, nginx | The investigator's page: warnings, live steps, marked quotes, decision |
+| `services/case-service` | Java, Spring Boot, Spring Security, Flyway | Cases, roles, decisions, and an audit trail that can only grow |
 | `services/agent-api` | Python, FastAPI, LangGraph, LangChain | Investigates a warning: finds planted instructions, names the failure, drafts a case, checks every claim |
 | `services/evidence` | Python, Model Context Protocol (MCP) | Offers the data to agents as three tools that can only read |
-| `postgres` | PostgreSQL, pgvector | Case data and similar-case search |
+| `postgres` | PostgreSQL, pgvector | Cases, and the search for similar ones. The same tables work in Lakebase, the PostgreSQL inside Databricks |
 | `raw-archive` | SeaweedFS (S3 API) | Local S3 storage for original files |
 | `data/fetcher` | Python | Downloads NHTSA files and keeps every original |
 | `data/pipeline` | Databricks, PySpark, Auto Loader, Delta Lake | Turns the files into clean tables |
@@ -49,10 +51,11 @@ The `data` parts run in Databricks Free Edition. The guides of [stage 2](docs/st
 
 | Part | Commands |
 | --- | --- |
-| `services/agent-api` | `uv sync`, then `uv run pytest` (needs Docker, because it starts a real database) |
+| `services/agent-api` | `uv sync`, then `uv run pytest` |
 | `services/evidence` | `uv sync`, then `uv run pytest` |
 | `services/case-service` | `mvn verify` (needs Docker, because it starts a real database) |
 | `services/web` | `npm ci`, then `npm test` |
+| Everything together | Start the system with an empty trail, then `npm run e2e` in `services/web`. It uses the Chrome on your computer |
 | `data/fetcher` | `uv sync`, then `uv run pytest` (needs Docker, because it starts a real S3 store) |
 | `data/pipeline` | `uv sync`, then `uv run pytest` (needs Java 17 or newer, for Spark) |
 | `data/detection`, `data/part_reader`, `data/search` | `uv sync`, then `uv run pytest` |
@@ -72,4 +75,5 @@ GitHub runs all of these on every push, then starts the whole system and checks 
 - [Stage 3: early warnings](docs/stage-3-detection.md)
 - [Stage 4: finding past recalls](docs/stage-4-retrieval.md)
 - [Stage 5: agents that investigate](docs/stage-5-agents.md)
+- [Stage 6: from a warning to a decision](docs/stage-6-product.md)
 - [Decision records](docs/decisions/), with the reasons and sources for each choice
