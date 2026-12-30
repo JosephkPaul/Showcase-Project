@@ -17,6 +17,8 @@ class Evidence:
         self.warning = warning
         self.complaints: dict[str, str] = {}
         self.recalls: dict[str, dict] = {}
+        # Complaints with planted instructions. The person sees them, the language model does not.
+        self.set_aside: dict[str, str] = {}
         self._tools = {tool.name: tool for tool in tools}
         self._fixed = warning.model_dump(mode="json")
 
@@ -30,7 +32,8 @@ class Evidence:
             raise RuntimeError(f"{name}: {message.text}")
         found = message.artifact["structured_content"]
         for complaint in found.get("complaints", []):
-            self.complaints[complaint["complaint_id"]] = complaint["text"]
+            if complaint["complaint_id"] not in self.set_aside:
+                self.complaints[complaint["complaint_id"]] = complaint["text"]
         for recall in found.get("recalls", []):
             where = arguments.get("where", "this vehicle")
             self.recalls[recall["campaign"]] = {**recall, "where": where}

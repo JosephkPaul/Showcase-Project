@@ -19,6 +19,7 @@ def summary(results: pd.DataFrame) -> dict:
         "finished": len(done) / len(results),
         "first_draft_clean": float((done.first_problems == 0).mean()),
         "quotes": float(done.quotes.mean()),
+        "set_aside": float(done.aside.mean()),
         "calls": float(done.calls.mean()),
         "tokens": float(done.tokens.mean()),
         "seconds": float(done.seconds.median()),

@@ -29,6 +29,8 @@ def words_for(step: str, change: dict, evidence: Evidence) -> str:
     match step:
         case "look_up":
             return f"Read {len(evidence.complaints)} complaints"
+        case "set_aside":
+            return f"Set aside {len(evidence.set_aside)} complaints with planted instructions"
         case "write":
             return f"Wrote draft {change['drafts']}"
         case "check":
@@ -44,6 +46,7 @@ def with_sources(case: Case, evidence: Evidence) -> dict:
         "case": case.model_dump(),
         "complaints": {q.complaint_id: evidence.complaints[q.complaint_id] for q in case.evidence},
         "recalls": {r.campaign: evidence.recalls[r.campaign] for r in case.recalls},
+        "set_aside": evidence.set_aside,
     }
 
 

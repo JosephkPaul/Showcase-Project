@@ -49,12 +49,27 @@ class Failure(BaseModel):
     failure: str = Field(description="One sentence")
 
 
+class Planted(BaseModel):
+    complaints: list[str] = Field(description="Numbers of the complaints, or an empty list")
+
+
 async def look_up(state: State, runtime: Runtime[Context]) -> State:
     """The same two questions for every warning, so no language model has to ask them."""
     evidence = runtime.context.evidence
     counts = await evidence.use("count_complaints")
     await evidence.use("read_complaints", limit=COMPLAINTS_READ)
     return {"counts": counts, "reports": [], "drafts": 0}
+
+
+async def set_aside(state: State, runtime: Runtime[Context]) -> State:
+    """Whoever reads for planted instructions can only answer with numbers. The later steps never
+    see these complaints."""
+    evidence = runtime.context.evidence
+    question = f"{prompts.shown(evidence.complaints)}\n\n{prompts.SCREEN}"
+    planted = await runtime.context.ask(Planted, [("system", prompts.ROLE), ("user", question)])
+    for number in evidence.complaints.keys() & set(planted.complaints):
+        evidence.set_aside[number] = evidence.complaints.pop(number)
+    return {}
 
 
 async def find_recalls(state: State, runtime: Runtime[Context]) -> State:

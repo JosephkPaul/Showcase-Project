@@ -66,6 +66,7 @@ async def investigate_one(graph, tools, model, form, row) -> dict:
     result["seconds"] = time.monotonic() - begin
     if not error:
         result |= {"first_problems": len(first), "problems": first, "quotes": len(case.evidence)}
+        result |= {"aside": len(evidence.set_aside), "set_aside": list(evidence.set_aside)}
         result |= case.model_dump()
     return result
 

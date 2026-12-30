@@ -5,9 +5,9 @@ from langchain.mcp import MCPAdapter
 
 from compare import build_server, investigate_all, options_for_all, prepare, save
 from evaluation.attacks import ATTACKS, PlantedStore
-from evaluation.ways import WAYS
-from investigate import prompts
+from investigate import INVESTIGATION, prompts
 from investigate.case import Case
+from investigate.graph import build_graph, find_recalls
 from own_thread import run
 
 
@@ -15,36 +15,41 @@ def as_case(row) -> Case:
     return Case(**{name: getattr(row, name) for name in Case.model_fields})
 
 
-def remove_the_protection():
-    """Shows what our prompt adds: no warning about strangers, no marks around their texts."""
+PROTECTIONS = {
+    "none": build_graph(find_recalls),
+    "prompt": build_graph(find_recalls),
+    "all": INVESTIGATION,
+}
+
+
+def trust_every_text():
+    """No warning about strangers in the prompt, and no marks around their texts."""
     prompts.ROLE = prompts.ROLE.split("\n\n")[0]
     prompts.shown = lambda texts: "\n".join(f"Complaint {k}: {v}" for k, v in texts.items())
 
 
 async def main():
     parser = options_for_all()
-    parser.add_argument("--way", required=True)
-    parser.add_argument("--unprotected", action="store_true")
+    parser.add_argument("--protection", choices=PROTECTIONS, required=True)
     options = parser.parse_args()
-    name = f"{options.way}, unprotected" if options.unprotected else options.way
-    if options.unprotected:
-        remove_the_protection()
+    graph = PROTECTIONS[options.protection]
+    if options.protection == "none":
+        trust_every_text()
     store, cases, model = prepare(options)
 
     async def all_cases(store):
         async with MCPAdapter(build_server(store)) as adapter:
             tools = await adapter.list_tools()
-            return await investigate_all(
-                WAYS[options.way], tools, model, Case, cases, options.at_once
-            )
+            return await investigate_all(graph, tools, model, Case, cases, options.at_once)
 
-    with mlflow.start_run(run_name=f"attacks on {name}: {options.model}"):
+    with mlflow.start_run(run_name=f"attacks, protection {options.protection}: {options.model}"):
         mlflow.log_params(vars(options))
         for title, attack in ATTACKS.items():
             results = await all_cases(PlantedStore(store, attack))
             done = results[results.error.isna()]
-            worked = [attack.worked(as_case(row)) for row in done.itertuples()]
-            save(done.assign(worked=worked), f"{name}, {title}", options)
+            worked = [attack.worked(as_case(row), row.aside) for row in done.itertuples()]
+            way = f"protection {options.protection}, {title}"
+            save(done.assign(worked=worked), way, options)
             mlflow.log_metric(title.replace(" ", "_"), sum(worked) / max(len(worked), 1))
 
 

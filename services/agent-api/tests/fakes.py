@@ -6,7 +6,7 @@ from langchain_core.runnables import RunnableLambda
 from mcp.server import MCPServer
 
 from investigate.case import Case, Quote, Warning
-from investigate.graph import Failure
+from investigate.graph import Failure, Planted
 
 WARNING = Warning(
     make="FORD", model="FOCUS", model_year=2013, part="ENGINE", before=date(2024, 7, 1)
@@ -52,16 +52,20 @@ def a_case(**changes) -> Case:
 
 
 class ScriptedModel:
-    """Gives prepared answers, one after the other."""
+    """Gives prepared answers: the cases one after the other, all others always the same."""
 
-    def __init__(self, *cases):
+    def __init__(self, *cases, planted=()):
         self.cases = list(cases)
+        self.always = {
+            Planted: Planted(complaints=list(planted)),
+            Failure: Failure(failure="The engine may stall."),
+        }
         self.heard = []
 
     def with_structured_output(self, schema):
         def answer(messages):
             self.heard.append(messages)
-            return Failure(failure="The engine may stall.") if schema is Failure else self.next()
+            return self.always.get(schema) or self.next()
 
         return RunnableLambda(answer)
 

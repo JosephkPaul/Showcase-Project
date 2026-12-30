@@ -32,6 +32,7 @@ def test_every_step_is_reported_and_the_case_comes_with_its_sources(ask):
     *steps, (kind, result) = events(ask(wrong, a_case()))
     assert [step["found"] for _, step in steps] == [
         "Read 2 complaints",
+        "Set aside 0 complaints with planted instructions",
         "Found 2 past recalls",
         "Wrote draft 1",
         "2 claims have no source",
@@ -43,8 +44,8 @@ def test_every_step_is_reported_and_the_case_comes_with_its_sources(ask):
 
 
 def test_a_second_model_takes_over_when_the_first_does_not_answer(ask):
-    kind, result = events(ask(TimeoutError(), spare=[a_case(doubts=["wear"])]))[-1]
-    assert kind == "case" and result["case"]["doubts"] == ["wear"]
+    kind, result = events(ask(TimeoutError(), spare=[a_case(failure="It may stall.")]))[-1]
+    assert kind == "case" and result["case"]["failure"] == "It may stall."
 
 
 def test_a_failure_is_reported_without_details(ask):

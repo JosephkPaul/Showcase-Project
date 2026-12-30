@@ -27,6 +27,9 @@ def problems(case: Case, evidence: Evidence) -> list[str]:
     for recall in case.recalls:
         if recall.campaign not in evidence.recalls:
             found.append(f"No recall {recall.campaign} was found by the search.")
+    for doubt in case.doubts:
+        if not doubt.complaints or not evidence.complaints.keys() >= set(doubt.complaints):
+            found.append(f"The doubt '{doubt.reason}' must name complaints that were read.")
     needed = min(2, len(evidence.complaints))
     if len({q.complaint_id for q in case.evidence if is_real(q, evidence)}) < needed:
         found.append(f"At least {needed} different complaints must be quoted.")
@@ -39,5 +42,10 @@ def without_unproven(case: Case, evidence: Evidence) -> Case:
         update={
             "evidence": [quote for quote in case.evidence if is_real(quote, evidence)],
             "recalls": [r for r in case.recalls if r.campaign in evidence.recalls],
+            "doubts": [
+                doubt
+                for doubt in case.doubts
+                if doubt.complaints and evidence.complaints.keys() >= set(doubt.complaints)
+            ],
         }
     )

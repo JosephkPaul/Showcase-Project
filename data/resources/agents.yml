@@ -69,6 +69,6 @@ resources:
               - --warehouse=${var.warehouse_id}
               - --experiment=${resources.experiments.agent_runs.name}
               - --model=databricks-gpt-oss-120b
-              - --way=fixed steps
+              - --protection=all
               - --part=choose
               - --cases=20
