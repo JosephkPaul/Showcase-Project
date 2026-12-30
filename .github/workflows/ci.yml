@@ -62,7 +62,6 @@ jobs:
       - run: npm run build
 
   whole-system:
-    needs: [python-services, case-service, web, data]
     runs-on: ubuntu-latest
     env:
       COMPOSE_FILE: docker-compose.yml:deploy/monitoring.yml
