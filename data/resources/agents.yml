@@ -7,7 +7,10 @@ resources:
     agent_comparison:
       name: recall-radar-agent-comparison
       description: Lets different agents investigate past warnings and compares them with history
-      max_concurrent_runs: 3
+      # One at a time, and the others wait. They would only take calls to the model from each other.
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
       environments: &environments
         - environment_key: agents
           spec:
@@ -55,7 +58,9 @@ resources:
     agent_attacks:
       name: recall-radar-agent-attacks
       description: Plants instructions in complaints and counts how often the agents obey them
-      max_concurrent_runs: 3
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
       environments: *environments
       tasks:
         - task_key: attack

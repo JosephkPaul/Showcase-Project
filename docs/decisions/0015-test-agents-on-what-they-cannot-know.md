@@ -19,7 +19,7 @@ Hiding later rows in the tables does not help, because the answer is inside the 
 
 ## Why this works
 
-- **The end of the training data is documented.** The makers of gpt-oss-120b state June 2024. For most open models, no exact month is published.
+- **The end of the training data is documented.** The maker of gpt-oss-20b and gpt-oss-120b states June 2024. For most open models, no exact month is published.
 - **There are enough cases.** Our replay gives warnings for every month up to the end of 2025.
 - **Choosing and testing stay apart.** We choose on warnings from July to December 2024. The warnings from 2025 are used once, at the end.
 - **The tools have no future either.** The day of the warning is part of every question to the data. It is filled in by code, so the model cannot change it. See [decision 16](0016-one-server-for-all-evidence.md).
@@ -36,4 +36,4 @@ If the task has no "before" and "after", such as summing up a contract, any mode
 ## Sources
 
 - [The Memorization Problem: Can We Trust LLMs' Economic Forecasts?](https://arxiv.org/abs/2504.14765) Models recall past numbers from before the end of their training, and neither instructions nor hidden names prevent it
-- [OpenAI: gpt-oss-120b](https://developers.openai.com/api/docs/models/gpt-oss-120b) with the end of its training data
+- OpenAI on [gpt-oss-20b](https://developers.openai.com/api/docs/models/gpt-oss-20b) and [gpt-oss-120b](https://developers.openai.com/api/docs/models/gpt-oss-120b), with the end of their training data
