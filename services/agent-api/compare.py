@@ -125,11 +125,11 @@ def prepare(options):
 
 async def main():
     parser = options_for_all()
-    parser.add_argument("--ways", nargs="+", default=list(WAYS))
+    parser.add_argument("--ways", nargs="+", default=["fixed steps", "one agent", "team"])
     options = parser.parse_args()
     store, cases, model = prepare(options)
-    form = CaseWithGuess if options.part == "choose" else Case
 
+    forms = {way: Case if way == "chosen" else CaseWithGuess for way in options.ways}
     results = {}
     async with MCPAdapter(build_server(store)) as adapter:
         tools = await adapter.list_tools()
@@ -139,7 +139,7 @@ async def main():
                 with mlflow.start_run(run_name=way, nested=True):
                     begin = time.monotonic()
                     results[way] = await investigate_all(
-                        WAYS[way], tools, model, form, cases, options.at_once
+                        WAYS[way], tools, model, forms[way], cases, options.at_once
                     )
                     scores = summary(results[way])
                     mlflow.log_metrics(scores)
@@ -147,8 +147,7 @@ async def main():
                 minutes = (time.monotonic() - begin) / 60
                 print(way, {k: round(v, 3) for k, v in scores.items()}, f"{minutes:.1f} min")
                 print(results[way].error.dropna().value_counts().head(3).to_string(), flush=True)
-            pairs = combinations(options.ways, 2) if form is CaseWithGuess else []
-            for old, new in pairs:
+            for old, new in combinations([w for w in options.ways if w != "chosen"], 2):
                 low, high = difference(results[new], results[old])
                 name = f"{new} minus {old}".replace(" ", "_")
                 mlflow.log_metrics({f"{name}_low": low, f"{name}_high": high})
