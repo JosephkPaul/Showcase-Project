@@ -8,11 +8,13 @@ The warnings are tested by replaying the past: the system goes back to a month, 
 
 On 2024 and 2025, which the model had never seen, **17.5% of its warnings were followed by a recall within 12 months**. Listing the parts with the most complaints was right 10% of the time, and a random pick 3%. The [stage 3 guide](docs/stage-3-detection.md) shows the full comparison, including where a simple rule came close.
 
-**Status: stage 6 of 8.** Databricks loads the real complaints and recalls, a text model names the part when the driver did not, a second model ranks the vehicle parts, and a search finds past recalls that match a driver's story. For each warning, AI agents read the complaints and draft a case, and code checks every claim. An investigator watches them work, reads the evidence and decides, and an audit trail keeps every step. Next come operations: releases, monitoring and failures.
+**Status: stage 7 of 8.** Databricks loads the real complaints and recalls, a text model names the part when the driver did not, a second model ranks the vehicle parts, and a search finds past recalls that match a driver's story. For each warning, AI agents read the complaints and draft a case, and code checks every claim. An investigator watches them work, reads the evidence and decides, and an audit trail keeps every step. The whole system runs on Kubernetes, with monitoring, and next comes the interview pack.
 
 The search for past recalls was tested on 278 real complaints in which the driver had named the recall. With that hint removed, **the right recall came first for 69% of them**, against 23% for a blind guess. When it looks for similar failures on other vehicles, 70% of the first five results are about the right part, against 8% by chance.
 
 The agents were tested once on 240 warnings from 2025. In 39 cases a recall followed, and **the agents had named the failure in 27 of them**. Many recalls sound alike, so we also measured luck: 15 of these 39 sentences would have fitted a recall of another maker too. We also attacked our own system with planted instructions. Without protection, 24 of 160 attacks worked, and **with all protections none did**.
+
+New versions are released while people work. On every push, a program uses the system on a Kubernetes cluster while one good and two broken versions are released, and it counts what goes wrong: **in 2,356 clicks and 38 investigations, nothing failed**, and Kubernetes went back to the old version by itself. The [stage 7 guide](docs/stage-7-operations.md) also shows what does fail, for example 2 of 66 clicks when the only database dies.
 
 One example from the real data: before Ram recalled the brakes of its 2018 Ram 2500 in November 2024, drivers had filed 1,630 brake complaints, the first of them 57 months earlier.
 
@@ -38,6 +40,8 @@ This needs no account, because eight real investigations are recorded in the pro
 | `services/evidence` | Python, Model Context Protocol (MCP) | Offers the data to agents as three tools that can only read |
 | `postgres` | PostgreSQL, pgvector | Cases, and the search for similar ones. The same tables work in Lakebase, the PostgreSQL inside Databricks |
 | `raw-archive` | SeaweedFS (S3 API) | Local S3 storage for original files |
+| `deploy/recall-radar` | Kubernetes, Helm | Two copies of each service, releases without a pause, network rules, and the way back when a release fails |
+| `deploy/monitoring` | OpenTelemetry, Grafana, Prometheus, Tempo, Loki | One dashboard, one trace through all services, the price of each investigation, two alarms |
 | `data/fetcher` | Python | Downloads NHTSA files and keeps every original |
 | `data/pipeline` | Databricks, PySpark, Auto Loader, Delta Lake | Turns the files into clean tables |
 | `data/part_reader` | scikit-learn, PyTorch, MLflow, Model Serving | Reads a complaint and names the vehicle part |
@@ -56,11 +60,12 @@ The `data` parts run in Databricks Free Edition. The guides of [stage 2](docs/st
 | `services/case-service` | `mvn verify` (needs Docker, because it starts a real database) |
 | `services/web` | `npm ci`, then `npm test` |
 | Everything together | Start the system with an empty trail, then `npm run e2e` in `services/web`. It uses the Chrome on your computer |
+| Releases and failures | `python deploy/rehearse.py`, after the preparation in the [stage 7 guide](docs/stage-7-operations.md) |
 | `data/fetcher` | `uv sync`, then `uv run pytest` (needs Docker, because it starts a real S3 store) |
 | `data/pipeline` | `uv sync`, then `uv run pytest` (needs Java 17 or newer, for Spark) |
 | `data/detection`, `data/part_reader`, `data/search` | `uv sync`, then `uv run pytest` |
 
-GitHub runs all of these on every push, then starts the whole system and checks it.
+GitHub runs all of these on every push. It also starts the whole system, with Docker Compose and on Kubernetes, and checks it. The quality of the real agents is measured in Databricks, and a change of the agents without a new measurement [is refused](docs/decisions/0024-no-change-of-the-agents-without-a-measurement.md).
 
 ## Rules of the project
 
@@ -76,4 +81,6 @@ GitHub runs all of these on every push, then starts the whole system and checks 
 - [Stage 4: finding past recalls](docs/stage-4-retrieval.md)
 - [Stage 5: agents that investigate](docs/stage-5-agents.md)
 - [Stage 6: from a warning to a decision](docs/stage-6-product.md)
+- [Stage 7: releases, monitoring and failures](docs/stage-7-operations.md)
+- [Incident review: the frozen database](docs/incidents/2026-12-30-frozen-database.md)
 - [Decision records](docs/decisions/), with the reasons and sources for each choice

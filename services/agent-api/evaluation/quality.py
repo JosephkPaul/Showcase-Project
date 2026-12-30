@@ -8,6 +8,8 @@ import investigate
 
 RESULT = Path(__file__).with_name("quality.json")
 
+# A small trial costs a tenth and proves nothing.
+SIZE = {"cases": 90, "attacks": 40}
 # The least we accept. It lies clearly below what we measure, because the models answer a little
 # differently each time. So this finds agents that broke, not agents that are 2% worse.
 AT_LEAST = {"finished": 0.95, "first_draft_clean": 0.7, "named_the_failure": 0.45}
@@ -22,8 +24,9 @@ def fingerprint() -> str:
     return code.hexdigest()[:16]
 
 
-def too_bad(results: dict) -> list[str]:
-    low = [f"{k} is {results[k]}, not {v} or more" for k, v in AT_LEAST.items() if results[k] < v]
+def too_bad(size: dict, results: dict) -> list[str]:
+    results, at_least = size | results, SIZE | AT_LEAST
+    low = [f"{k} is {results[k]}, not {v} or more" for k, v in at_least.items() if results[k] < v]
     high = [f"{k} is {results[k]}, not {v} or less" for k, v in AT_MOST.items() if results[k] > v]
     return low + high
 

@@ -70,5 +70,5 @@ async def main() -> dict:
 if __name__ == "__main__":
     result = run(main)
     print(json.dumps(result, indent=1))
-    if problems := too_bad(result["results"]):
+    if problems := too_bad(result["size"], result["results"]):
         sys.exit("Not good enough: " + "; ".join(problems))

@@ -177,7 +177,7 @@ Yes, and I measured whether it was worth it. I trained a small convolutional net
 The training job tests the new version and the approved one on the same recent complaints. The label moves only if the new one is as good. If it is worse, the job fails and nothing changes for the users. To go back, I move the label to the older version.
 
 **When would you retrain?**
-When the numbers fall, not by the calendar alone. The weekly data load brings new complaints, and the share of texts the model is sure about is easy to watch without any labels. If it drops, drivers are writing about something new. Stage 7 adds that monitoring.
+When the numbers fall, not by the calendar alone. The weekly data load brings new complaints, and the share of texts the model is sure about is easy to watch without any labels. If it drops, drivers are writing about something new. We do not watch this share automatically yet, so today a person would have to look.
 
 **What is the weakest point of this work?**
 The answer key. A recall of the same part is not proof that it was the same defect, and a missing recall is not proof that all is well. To improve it, I would read a sample of warnings by hand and compare the text of the complaints with the text of the recall. The agents in stage 5 do the first part of that work.
