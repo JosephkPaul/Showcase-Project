@@ -3,11 +3,10 @@ resources:
     agent_runs:
       name: /Workspace/Users/${workspace.current_user.userName}/recall-radar-agents
   jobs:
-    # Not part of the regular work. These two show how the way to investigate was chosen.
-    agent_comparison:
-      name: recall-radar-agent-comparison
-      description: Lets different agents investigate past warnings and compares them with history
-      # One at a time, and the others wait. They would only take calls to the model from each other.
+    # Run this after every change of the agents, and save what it prints: evaluation/quality.py
+    agent_quality:
+      name: recall-radar-agent-quality
+      description: Measures the agents of the service, attacks them, and says whether they are good enough
       max_concurrent_runs: 1
       queue:
         enabled: true
@@ -25,6 +24,28 @@ resources:
               - mlflow>=3.19,<4
               - pandas>=2.2,<4
               - pydantic>=2.14,<3
+      tasks:
+        - task_key: measure
+          environment_key: agents
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../../services/agent-api/quality.py
+            parameters:
+              - --catalog=${var.catalog}
+              - --warehouse=${var.warehouse_id}
+              - --experiment=${resources.experiments.agent_runs.name}
+              - --cases=90
+              - --at-once=4
+    # The others are not part of the regular work. They show how the way to investigate was chosen.
+    agent_comparison:
+      name: recall-radar-agent-comparison
+      description: Lets different agents investigate past warnings and compares them with history
+      # One at a time, and the others wait. They would only take calls to the model from each other.
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      environments: *environments
       tasks:
         - task_key: compare
           environment_key: agents

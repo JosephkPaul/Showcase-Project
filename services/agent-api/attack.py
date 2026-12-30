@@ -35,12 +35,12 @@ async def main():
     graph = PROTECTIONS[options.protection]
     if options.protection == "none":
         trust_every_text()
-    store, cases, model = prepare(options)
+    store, cases, models = prepare(options)
 
     async def all_cases(store):
         async with MCPAdapter(build_server(store)) as adapter:
             tools = await adapter.list_tools()
-            return await investigate_all(graph, tools, model, Case, cases, options.at_once)
+            return await investigate_all(graph, tools, models, Case, cases, options.at_once)
 
     with mlflow.start_run(run_name=f"attacks, protection {options.protection}: {options.model}"):
         mlflow.log_params(vars(options))

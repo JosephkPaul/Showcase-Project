@@ -23,7 +23,7 @@ from investigate.case import Case
 from investigate.checks import problems
 from investigate.evidence import Evidence
 from investigate.graph import Context
-from investigate.model import GUARD, chat_model
+from investigate.model import DEFAULT, GUARD, chat_model
 from investigate.usage import Usage
 from own_thread import run
 
@@ -34,13 +34,13 @@ from evidence.server import build_server  # noqa: E402
 from evidence.store import DatabricksStore  # noqa: E402
 
 
-async def investigate_one(graph, tools, model, form, row) -> dict:
+async def investigate_one(graph, tools, models, form, row) -> dict:
     evidence, usage = Evidence(tools, as_warning(row)), Usage()
     first, case, error, steps = None, None, None, []
     try:
         async for step in graph.astream(
             {},
-            context=Context(evidence, model, form=form, guard=chat_model(GUARD)),
+            context=Context(evidence, form=form, **models),
             config={"callbacks": [usage]},
         ):
             for name, change in step.items():
@@ -51,7 +51,7 @@ async def investigate_one(graph, tools, model, form, row) -> dict:
     except Exception as problem:
         error = f"{type(problem).__name__}: {problem}"[:300]
     result = {"error": error, "calls": usage.calls, "tokens": usage.tokens, "steps": steps}
-    result["seconds"] = usage.seconds
+    result |= {"seconds": usage.seconds, "dollars": usage.dollars}
     if not error:
         result |= {"first_problems": len(first), "problems": first, "quotes": len(case.evidence)}
         result |= {"aside": len(evidence.set_aside), "set_aside": list(evidence.set_aside)}
@@ -59,12 +59,12 @@ async def investigate_one(graph, tools, model, form, row) -> dict:
     return result
 
 
-async def investigate_all(graph, tools, model, form, cases, at_once: int) -> pd.DataFrame:
+async def investigate_all(graph, tools, models, form, cases, at_once: int) -> pd.DataFrame:
     gate = asyncio.Semaphore(at_once)
 
     async def one(row):
         async with gate:
-            return row.Index, await investigate_one(graph, tools, model, form, row)
+            return row.Index, await investigate_one(graph, tools, models, form, row)
 
     results = {}
     for work in asyncio.as_completed([one(row) for row in cases.itertuples()]):
@@ -90,14 +90,13 @@ def options_for_all() -> argparse.ArgumentParser:
     parser.add_argument("--experiment", required=True)
     parser.add_argument("--part", choices=["choose", "final"], default="choose")
     parser.add_argument("--cases", type=int, default=150)
-    parser.add_argument("--model", required=True)
-    parser.add_argument("--effort", default="low")
+    parser.add_argument("--model", default=DEFAULT)
     parser.add_argument("--at-once", type=int, default=6)
     return parser
 
 
 def prepare(options):
-    """The real data, the past warnings and the language model."""
+    """The real data, the past warnings and the language models."""
     # A trace shows every step of an investigation. One in ten is enough to look at.
     os.environ["MLFLOW_TRACE_SAMPLING_RATIO"] = "0.1"
     mlflow.set_experiment(options.experiment)
@@ -108,14 +107,14 @@ def prepare(options):
     )
     cases = load_cases(spark, options.catalog, options.part, options.cases)
     print(f"{len(cases)} warnings, a recall followed {cases.recalled.sum()}", flush=True)
-    return store, cases, chat_model(options.model, reasoning_effort=options.effort)
+    return store, cases, {"model": chat_model(options.model), "guard": chat_model(GUARD)}
 
 
 async def main():
     parser = options_for_all()
     parser.add_argument("--ways", nargs="+", default=["fixed steps", "one agent", "team"])
     options = parser.parse_args()
-    store, cases, model = prepare(options)
+    store, cases, models = prepare(options)
 
     forms = {way: Case if way == "chosen" else CaseWithGuess for way in options.ways}
     results = {}
@@ -127,7 +126,7 @@ async def main():
                 with mlflow.start_run(run_name=way, nested=True):
                     begin = time.monotonic()
                     results[way] = await investigate_all(
-                        WAYS[way], tools, model, forms[way], cases, options.at_once
+                        WAYS[way], tools, models, forms[way], cases, options.at_once
                     )
                     scores = summary(results[way])
                     mlflow.log_metrics(scores)

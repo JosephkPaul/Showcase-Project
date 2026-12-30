@@ -27,6 +27,8 @@ def chat_model(name: str | None = None, **settings) -> ChatOpenAI:
     if not url:
         url, key = databricks()
     defaults = {"temperature": 0, "timeout": TIMEOUT, "max_retries": 6, "rate_limiter": limit}
+    if "gpt-oss" in name:
+        defaults["reasoning_effort"] = "low"  # As in all our tests. More costs time and money.
     return ChatOpenAI(model=name, base_url=url, api_key=key, **(defaults | settings))
 
 

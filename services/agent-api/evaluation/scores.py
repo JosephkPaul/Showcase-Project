@@ -23,6 +23,7 @@ def summary(results: pd.DataFrame) -> dict:
         "calls": float(done.calls.mean()),
         "tokens": float(done.tokens.mean()),
         "seconds": float(done.seconds.median()),
+        "dollars": float(done.dollars.mean()),
     }
 
 

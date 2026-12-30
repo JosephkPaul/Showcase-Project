@@ -18,6 +18,16 @@ QUALIFY row_number() OVER (PARTITION BY make, model, model_year, component_group
 ORDER BY make, model, model_year, part
 """
 
+# What the maker said about this part in the 12 months after the warning.
+ANSWERS = """
+SELECT drafts.*, concat_ws('\n', collect_set(concat_ws(' ', defect, consequence))) AS answer
+FROM drafts JOIN {catalog}.silver.recalls r
+  ON r.make = drafts.make AND r.model = drafts.model AND r.model_year = drafts.model_year
+  AND r.component_group = part AND r.product_type = 'V'
+  AND reported_date >= before AND reported_date < add_months(before, 12)
+GROUP BY ALL
+"""
+
 
 def load_cases(spark, catalog: str, part: str, size: int) -> pd.DataFrame:
     """To choose, a mix with many recalls, because they are rare and tell the most. For the final
@@ -42,3 +52,9 @@ def as_warning(row) -> Warning:
     return Warning(
         make=row.make, model=row.model, model_year=row.model_year, part=row.part, before=row.before
     )
+
+
+def with_answers(spark, catalog: str, drafts: pd.DataFrame) -> pd.DataFrame:
+    """Adds the recall notices. Drafts without a later recall drop out."""
+    spark.createDataFrame(drafts).createOrReplaceTempView("drafts")
+    return spark.sql(ANSWERS.format(catalog=catalog)).toPandas()
