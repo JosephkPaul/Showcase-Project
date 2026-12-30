@@ -8,7 +8,7 @@ The warnings are tested by replaying the past: the system goes back to a month, 
 
 On 2024 and 2025, which the model had never seen, **17.5% of its warnings were followed by a recall within 12 months**. Listing the parts with the most complaints was right 10% of the time, and a random pick 3%. The [stage 3 guide](docs/stage-3-detection.md) shows the full comparison, including where a simple rule came close.
 
-**Status: stage 7 of 8.** Databricks loads the real complaints and recalls, a text model names the part when the driver did not, a second model ranks the vehicle parts, and a search finds past recalls that match a driver's story. For each warning, AI agents read the complaints and draft a case, and code checks every claim. An investigator watches them work, reads the evidence and decides, and an audit trail keeps every step. The whole system runs on Kubernetes, with monitoring, and next comes the interview pack.
+**Status: stage 7 of 8.** Databricks loads the real complaints and recalls, a text model names the part when the driver did not, a second model ranks the vehicle parts, and a search finds past recalls that match a driver's story. For each warning, AI agents read the complaints and draft a case, and code checks every claim. An investigator watches them work, reads the evidence and decides, and an audit trail keeps every step. The whole system runs with Docker Compose or on Kubernetes, with monitoring.
 
 The search for past recalls was tested on 278 real complaints in which the driver had named the recall. With that hint removed, **the right recall came first for 69% of them**, against 23% for a blind guess. When it looks for similar failures on other vehicles, 70% of the first five results are about the right part, against 8% by chance.
 
@@ -31,6 +31,8 @@ Open <http://localhost:3000> and sign in as `investigator` with the password `lo
 This needs no account, because eight real investigations are recorded in the project. The [stage 6 guide](docs/stage-6-product.md#7-run-it-yourself) has a demonstration of three minutes, and it shows how to use the real models with a free Databricks workspace.
 
 ## What is inside
+
+[The whole system on one page](docs/architecture.md) has a picture and the decisions with the largest effect. [What can go wrong](docs/risks.md) lists the risks, and what is still open.
 
 | Part | Technology | Job |
 | --- | --- | --- |
@@ -73,7 +75,7 @@ GitHub runs all of these on every push. It also starts the whole system, with Do
 - Complaints are unverified. The system says "worth investigating", never "this car is defective".
 - Free, long-term tools only.
 
-## Learn it
+## Read more
 
 - [Stage 1: foundation](docs/stage-1-foundation.md)
 - [Stage 2: vehicle complaint data](docs/stage-2-data.md)

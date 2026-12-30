@@ -1,6 +1,6 @@
 # Stage 7: keep it running
 
-This guide explains what happens after the code is written: how a new version replaces an old one while people work, how we notice a problem, and how we make sure that the agents do not get worse. It ends with interview questions and model answers.
+This guide explains what happens after the code is written: how a new version replaces an old one while people work, how we notice a problem, and how we make sure that the agents do not get worse.
 
 ## 1. The path of a change
 
@@ -166,7 +166,7 @@ helm install recall-radar deploy/recall-radar --namespace recall-radar --rollbac
 
 Open <http://localhost:3000>. The system is the same, but it now has two copies of each service.
 
-**The best moment for an interview:** let an investigation run, and kill a copy of the case service while people watch.
+**The best moment of a demonstration:** let an investigation run, and kill a copy of the case service while people watch.
 
 ```
 kubectl --namespace recall-radar get pods
@@ -185,44 +185,3 @@ python deploy/rehearse.py
 ```
 
 To remove everything: `kind delete cluster --name recall-radar`.
-
-## 10. Interview questions and model answers
-
-**How do you release a new version?**
-With Helm on Kubernetes. A new copy starts next to the old ones and must prove that it can work: it has to reach the case service with its own address and password. Only then it gets people, and one old copy leaves, after it finished its running investigations. At the end, a check signs in and goes the way of a person. If any of this fails, Helm brings back the version before. I do not just believe this. On every push, a program works with the system while good and bad versions are released, and counts the failures. In the last run, 38 investigations and more than 2,300 clicks went through three releases, and none failed.
-
-**What is the difference between liveness, readiness and startup?**
-Liveness asks whether the program is stuck, and a "no" restarts it. Readiness asks whether it wants requests now. Startup asks whether it ever came up. The most common mistake is to ask the database in the liveness check. Then one database problem restarts all healthy programs at once, and everything gets worse.
-
-**Tell me about a time when a safety net failed.**
-My release check found a bad version and rolled it back, exactly as planned. But I had also counted what a person noticed, and 5 of 11 investigations had failed. The check ran *after* the version got people. So I moved the question to the start of each copy. The same bad version now harms nobody: 0 of 16. What I learned: do not only test that the alarm works. Measure the damage until it does.
-
-**How do you handle database changes when two versions run at the same time?**
-Only additions. A new column is filled by the new version and ignored by the old one. When the last program that reads an old column is gone, the next release may remove it. Helm can bring back a program, but not data.
-
-**How do you test a language model in CI?**
-In two layers. Ordinary tests with a fake model check my code on every push, in seconds. The quality of the real agents is measured in Databricks, on 90 real warnings with known results and 40 attacks. The result goes into the repository with a fingerprint of the code. If someone changes a prompt and does not measure again, the check is red. I tried it: three shorter prompts passed all 43 ordinary tests.
-
-**The model answers differently each time. How can you set a limit?**
-I set it clearly below what I measure, so chance does not make it red. That finds agents that broke, not agents that got a little worse. For small differences I compare two versions on the same warnings and look at the range of the difference. And there is one number without mercy: no attack may work.
-
-**What do you monitor for an AI system?**
-First the same as for any system: do people get answers, and how fast? Then what is special: how many tokens and dollars an investigation costs, how long each model takes, and how often a draft had claims without a source. The texts themselves do not go to the monitoring, because more people can read it than the cases.
-
-**How do you find out why one investigation was slow?**
-I open its trace. It shows one line for each step in all three services, with its duration. In a trial with a stand-in model and several people at once, a trace of 9.3 seconds had 4.3 seconds in which nobody worked: the question waited for our own speed limit, one call per second for each free model. So a faster model would not have helped there, but a paid one without this limit would.
-
-**Which alarms do you have?**
-Two, and both are about people: investigations fail, or the case service cannot answer. I have none for the processor or the memory. If nobody notices anything, nobody should be woken at night. I froze the database to try it, and the alarm rang after 94 seconds.
-
-**What does an investigation cost?**
-COSTANSWER
-
-**Why Kubernetes for three small services?**
-For three services and one team, Docker Compose or a simple container service would be enough, and my demonstration still starts with Compose. I use Kubernetes here because I want to show how a release works without a pause and with a way back. In a real project, I would ask first how often you release and what a minute of outage costs.
-
-**What happens when the agents are tricked completely?**
-Then they still have few rights. They can read public data and leave a draft that a person checks. The network does not let them reach the database, and a step on GitHub tries that on every push. They run without root, on a read-only disk, and without a key to Kubernetes.
-
-**What would you do next?**
-Three things. A managed database with a second copy, because the single one is the weakest point. Releases that go to 5% of the people first. And GitHub should start the measurement of the agents by itself, with a sign-in that needs no stored key.

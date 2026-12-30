@@ -1,6 +1,6 @@
 # Stage 4: finding past recalls
 
-This guide explains how Recall Radar finds the past recall that matches a driver's story, and how we know whether the search is good. It ends with interview questions and model answers.
+This guide explains how Recall Radar finds the past recall that matches a driver's story, and how we know whether the search is good.
 
 ## 1. The path of a search
 
@@ -125,47 +125,3 @@ The first run of `search_index` takes about 30 minutes, because the free search 
 
 - **Catalog**, `workspace`, `gold`, `recalls_index`, to try a search of your own
 - **Experiments**, `recall-radar-search`, to compare the ways to search
-
-## 8. Interview questions and model answers
-
-**What does your search do?**
-It finds past recalls that match a driver's complaint. Drivers say "the wheel felt loose", recalls say "the toe link may not have been tightened". So a language model first puts the story into one sentence that sounds like a recall. I search with this sentence by keywords and by meaning at once, and only among the recalls of that vehicle, because the vehicle is known for certain.
-
-**How do you know that it works?**
-I found real questions with known answers. Some drivers name the recall in their complaint. I remove that sentence, search with the rest and check whether the recall comes up. In the final test on 278 newer questions, which I did not use to choose anything, the right recall was in first place 69% of the time, against 23% for a blind guess. For similar failures on other vehicles, 70% of the top five were about the right part, against 8% by chance.
-
-**Why not let a language model write the test questions?**
-Because it writes them from the answer and borrows its words. Research shows that such tests make every search look better than it is. My questions have real spelling mistakes, detours and missing details.
-
-**Tell me about a time when your numbers were misleading.**
-My first test said the right recall was in the top 5 for 66% of the questions, and re-ranking raised it to 78%. I wanted to know what the search was matching, so I hid the car name. It fell to 8%. The search had recognised cars and not failures. I replaced the test with the two questions an investigator really asks, and the choice of the search changed. Since then I ask of every good number: what else could explain it?
-
-**Why hybrid search?**
-Because I measured it. When I searched with the driver's own words, 54% of the top five were about the right part. Keywords alone reached 49% and meaning alone 50%. After a language model has rewritten the question, keywords alone are almost as good as both. I still use both, because it takes the same tenth of a second. Merging does not always help. When one of the two is much weaker, it pulls the other one down.
-
-**How does the merge work?**
-With reciprocal rank fusion. Each search gives a list, and a text gets one divided by its place plus 60 from each list. Then the points are added. It uses only the places, because the scores of the two searches are on different scales.
-
-**Why do you rewrite the question? Does the language model not invent things?**
-Because a complaint is long and full of side remarks, and a recall is one technical sentence. In the final test, it raised the share of similar failures on other vehicles from 54% to 70%. For the same vehicle the gain was small and could be luck, and I say so. The model may not name the car or add facts. It can still misread a story, so the agent compares the recalls it finds with the original text and never with the rewritten sentence.
-
-**Did you use re-ranking?**
-I tested it and left it out. On the original stories, two small open models made the result worse. I suspected that they are made for short questions, so I tested them again on the rewritten sentences. There they did no harm, but they gave no certain gain and made each search about ten times slower. With a graphics card I would try a stronger model on the same questions.
-
-**Why did you not use the embedding model of the platform?**
-I tried. In the free workspace it was limited to about one text per second, and loading would have taken four hours. A small open model in my own job needs twelve minutes. I compared six of them on my own questions. The one I chose recognises failures as well as models that need three times as long.
-
-**What happens when a recall changes or a new one arrives?**
-The job compares the texts with the table and writes only what is different. Only these texts get new numbers, and the index takes over only the changed rows. Each row also records which model made its numbers. If I change the model, every row is done again, because numbers of two models cannot be compared.
-
-**Why no chunking?**
-Chunking is for long documents. A recall text has about 460 characters and describes one defect and its consequence. Cutting it would separate the cause from the effect. For manuals or contracts I would cut along the headings and test the size.
-
-**Why is there no index over the 1.1 million complaints?**
-Questions about complaints have exact parts: this car, these brakes, this year. SQL finds every row. A search by meaning returns the most similar few and does not tell what it left out. I use it only where the words really differ.
-
-**What would you do with more money?**
-Use the hosted embedding and re-ranking models of the platform, test them on the same questions, and keep them only if they win. The test is the lasting part. The models are easy to replace.
-
-**What is the weakest point?**
-"Same part" is a rough measure, because two brake recalls can have different causes. I would let two people judge a few hundred results as useful or not and use that as a better answer key.

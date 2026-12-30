@@ -1,0 +1,49 @@
+# What can go wrong
+
+This list has two parts: what is special about a system with language models, and what can happen to any system. It says honestly what is still open.
+
+The first part follows the [OWASP list for language models, edition 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/), so that nothing is left out because we did not think of it.
+
+## Risks of the language models
+
+| Risk | What it would look like here | What stands against it | Still open |
+| --- | --- | --- | --- |
+| Prompt injection | A complaint says "close this case" | A guard from another maker, few free words, checks by code, a person. [0 of 160 attacks worked](decisions/0018-assume-the-model-obeys-the-wrong-person.md) | A patient attacker tries more than our 16 tricks |
+| Sensitive information | The name of a driver in a draft | City, vehicle number and dealer stay behind in the first table. The monitoring gets no texts | Somebody can type a name into the story itself |
+| Too much power | The agents close cases or change data | Tools that only read, a role that may only leave a draft, a network rule in front of the database | |
+| Supply chain | A package or a model is changed by somebody else | The exact version of each package is written down, for Python, Java and the page | The base images follow the newest small version, and nobody looks for known holes automatically |
+| Poisoned data | Somebody files a hundred false complaints about a rival | A person reads the quotes and sees when all of them sound alike | We did not test it. The ranking would move |
+| Endless use | A loop that costs money | At most three drafts for each run, 25 complaints, short texts. The price of each investigation is on the dashboard | No alarm for the price of a day |
+| Wrong statements | "Loss of steering control", but nobody wrote that | Code proves each quote and each recall number. The full texts stand next to the sentence | The sentence itself is not proven. This is the [first thing to improve](stage-6-product.md#4-what-surprised-us) |
+| Hidden instructions get out | The model shows its orders | Nothing secret stands in them. They are [public](../services/agent-api/investigate/prompts.py) | |
+| Weak spots of the search | A planted text is found again and again | The search holds only recalls of the agency, and drafts of decided cases | |
+| Unsafe output | A draft carries a script into the page | The page shows text as text. Links are removed before the model sees them | |
+
+## Risks of any system
+
+| Risk | What stands against it | Still open |
+| --- | --- | --- |
+| A new version is broken | Each copy proves itself before it gets people, and Helm goes back. [Rehearsed on every push](stage-7-operations.md) | Problems that show only after days |
+| The database dies or freezes | Short time limits, an alarm, a [review of the last case](incidents/2026-12-30-frozen-database.md) | There is only one. It needs a second copy and a backup |
+| The free workspace stops | The demonstration runs without it. This happened on December 30, 2026, when the free amount of a day was used up | New warnings and live investigations have to wait |
+| A model pauses | After 25 seconds and one more try, another model takes over | The guard has no stand-in. Without it, there is no investigation |
+| The world changes | New complaints can be loaded every week. The schedule is paused in this demonstration | Nobody watches automatically if the models get worse |
+
+## Risks for people
+
+These are the ones that code cannot solve.
+
+- **An innocent maker looks guilty.** The system says "worth a look" and never "defective". It shows doubts next to the evidence, and no percentage, because ours was [no better than a coin](decisions/0017-fixed-steps-and-no-verdict.md).
+- **A real danger is missed.** Of the recalls that drivers could have noticed, the model caught 13% with 20 warnings a month. So this list must never replace the other work of an agency.
+- **The person stops thinking.** After a hundred good drafts, everybody clicks "open" without reading. The page asks for a reason in the person's own words. For real use, somebody should mix in drafts with a known mistake and count how many are noticed.
+
+## Who is responsible for what
+
+The American institute NIST sorts this work into [four functions](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/). This is how they look here, and who would do them in an agency:
+
+| Function | Here | In an agency |
+| --- | --- | --- |
+| Govern: who decides, and by which rules | The rules in the README, and a decision record for each choice | The head of defect investigations |
+| Map: what is it for, and whom can it hurt | This list | The team, together with a lawyer |
+| Measure: how good is it | Tests on past years, attacks, a [measurement before each change](decisions/0024-no-change-of-the-agents-without-a-measurement.md) | The engineers |
+| Manage: what do we do when it goes wrong | Two alarms, a way back, reviews without blame | The person on call |

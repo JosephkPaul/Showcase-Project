@@ -1,6 +1,6 @@
 # Stage 2: vehicle complaint data
 
-This guide follows one complaint from the NHTSA website to a table the detection model can use. It ends with interview questions and model answers.
+This guide follows one complaint from the NHTSA website to a table the detection model can use.
 
 ## 1. The path of the data
 
@@ -104,29 +104,3 @@ databricks bundle run refresh
 ```
 
 The first command creates or updates everything. The second downloads new files and fills the tables. Open **Jobs & Pipelines**, then **recall-radar**, to watch each table fill. The results are under **Dashboards**, in **Recall Radar**.
-
-## 7. Interview questions and model answers
-
-**Walk me through your pipeline.**
-A job downloads three public files from the US road safety agency and keeps each original. Databricks loads every line unchanged into bronze. Rules set broken lines aside with a reason, and the good ones become typed records in silver, one for each real record. Gold counts complaints by month, vehicle and part, and compares them with the date of the first recall.
-
-**Why keep the raw lines if you have the clean table?**
-Because my cleaning code can be wrong, and the agency replaces its files every day. My first version missed that the two sources name the same part differently. I caught that before the first load. If I find the next mistake after months of loads, I can fix the code and rebuild every table from the stored lines.
-
-**Every file repeats all the old rows. How do you avoid duplicates?**
-Each record gets a key made from what it is about, not from the row number, because the agency can change that number. AUTO CDC keeps the newest version for each key. Bronze still grows with each load, which is one reason the job is weekly and not daily.
-
-**Why not compare snapshots and delete what is missing?**
-The complaints come in two files that are updated separately, so a record that is missing from one file was not necessarily withdrawn. For safety data, I would also rather keep a withdrawn complaint and see when it was last published.
-
-**What happens when the agency changes the file layout?**
-The fetcher checks that most rows have the expected number of columns. If they do not, it refuses the file, reports a failure, and the tables stay as they were. Extra columns at the end are fine. A single broken row does not stop the load. It goes to a rejected table with the reason.
-
-**How do you know your results are not cheating by looking into the future?**
-I count complaints by the date the agency received them, and I leave out the month of the recall. I also need a full year of data before a recall. One limit remains, and I say so openly: old records may have been corrected since, and I only have copies from the day I started.
-
-**Is Databricks too much for this amount of data?**
-For the size, yes. PostgreSQL could hold it. I chose it for the scheduling, table history, access rules and model tracking in one place, and because the free edition has no end date. If the project only needed these tables, I would use PostgreSQL.
-
-**What was the hardest problem?**
-One that produced no error. Complaints and recalls use different names for the same part, so brake recalls looked as if nobody had complained. I found it by comparing the real values from both files, before trusting any result. Shared names raised the matches by 22%.

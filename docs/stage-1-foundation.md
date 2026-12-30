@@ -1,6 +1,6 @@
 # Stage 1: foundation
 
-This guide explains why the system is split this way, and what happens when one part fails. It ends with interview questions and model answers.
+This guide explains why the system is split this way, and what happens when one part fails.
 
 ## 1. Why two backends
 
@@ -48,25 +48,3 @@ The reasons, and the price of this choice, are in [decision 2](decisions/0002-re
 - **Tests use a real PostgreSQL.** Testcontainers starts a temporary one. A substitute database would not have pgvector.
 - **The browser uses one address.** nginx passes on only the routes we list, so new internal routes stay private by default.
 - **The local file store speaks S3.** The storage behind it could later be AWS S3 with a change of settings. See [decision 3](decisions/0003-keep-every-original-file.md).
-
-## 4. Interview questions and model answers
-
-Say these in your own words. The answers are short on purpose, so the interviewer can ask for more.
-
-**Why did you use both Spring Boot and FastAPI? Isn't that over-engineered?**
-For a small product with one engineer, it would be. I would start with one service and separate modules. Here the split protects something: agents are slow and can fail, while cases need exact changes and an audit trail. Only the case service can change a case, so an agent cannot skip a rule. The price is two deployments and a network call that can fail.
-
-**Your database is down for 30 seconds. What does each service do?**
-Both keep running. The readiness check of the case service fails, so it gets no new traffic, and requests already on their way return an error within a few seconds. Nothing restarts, because liveness does not look at the database. The agent service has no database. It stays up and answers that the investigation could not be finished. When the database returns, the next readiness check passes.
-
-**What is the difference between liveness and readiness, and what goes wrong if you mix them up?**
-Liveness asks if the process should be restarted. Readiness asks if it should get traffic. If liveness includes the database, a short outage restarts every service at once. They then all start cold and reconnect together, just when the database is recovering.
-
-**How do you change a database table that is already in use?**
-In steps that work with both the old and the new code. First add the new column so that it can be empty. Release code that writes both columns. Copy the old data in small batches. Then switch reading to the new column, and remove the old one in a later release. Each step is a versioned Flyway file.
-
-**Why does the test start a real database instead of mocking it?**
-A mock only repeats what I already believe about the database. The real one checks the SQL, the migrations and the pgvector extension. It costs some seconds for each run, so I use it for database behavior and keep the pure logic in fast tests.
-
-**What would you remove if you had to run this with one engineer?**
-The second backend. I would keep one Python service, one PostgreSQL and the automated checks. I would not remove the tests, the versioned migrations or the raw file archive, because those are the hardest to add later.

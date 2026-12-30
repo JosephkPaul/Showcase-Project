@@ -1,6 +1,6 @@
 # Stage 3: early warnings
 
-This guide explains how Recall Radar decides which vehicle parts deserve a closer look, and how we know whether it works. It ends with interview questions and model answers.
+This guide explains how Recall Radar decides which vehicle parts deserve a closer look, and how we know whether it works.
 
 ## 1. The path of a warning
 
@@ -33,7 +33,7 @@ We go back to a past month, forget everything that came later, and name the 20 m
 - **Caught** (recall): of the recalls that had at least five complaints before them, the share that we had warned about.
 - **Lead time:** the months between a right warning and the recall.
 
-The word "recall" has two meanings here, one from cars and one from statistics. In an interview, say "caught" for the second one.
+The word "recall" has two meanings here, one from cars and one from statistics. We say "caught" for the second one.
 
 The models were chosen on 2019 to 2022. The years 2024 and 2025 were used once, at the end. See [decision 7](decisions/0007-judge-by-replaying-the-past.md).
 
@@ -143,41 +143,3 @@ Run them in this order, because the warnings use the suggested parts. Then look 
 - **Experiments**, `recall-radar-detection`, to compare every way of ranking
 - **Catalog**, `workspace`, `ml`, for the versions of each model
 - **Serving**, `recall-radar-part-reader`, to send it a sentence of your own
-
-## 9. Interview questions and model answers
-
-**What does your detection model do?**
-Each month it ranks combinations of vehicle and part, such as the brakes of one model and year, by the chance of a recall in the next 12 months. It uses the number of complaints, how suddenly they grew, crashes and fires, and recalls of related vehicles. A person gets the top 20 with the reasons. The model says "worth a look", never "defective".
-
-**How do you know it works?**
-I replay the past. For each month, the model sees only what was public then and names 20 vehicle parts. Real recalls in the following year are the answer key. I chose the model on 2019 to 2022 and tested it once on 2024 and 2025. There, 17.5% of its warnings were followed by a recall, against 10% for simply counting complaints and 3% for a random pick.
-
-**That is still wrong most of the time. Why is it useful?**
-Because the alternative is worse. Only about 3% of the candidates are recalled within a year, and picking the most complained about parts was right 10% of the time. A warning costs an investigator some reading time, and a missed defect can cost lives. A wrong warning is also not always wrong. Some are real problems that nobody has recalled yet.
-
-**Why logistic regression and not a stronger model?**
-I tried boosted trees with several settings on the same replay, and the simple model won. There are only a few hundred recalls to learn from, so a flexible model learns accidents. The simple one also gives every number one weight, so I can tell the investigator why a part is on the list.
-
-**Can I read the score of your model as a probability?**
-No, and I checked. Below 30% the numbers hold, above that they are about twice as high as what really happened. The order is useful, the percentage is not, so people see only the place. With more recalls to learn from, I would correct the scores with a second small model, trained on later months.
-
-**What did you do about missing sales numbers? A popular car always has more complaints.**
-Drug safety agencies have the same problem, because nobody counts who takes a drug. They compare reports with each other: is the share of steering complaints on this car higher than on others of its age? I used that, plus the car's own past. The jump against its own past turned out to be the more useful of the two.
-
-**Is your model better than a simple rule?**
-Better than counting, clearly. Better than the best simple rule, I cannot prove it. A score for sudden jumps was right 16% of the time in the final test, and the range of the difference includes zero. I decided on the model before the test, so I kept it and wrote the doubt down. If the simple score keeps up, I would switch to it, because it is easier to run and explain.
-
-**Give me an example of data leakage you avoided.**
-The answer to "was it recalled within a year" takes a year to become known. If I had trained up to December 2023 and tested from January 2024, the training answers would have contained recalls from 2024. So I leave a gap of one year. I also remove repeated texts, so the text model is never tested on a complaint it has already read.
-
-**Did you use deep learning?**
-Yes, and I measured whether it was worth it. I trained a small convolutional network from zero and fine-tuned a small BERT model. With 5,000 examples each, BERT named the right part 75% of the time, the network 64% and a simple word model 79%. With 50,000 examples the network came within 2 points, 83% against 85%, but needed 7.5 minutes instead of 12 seconds. The word model learned from all 400,000 examples in two minutes, so that is what runs. I would look at it again with a graphics card.
-
-**How do you release a new version of a model?**
-The training job tests the new version and the approved one on the same recent complaints. The label moves only if the new one is as good. If it is worse, the job fails and nothing changes for the users. To go back, I move the label to the older version.
-
-**When would you retrain?**
-When the numbers fall, not by the calendar alone. The weekly data load brings new complaints, and the share of texts the model is sure about is easy to watch without any labels. If it drops, drivers are writing about something new. We do not watch this share automatically yet, so today a person would have to look.
-
-**What is the weakest point of this work?**
-The answer key. A recall of the same part is not proof that it was the same defect, and a missing recall is not proof that all is well. To improve it, I would read a sample of warnings by hand and compare the text of the complaints with the text of the recall. The agents in stage 5 do the first part of that work.
