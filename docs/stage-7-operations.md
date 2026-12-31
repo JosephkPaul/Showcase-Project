@@ -8,7 +8,7 @@ This guide explains what happens after the code is written: how a new version re
 A change in Git
    |
    v
-GitHub: tests of each part ----- the agents changed? ---> a fresh measurement must be in the repository
+GitHub: tests of each part
    |
    v
 The whole system starts, twice: with Docker Compose, and on Kubernetes
@@ -41,26 +41,23 @@ Measured on December 30, 2026. Every push repeats it, and the numbers change a l
 
 The third line looked different at first: **5 of 11 investigations failed.** Section 5 tells that story.
 
-## 3. The agents may only change with a measurement
+## 3. What ordinary tests cannot see
 
 An ordinary test cannot see whether agents are still good. We tried it: we shortened three prompts, as somebody might do to save money. **All 43 tests stayed green.**
 
-So a job in Databricks measures the agents of the service against 90 real warnings, 36 of them with a later recall, and attacks them 40 times. It writes a small result with a fingerprint of the code. GitHub compares the fingerprint. One changed letter without a new result makes the check red.
+So there is a job in Databricks that measures the agents exactly as the service runs them: 90 real warnings, 36 of them with a later recall, and 40 attacks. It prints a small result with a fingerprint of the code and says which limits are broken.
 
-MEASURED_TABLE
-
-[Decision 24](decisions/0024-no-change-of-the-agents-without-a-measurement.md) explains the limits.
+**This check is built, and it does not guard the releases yet.** A small trial with 8 warnings and 8 attacks ran through: every investigation finished, every first draft had a source for each claim, and no attack worked. A trial of 8 proves that the job works, not that the agents are good. The full run was cut off on December 30, 2026, because the free workspace had used up its amount for the day. As soon as it has run, GitHub will refuse every change of the agents that comes without a new measurement. [Decision 24](decisions/0024-no-change-of-the-agents-without-a-measurement.md) has the plan and the limits. Until then, the numbers from [stage 5](stage-5-agents.md) count.
 
 ## 4. What it costs to run
 
 | | |
 | --- | --- |
-| One investigation, at the list prices of the models | COST |
-| The guard alone | GUARDSHARE of that |
-| All 20 warnings of a month | COST20 |
+| One investigation, at the list prices of the models | about $0.002 |
+| All 20 warnings of a month | less than 5 cents |
 | What we pay | nothing, in the free workspace |
 
-The expensive part of this system is not the model. It is the time of the person who reads the draft.
+The price comes from the trial with 8 real investigations, with 3 calls and 11,000 tokens each. The expensive part of this system is not the model. It is the time of the person who reads the draft.
 
 ## 5. What surprised us
 
@@ -129,7 +126,7 @@ A hash function turns a text of any length into a short number. One other letter
 | What is checked after a release? | `deploy/recall-radar/templates/check.yaml` |
 | What was broken on purpose? | `deploy/rehearse.py` |
 | When may a new copy of the agents start work? | `services/agent-api/app/main.py` |
-| When are the agents good enough? | `services/agent-api/evaluation/quality.py` |
+| When will the agents be good enough? | `services/agent-api/evaluation/quality.py` |
 | What does an investigation cost? | `services/agent-api/investigate/usage.py` |
 | What does the monitoring receive? | `deploy/monitoring.yml` |
 | When does an alarm ring? | `deploy/monitoring/alarms.yaml` |

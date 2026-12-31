@@ -47,6 +47,6 @@ A border is a place where we stop trusting what comes in.
 | [A simple model for the ranking](decisions/0008-simple-model-for-warnings.md) | Perhaps a little quality, if there were more recalls to learn from |
 | [Fixed steps for the agents](decisions/0017-fixed-steps-and-no-verdict.md) | They cannot follow a surprise |
 | [Agents draft, people decide](decisions/0019-agents-draft-people-decide.md) | Speed |
-| [No change of the agents without a measurement](decisions/0024-no-change-of-the-agents-without-a-measurement.md) | Small changes take longer |
+| [A release that can go back](decisions/0022-a-release-that-can-go-back.md) | Tables may only get additions, and each release takes longer |
 
 What can go wrong, and what we do about it, is in the [list of risks](risks.md). All [decision records](decisions/) have the options that we did not choose, and the sources.
