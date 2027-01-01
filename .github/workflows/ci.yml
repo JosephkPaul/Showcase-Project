@@ -108,6 +108,11 @@ jobs:
         run: |
           curl --fail --silent --show-error http://127.0.0.1:3000/api/health/cases
           curl --fail --silent --show-error http://127.0.0.1:3000/api/health/agents
+      - name: The account of the agents does not work from outside
+        run: |
+          code=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --user agents:local-dev-only-agents http://127.0.0.1:3000/api/cases)
+          test "$code" = 401
       - name: The agents reach their tools
         run: |
           docker compose exec -T agent-api python - <<'EOF'
@@ -135,6 +140,10 @@ jobs:
           curl -fsS "$grafana/dashboards/uid/recall-radar" | grep -q "Price of one investigation"
           curl -fsS "$grafana/v1/provisioning/alert-rules" | tee /tmp/alarms | grep -q "investigations-fail"
           grep -q "day-too-expensive" /tmp/alarms
+      - name: 200 people work at the same time, and a stranger guesses passwords
+        run: >
+          docker run --rm --network host --volume "$PWD/deploy:/deploy" grafana/k6:2.4.0
+          run --quiet --no-usage-report /deploy/crowd.js
       # Most people start the system without the monitoring, so the lines above would not see this.
       - name: Without the monitoring, the services start without an error
         run: |

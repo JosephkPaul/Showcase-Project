@@ -44,6 +44,10 @@ The last line needs a program, not only a copy. Many teams have backups and have
 
 The third line looked different at first: **5 of 11 investigations failed.** Section 5 tells that story.
 
+### How many people can work at once?
+
+On every push, 200 people load the list and open cases at the same time, while a stranger guesses passwords as fast as possible. On one computer with four processors, 95 of 100 clicks took at most 17 milliseconds. With 1,000 people it was 79 milliseconds. With 2,000, one click in three failed, because nginx ran out of connections. We need perhaps ten people, so we did not add copies that start automatically. [Decision 35](decisions/0035-a-limit-at-the-door.md) has the numbers.
+
 ## 3. The agents may only change with a measurement
 
 An ordinary test cannot see whether agents are still good. We tried it: we shortened three prompts, as somebody might do to save money. **All 43 tests stayed green.**
@@ -73,6 +77,8 @@ The price comes from the 90 investigations of this measurement, with about 4 cal
 **We had tested one system and shipped another.** In stage 5, all tests told the models to think briefly. The service never passed that on, so the models thought longer and cost more than we had measured. Nobody would have seen it in a test of the code. It showed when the new job asked for "the models of the service" and we compared the settings.
 
 **An error that blames the person.** When we froze the database for the second time, the list answered "403, forbidden". The true error was "500, our fault". Spring Security had looked at our own error page, and nobody has a right to that page. A person would have asked for access instead of calling us. The [incident review](incidents/2026-12-30-frozen-database.md) has the whole story.
+
+**We looked for the limit of the crowd and found a hole in the door.** The check of a password is slow on purpose. So a single stranger who guesses passwords made every click of everybody else 20 times slower. And the account of the agents worked from outside, although only our own service needs it. Now nginx allows two tries a second, and it lets no password pass except at the sign-in.
 
 **A cookie that got lost.** The check after the release worked on my computer and failed on Kubernetes. There, the address is only `web`, and `curl` does not load cookies for a name of one word. With `web.recall-radar` it works.
 
@@ -136,6 +142,8 @@ A hash function turns a text of any length into a short number. One other letter
 | Who looks for known holes? | `.github/workflows/ci.yml` (job `security`) and `.github/workflows/codeql.yml` |
 | What is checked after a release? | `deploy/recall-radar/templates/check.yaml` |
 | What was broken on purpose? | `deploy/rehearse.py` |
+| How many people can work at once? | `deploy/crowd.js` |
+| How often may somebody try a password? | `services/web/nginx.conf` |
 | When may a new copy of the agents start work? | `services/agent-api/app/main.py` |
 | When will the agents be good enough? | `services/agent-api/evaluation/quality.py` |
 | What does an investigation cost? | `services/agent-api/investigate/usage.py` |
