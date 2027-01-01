@@ -74,9 +74,9 @@ An ordinary test cannot see whether agents are still good. We tried it: we short
 
 So a job in Databricks measures the agents exactly as the service runs them: 90 real warnings, 36 of them with a later recall, and 40 attacks. It prints a small result with a fingerprint of the code, and we save it in the repository. **GitHub refuses a change of the agents without a new result.** One changed letter is enough.
 
-On January 1, 2027, every investigation finished, 84% of the first drafts had a source for each claim, and none of the 40 attacks worked. The agents named 16 of the 36 failures, as many as in [stage 5](stage-5-agents.md).
+On January 1, 2027, every investigation finished, a third model found a source for every claim in 91% of the sentences, and none of the 40 attacks worked. The agents named 17 of the 36 failures, about as many as in [stage 5](stage-5-agents.md).
 
-**The gate has already stopped a bad version.** A repair of the agents looked good and passed every ordinary test. The gate refused it, because one attack worked. The reason was real: the writer copied from texts that it should only have compared. [Decision 26](decisions/0026-two-models-must-agree-on-a-recall.md) has the story.
+**The gate has already stopped two bad versions.** Both were meant to be better, and both passed every ordinary test. In both, one of the 40 attacks worked. The first version copied from texts that it should only have compared ([decision 26](decisions/0026-two-models-must-agree-on-a-recall.md)). The second one began its sentence with our own instructions ([decision 32](decisions/0032-every-claim-needs-a-source.md#what-surprised-us)).
 
 **And once the gate itself was wrong.** The very first result was red. It wanted 45%, and 16 of 36 are 44%. The agents were as good as before, and our limit was wrong. [Decision 24](decisions/0024-no-change-of-the-agents-without-a-measurement.md) tells how we noticed, and how we set a better one.
 
@@ -84,11 +84,11 @@ On January 1, 2027, every investigation finished, 84% of the first drafts had a 
 
 | | |
 | --- | --- |
-| One investigation, at the list prices of the models | about $0.003 |
-| All 20 warnings of a month | about 6 cents |
+| One investigation, at the list prices of the models | about $0.004 |
+| All 20 warnings of a month | about 10 cents |
 | What we pay | nothing, in the free workspace |
 
-The price comes from the 90 investigations of this measurement, with about 4 calls and 10,000 tokens each. The expensive part of this system is not the model. It is the time of the person who reads the draft.
+The price comes from the 90 investigations of this measurement, with five or six calls and 13,000 tokens each. The expensive part of this system is not the model. It is the time of the person who reads the draft.
 
 ## 5. What surprised us
 

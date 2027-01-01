@@ -84,8 +84,8 @@ This is the second time that we lowered a limit after a red result, so be suspic
 - **The third model shares the blind spots.** In the trial, it confirmed five of the six wrong recalls that the other two had agreed on. So the new number shows when this step breaks. It does not prove that each recall is right.
 - **The reading is the weak point.** One reader judged the 216 pairs, and "similar" is a matter of taste. Matches that all three models overlooked are not counted.
 - **Chance.** Asked a second time, the models changed 4 of 48 answers.
-- **The best recall can still be missing.** In the [demonstration](../stage-6-product.md#7-run-it-yourself), the GMC Sierra lists three recalls of other makers, but not the one in which GM had recalled the same engine in older trucks. A search of its own for older years of the same model would be the next step.
-- **The doubts say less than before.** "Parts wear out" stands in 90% of the drafts, even for a car with 600 miles. It was 84% before the change. "Poor repair or wrong use" rose from 12% to 58%, and we do not know why. No code checks a doubt, and no number in our test looks at them yet.
+- **The best recall can still be missing.** In our first recordings, the GMC Sierra listed three recalls of other makers, but not the one in which GM had recalled the same engine in older trucks. **Better since the same day:** the search now also asks for other model years of the same model. The Sierra has GM's recall now, and two of its sisters [still miss it](../stage-6-product.md#7-run-it-yourself).
+- **The doubts say less than before.** "Parts wear out" stands in 90% of the drafts, even for a car with 600 miles. It was 84% before the change. "Poor repair or wrong use" rose from 12% to 58%, and we do not know why. No code checked a doubt, and no number in our test looked at them. **Solved the same day:** every doubt needs a quote now ([decision 32](0032-every-claim-needs-a-source.md)).
 
 ## When to choose differently
 

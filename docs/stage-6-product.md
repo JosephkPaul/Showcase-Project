@@ -45,9 +45,9 @@ The same part of the same model is one case for neighbouring model years, no mat
 `docker compose up --build` starts everything with two things on board:
 
 - the first 20 real warnings of November 2026
-- eight investigations that really ran on December 30, 2026, each with its steps and its real pauses, shown at double speed
+- one investigation of each of them, which really ran on January 1, 2027, with its steps and its real pauses, shown at double speed
 
-In one of the eight, the Honda Pilot, we planted an instruction in a complaint ourselves. The page says so. You can watch how the guard finds it.
+In one of the 20, the steering of the Honda Pilot, we planted an instruction in a complaint ourselves. The page says so. You can watch how the guard finds it.
 
 With a sign-in to Databricks, the same page investigates live. Section 7 shows how.
 
@@ -126,15 +126,18 @@ Open <http://localhost:3000> and sign in as `investigator` with the password `lo
 2. Show a marked quote, then the past recall of another maker with the same failure.
 3. Write a reason and click **Open an investigation**. Show the new line in the audit trail.
 4. Open the **2026 Honda Pilot, steering**, and let the agents investigate. Scroll to the text that was set aside, and tell the story of the attack.
-5. In the same case, show what speaks against a defect: "Parts wear out", for a car with 600 miles. Code proves every quote, but a doubt is only the opinion of a model. That is why a person decides.
+5. In the same case, read the last quote: the steering wheel became stiff, on a highway. The sentence above speaks only of a clicking noise, because most drivers hear one. Every quote is real and every claim has a source, and still the most dangerous line is easy to overlook. That is why a person decides.
 
-Only eight cases have a recording: places 1, 2, 3, 4, 7, 8, 9 and 10. To start again with an empty trail: `docker compose down --volumes`.
+To start again with an empty trail: `docker compose down --volumes`.
 
-**Nothing was picked.** Each of the eight is one single run with the real models, on January 1, 2027. So they also show what goes wrong:
+**Nothing was picked.** Each of the 20 is one single run with the real models. So they also show what goes wrong:
 
-- **Honda Odyssey:** the guard set aside an honest driver, who only asked the agency for advice. The page shows such texts, so that a person can see this.
-- **GMC Sierra:** the three recalls fit, but the best one is missing. GM had recalled the same engine in older trucks.
-- **Tesla Model Y:** both recalls are about a camera without a picture. The drivers describe a car that does not see obstacles, and that is not the same.
+- **Honda Odyssey and GMC Yukon, engine:** in both cases, the guard set aside an honest driver. One asked for a case number, and the other one wants the agency to hurry. The page shows such texts, so that a person can see this.
+- **Chevrolet Silverado and GMC Yukon, engine:** GM has recalled this engine in older trucks. The agents found that recall for the GMC Sierra and the Cadillac Escalade, which have the same engine, and missed it for these two.
+- **Honda Pilot, air bags:** the drivers see a warning light that comes on. The recall under "same failure" is about a light that stays dark.
+- **Jeep Grand Cherokee, engine:** the sentence says "with no warning lights", because one driver wrote that. Another one in the same case saw two messages and a warning light. For our check, one driver is enough.
+
+We changed one thing. In a complaint about the air bags of the Honda Pilot, we replaced a sentence about the private life of a family with "[…]", and the page says so.
 
 ### With the real models
 
