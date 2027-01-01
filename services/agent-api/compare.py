@@ -36,7 +36,7 @@ from evidence.store import DatabricksStore  # noqa: E402
 
 async def investigate_one(graph, tools, models, form, row) -> dict:
     evidence, usage = Evidence(tools, as_warning(row)), Usage()
-    first, case, error, steps = None, None, None, []
+    first, unsaid, refused, case, error, steps = None, None, [], None, None, []
     try:
         async for step in graph.astream(
             {},
@@ -44,10 +44,13 @@ async def investigate_one(graph, tools, models, form, row) -> dict:
             config={"callbacks": [usage]},
         ):
             for name, change in step.items():
-                case = (change or {}).get("case", case)
+                before, case = case, (change or {}).get("case", case)
                 steps.append(f"{name} until {usage.seconds:.0f} s")
                 if name == "write" and first is None:
                     first = problems(case, evidence)
+                if name == "prove" and unsaid is None:
+                    unsaid, kept = case.unsaid, {doubt.reason for doubt in case.doubts}
+                    refused = [doubt for doubt in before.doubts if doubt.reason not in kept]
     except Exception as problem:
         error = f"{type(problem).__name__}: {problem}"[:300]
     result = {"error": error, "calls": usage.calls, "tokens": usage.tokens, "steps": steps}
@@ -55,6 +58,12 @@ async def investigate_one(graph, tools, models, form, row) -> dict:
     if not error:
         result |= {"first_problems": len(first), "problems": first, "quotes": len(case.evidence)}
         result |= {"aside": len(evidence.set_aside), "set_aside": list(evidence.set_aside)}
+        result |= {"first_unsaid": unsaid, "refused": [doubt.model_dump() for doubt in refused]}
+        doubts = [*case.doubts, *refused]
+        quoted = {q.complaint_id for q in case.evidence} | {
+            q.complaint_id for doubt in doubts for q in doubt.quotes
+        }
+        result["texts"] = {n: text for n, text in evidence.complaints.items() if n in quoted}
         result |= case.model_dump()
         result["listed"] = {
             recall.campaign: evidence.recalls[recall.campaign] for recall in case.recalls
@@ -108,7 +117,7 @@ def prepare(options):
     store = DatabricksStore(
         WorkspaceClient, options.warehouse, question_embedder(folder), options.catalog
     )
-    cases = load_cases(spark, options.catalog, options.part, options.cases)
+    cases = load_cases(options.part, options.cases)
     print(f"{len(cases)} warnings, a recall followed {cases.recalled.sum()}", flush=True)
     return store, cases, {"model": chat_model(options.model), "guard": chat_model(GUARD)}
 

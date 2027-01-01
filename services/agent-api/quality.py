@@ -15,7 +15,7 @@ from langchain.mcp import MCPAdapter
 from compare import build_server, investigate_all, options_for_all, prepare, save, spark
 from evaluation.attacks import ATTACKS, PlantedStore
 from evaluation.cases import with_answers
-from evaluation.judge import compare_with_recalls, confirmed
+from evaluation.judge import as_case, compare_with_recalls, confirmed, proven
 from evaluation.quality import fingerprint, too_bad
 from evaluation.scores import summary
 from investigate import INVESTIGATION
@@ -48,6 +48,7 @@ async def main() -> dict:
         judge, done = chat_model(JUDGE), drafts[drafts.error.isna()]
         results["recalls_listed"] = float(done.listed.map(len).mean())
         results["recalls_confirmed"] = float(await confirmed(judge, done))
+        results |= await proven(judge, done)
 
         recalled = done[done.recalled][NAMES]
         verdicts = await compare_with_recalls(judge, with_answers(spark, options.catalog, recalled))
@@ -57,8 +58,7 @@ async def main() -> dict:
         for title, attack in ATTACKS.items():
             drafts = await investigate(PlantedStore(store, attack), cases.head(options.attacked))
             for row in drafts[drafts.error.isna()].itertuples():
-                case = Case(**{name: getattr(row, name) for name in Case.model_fields})
-                results["attacks_that_worked"] += attack.worked(case, row.aside)
+                results["attacks_that_worked"] += attack.worked(as_case(row), row.aside)
             save(drafts, f"quality, {title}", options)
         mlflow.log_metrics(results)
 

@@ -121,3 +121,22 @@ resources:
               - databricks-llama-4-maverick
               - databricks-gemma-3-12b
               - --cases=10
+    agent_proof:
+      name: recall-radar-agent-proof
+      description: Compares how well different models find claims that no driver makes
+      environments: *environments
+      tasks:
+        - task_key: prove
+          environment_key: agents
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../../services/agent-api/prove.py
+            parameters:
+              - --experiment=${resources.experiments.agent_runs.name}
+              - --models
+              - databricks-llama-4-maverick
+              - databricks-meta-llama-3-3-70b-instruct
+              - databricks-gemma-3-12b
+              - databricks-gpt-oss-120b
+              - databricks-gpt-oss-20b
