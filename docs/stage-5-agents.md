@@ -54,9 +54,10 @@ A draft that reads well proves nothing. So we ask four questions, and history or
 - **Is every claim true?** Code looks up each quote, and each recall number comes from the search. We count how many first drafts have no wrong claim.
 - **What does it cost?** We count calls, tokens and seconds.
 
-Two rules keep the test fair:
+Three rules keep the test fair:
 
 - **The model must not know the answer.** It learned until June 2024, so only warnings from July 2024 and later count. [Decision 15](decisions/0015-test-agents-on-what-they-cannot-know.md) explains this.
+- **The data must not tell it.** Every question to the tables ends at the month of the warning. On every push, [a test](../services/evidence/tests/test_questions.py) asks these questions in a small Spark, with invented complaints from the day before, the same day and the day after.
 - **The judge is tested too.** Before we trusted it, 36 drafts were read next to the later recalls, and each got a yes or a no. The AI assistant Claude, which helps to build this project, did the reading. The judge, a different model, gave the same verdict for 34 of them. The list is in `services/agent-api/evaluation/labels.csv`, and everyone can check it.
 
 ## 3. The result
@@ -209,4 +210,4 @@ This token is valid for one hour and is kept nowhere. Then open <http://localhos
 
 After about 20 seconds, the page shows every step and the finished case.
 
-**The tests** need neither an account nor a language model: `uv sync`, then `uv run pytest`, in `services/evidence` and `services/agent-api`.
+**The tests** need neither an account nor a language model: `uv sync`, then `uv run pytest`, in `services/evidence` and `services/agent-api`. The questions to the tables run in a small Spark, so the first one needs Java 17 or newer.

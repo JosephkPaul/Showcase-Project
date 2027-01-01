@@ -14,7 +14,11 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=9.2,<10", "ruff>=0.17,<1"]
+dev = [
+    "pyspark>=4.1,<5",
+    "pytest>=9.2,<10",
+    "ruff>=0.17,<1",
+]
 
 [tool.uv]
 package = false
