@@ -1,7 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 test("from a warning to a decision that anyone can check later", async ({ page }) => {
-  await page.goto("/");
+  const blocked: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().includes("Content Security Policy")) blocked.push(message.text());
+  });
+  const answer = await page.goto("/");
+  expect(answer!.headers()["content-security-policy"]).toContain("default-src 'self'");
   await page.getByLabel("Name").fill("investigator");
   await page.getByLabel("Password").fill("wrong");
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -29,4 +34,6 @@ test("from a warning to a decision that anyone can check later", async ({ page }
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByLabel("Password")).toBeVisible();
+  // The rules for scripts are strict, but the page itself never breaks them.
+  expect(blocked).toEqual([]);
 });
