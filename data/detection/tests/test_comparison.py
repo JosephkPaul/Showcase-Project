@@ -6,7 +6,6 @@ import pytest
 from worlds import steady, tables
 
 from detection.compare import (
-    by_make,
     compare,
     grown_old,
     interval,
@@ -15,6 +14,7 @@ from detection.compare import (
     summarize,
     ways_to_rank,
 )
+from detection.errors import by_make, overlooked
 from detection.flood import NUMBERS, fooled
 from detection.history import build_history
 from detection.replay import evaluate, replay
@@ -168,3 +168,39 @@ def test_only_a_recall_with_five_complaints_before_it_could_be_noticed():
     assert (result["median_lead_months"], result["repeated"]) == (1, 0)
     rows = outcomes(alerts.assign(way="model", year=2021), history)
     assert rows["caught"].way.unique().tolist() == ["model"]
+
+
+def test_every_overlooked_recall_gets_its_reason():
+    """The year is 2021, so the months 12 to 23."""
+    parts = {
+        "CAUGHT": five("CAUGHT", 20),
+        "EARLIER": five("EARLIER", 14),
+        "OTHER PART": five("OTHER PART", 20),
+        "WORSE": five("WORSE", 20),
+        # Nobody complained in the twelve months before a month in which we could have warned.
+        "QUIET": ([("QUIET", "BRAKES", 0, 5)], ("QUIET", "BRAKES", 24)),
+    }
+    complaints = [row for rows, _ in parts.values() for row in rows]
+    complaints += steady("OTHER PART", "SEATS")
+    history = build_history(*tables(complaints, [recall for _, recall in parts.values()]))
+
+    def warning(model, part, month):
+        names = history.cells
+        cell = names.index[(names.model == model) & (names.component_group == part)][0]
+        later = history.recall[cell] - month
+        return {"cell": cell, "month": month, "covers": [cell], "months_to_recall": later}
+
+    warnings = [
+        warning("EARLIER", "BRAKES", 10) | {"year": 2020},
+        warning("CAUGHT", "BRAKES", 19) | {"year": 2021},
+        warning("OTHER PART", "SEATS", 12) | {"year": 2021},
+    ]
+    missed = overlooked(pd.DataFrame(warnings).assign(way="model"), history)
+    assert missed.set_index("model").why.to_dict() == {
+        "EARLIER": "warned in the year before",
+        "OTHER PART": "warned about another part",
+        "QUIET": "hardly any complaints lately",
+        "WORSE": "other cars looked worse",
+    }
+    assert missed.set_index("model").warned["OTHER PART"] == ["SEATS"]
+    assert missed.complaints.tolist() == [5] * 4
