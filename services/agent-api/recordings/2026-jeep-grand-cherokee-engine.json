@@ -1,0 +1,370 @@
+{
+ "recorded": {
+  "on": "2027-01-01",
+  "note": ""
+ },
+ "events": [
+  [
+   11.6,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 25 complaints"
+   }
+  ],
+  [
+   13.1,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   16.9,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   16.9,
+   "step",
+   {
+    "step": "check",
+    "found": "Problems with the quotes: 1"
+   }
+  ],
+  [
+   19.4,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 2"
+   }
+  ],
+  [
+   19.5,
+   "step",
+   {
+    "step": "check",
+    "found": "Every quote is real"
+   }
+  ],
+  [
+   22.5,
+   "step",
+   {
+    "step": "prove",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   29.2,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 15 past recalls, 4 of them for this failure"
+   }
+  ],
+  [
+   29.2,
+   "case",
+   {
+    "case": {
+     "failure": "Engine power loss, stalling, and hesitation during acceleration and normal driving, with no warning lights or diagnostic trouble codes displayed.",
+     "evidence": [
+      {
+       "complaint_id": "11786948",
+       "words": "The contact stated that the \"Service Engine\" and \"High Voltage\" messages were displayed, and the wrench warning light was illuminated."
+      },
+      {
+       "complaint_id": "11786981",
+       "words": "On XXX, my 2026 Jeep Grand Cherokee Limited, equipped with the 2.0L Hurricane 4 turbocharged engine, experienced a sudden and severe loss of propulsion while traveling at highway speeds in [XXX]."
+      },
+      {
+       "complaint_id": "11786318",
+       "words": "I have experienced problems that have left me stranded on FIVE separate occasions with the ignition remaining on, but car unable to function in any capacity."
+      },
+      {
+       "complaint_id": "11784574",
+       "words": "Despite repeated repair attempts, a Stellantis engineer’s evaluation and the November 25 PCM software update, severe bucking, jerking, hesitation, unpredictable movement and difficulty slowing and stopping continue."
+      },
+      {
+       "complaint_id": "11784021",
+       "words": "When applying the brakes, the vehicle feels as though it is resisting slowing down, followed by unusually hard and abrupt stops."
+      },
+      {
+       "complaint_id": "11783660",
+       "words": "The vehicle repeatedly experienced severe bucking, jerking, chugging and difficulty slowing and stopping."
+      },
+      {
+       "complaint_id": "11781553",
+       "words": "When attempting to slow down or stop, it feels as though I am fighting against the vehicle because it wants to continue moving while the brakes are applied."
+      },
+      {
+       "complaint_id": "11780923",
+       "words": "The vehicle will not shut off upon pressing the On/Off button. The engine continues to run."
+      },
+      {
+       "complaint_id": "11777239",
+       "words": "When depressing the accelerator pedal from a stop or at low speeds, the engine, turbocharger, and automatic transmission fail to synchronize and engage properly."
+      },
+      {
+       "complaint_id": "11776145",
+       "words": "While driving the vehicle, it completely shuts down unexpectedly."
+      },
+      {
+       "complaint_id": "11776372",
+       "words": "I am reporting recurring safety defects in our 2026 Jeep Grand Cherokee Limited Reserve, delivered XXX. Since delivery, it has exhibited severe bucking, jerking, rough running, unexpected surging, hesitation, and failure to accelerate when I press the accelerator."
+      },
+      {
+       "complaint_id": "11773871",
+       "words": "The engine hesitates when accelerating from a stop.  Especially while turning."
+      },
+      {
+       "complaint_id": "11772918",
+       "words": "I have experienced repeated bucking, jerking, rough engine operation, hesitation, loss of power, and stalling."
+      },
+      {
+       "complaint_id": "11772099",
+       "words": "The jeep will stop on a dime like you applied the full brake and shut off."
+      },
+      {
+       "complaint_id": "11770546",
+       "words": "The vehicle experienced an active loss of motive power with no dashboard warning lights."
+      }
+     ],
+     "recalls": [
+      {
+       "campaign": "25V576000",
+       "same_failure": true
+      },
+      {
+       "campaign": "22V284000",
+       "same_failure": true
+      },
+      {
+       "campaign": "26V587000",
+       "same_failure": true
+      },
+      {
+       "campaign": "21V234000",
+       "same_failure": true
+      }
+     ],
+     "unsaid": [],
+     "doubts": []
+    },
+    "complaints": {
+     "11786948": "The contact's daughter owns a 2026 Jeep Cherokee. The contact stated that the \"Service Engine\" and \"High Voltage\" messages were displayed, and the wrench warning light was illuminated. The vehicle was taken to the dealer, and DTC: P0A0A-00 was retrieved (High Voltage System Interlock Circuit Fault). The vehicle was later taken back to the dealer, where the battery pack was replaced. Additionally, the vehicle experienced high revving, slow acceleration, abnormal sounds, and a squeaking sound. The dealer replaced the air intake duct baffle. The loud sounds continued and the vehicle experienced other failures. The contact stated that the vehicle had been out of service for 71 days over three visits to the dealer. The manufacturer was notified of the failure, a case was filed, but the repair approval was still pending. The failure mileage was approximately 11,000.",
+     "11786981": "On XXX, my 2026 Jeep Grand Cherokee Limited, equipped with the 2.0L Hurricane 4 turbocharged engine, experienced a sudden and severe loss of propulsion while traveling at highway speeds in [XXX].  The Adaptive Cruise Control was engaged when I felt an unusual vibration, immediately followed by a significant loss of engine power. The vehicle barely responded to accelerator input. Under full throttle, the engine reached approximately 5,500 RPM before shifting, but the vehicle gained very little speed. A loud turbine-like rushing air noise was also noticeable during acceleration.  No check engine light, warning messages, or other malfunction indicators appeared on the instrument cluster.  I was forced to pull over onto the highway shoulder and request towing assistance. The vehicle was subsequently transported to AutoNation Chrysler Dodge Jeep Ram in Pembroke Pines, Florida.  It is importan…",
+     "11786318": "Since taking possession of this vehicle on XXX, I have experienced problems that have left me stranded on FIVE separate occasions with the ignition remaining on, but car unable to function in any capacity. In addition, this vehicle has been brought to the dealership FOUR times in an attempt to diagnose and resolve the problems. Despite these repeated incidents and opportunities to identify and correct the underlying issues, I remain without a reliable vehicle that I can safely and confidently operate. What is particularly disturbing is that Jeep Case Management subsequently closed my case because the dealership and or Jeep could not identify a problem. Closing a customer service case does not resolve a mechanical or electrical problem, eliminate the safety concern, or restore my confidence in a vehicle that has repeatedly left me stranded. I am also extremely disappointed with the unprof…",
+     "11784574": "Fifth supplemental safety complaint regarding our 2026 Jeep Grand Cherokee Limited Reserve. Please cross-reference complaints #11776372, #11781553, #11783660 and #11784021.  Despite repeated repair attempts, a Stellantis engineer’s evaluation and the November 25 PCM software update, severe bucking, jerking, hesitation, unpredictable movement and difficulty slowing and stopping continue.  On November 13, 2026, a Stellantis Customer Retention Specialist instructed us in writing: “in the mean time please continue driving the vehicle.” This instruction followed previously reported serious safety defects, including stalling, near-stalling, braking difficulties and emergency communication failures.  Stellantis has twice threatened conditional case closure, on November 13 and December 10, despite our continued cooperation.  On December 10, ASSIST and SOS again failed, displaying a red “Feature …",
+     "11784021": "Fourth safety complaint regarding our 2026 Jeep Grand Cherokee Limited Reserve. Please cross-reference complaints #11776372, #11781553 and #11783660.  On [XXX], while transporting my granddaughter in Englewood, Florida, our vehicle again experienced severe bucking, jerking, bumping, erratic hard braking and unpredictable movements. These conditions continued during subsequent driving in our neighborhood.  When applying the brakes, the vehicle feels as though it is resisting slowing down, followed by unusually hard and abrupt stops.  After safely parking, I attempted the ASSIST and SOS functions. ASSIST calls failed, and repeated SOS attempts displayed “Emergency Call Retrying,” “SOS Call not successful,” “Feature Not Active” and “Call 9-1-1 for Emergency.”  Unlike [XXX], when I eventually received a telephone callback following unsuccessful SOS attempts, nobody called me back today.  At …",
+     "11783660": "This complaint supplements NHTSA complaints #11776372 and #11781553 regarding our 2026 Jeep Grand Cherokee Limited Reserve. Serious safety defects continue despite the November 25, 2026 PCM software update under TSB 18-058-26 REV. A.  From December 2 through December 8, the vehicle repeatedly experienced severe bucking, jerking, chugging and difficulty slowing and stopping.  On [XXX] at approximately [XXX] p.m., while transporting my granddaughter, the vehicle severely chugged and bucked while turning from [XXX] onto [XXX}. It failed to proceed as expected, placing us in a dangerous position as approaching traffic had to pass us. Severe bucking and jerking continued entering and leaving Home Depot and during subsequent driving.  When applying the brakes, the vehicle feels as though it is resisting deceleration, then stops unusually hard and abruptly. Engine RPM has also increased while a…",
+     "11781553": "Supplemental complaint to NHTSA #11776372 regarding my 2026 Jeep Grand Cherokee Limited Reserve. Serious engine, powertrain and braking safety concerns continue despite numerous repair attempts and manufacturer engineering involvement. On November 25, 2026, Douglas Jeep performed a PCM software update under TSB 18-058-26 REV. A. The problems persist. On December 1, during at least three separate trips, the vehicle exhibited severe bucking, jerking, bumping and abnormal braking. When attempting to slow down or stop, it feels as though I am fighting against the vehicle because it wants to continue moving while the brakes are applied. Engine RPM also increases during deceleration. I am concerned about possible continued powertrain torque against the brakes, excessive braking-system strain, heat, premature wear and compromised stopping performance. The vehicle continues to exhibit rough engi…",
+     "11780923": "The vehicle will not shut off upon pressing the On/Off button. The engine continues to run. Short press, 3 quick consecutives presses, and a long press, all fail to shut the vehicle and its engine off.  Safety is at risk because the vehicle has a gas engine that will not shut off. This can result in overheating and potentially leading to an ignition/fire event to the vehicle or its immediate surroundings, putting occupants as well as those nearby the vehicle in immediate danger.  Another safety concern with the gas engine is it being on and constantly producing carbon monoxide. This can result in permanent disabilities as well as death with prolonged exposure to occupants as well as to those in the vicinity of the vehicle.  This is the 2nd time the issue has occured, the first time we had to pull a fuse to the engine to force the engine to stop. The dealership was not able to reproduce t…",
+     "11777239": "Since taking delivery of this brand-new 2026 Jeep Grand Cherokee Limited less than 30 days ago, the vehicle has exhibited a severe, recurring powertrain communication defect that poses a direct safety hazard during acceleration and merging.  When depressing the accelerator pedal from a stop or at low speeds, the engine, turbocharger, and automatic transmission fail to synchronize and engage properly. The engine tachometer rapidly spikes to 6,500 RPM accompanied by loud, strained engine noise, yet the transmission refuses to engage and transfer power to the wheels. This creates a dangerous delay in acceleration, leaving the vehicle unresponsive when attempting to enter moving traffic, merge onto highways, or clear intersections.  Once the transmission eventually engages, power delivery is erratic and uncoordinated. This malfunction occurs consistently during normal daily driving condition…",
+     "11776145": "While driving the vehicle, it completely shuts down unexpectedly. This issue is not related to the auto-start functionality. When the vehicle dies, it goes completely dead. The first time it happened, it restarted on its own but shifted into park and activated the emergency brake. During the next two occurrences, the vehicle also shut off, and I had to manually restart it.  No warnings or anything; it just completely goes dead. This puts me and my family at risk. The car can shut down on a major highway suddenly, causing a multi-car accident or, worse, a fatality.   The vehicle has been to the dealership (Chrysler) the first time I was told its because my battery is dead, but since I am below 80%, Chrysler will not replace the battery so the batteries were recharged however I was told I will be back for replacement batteries eventually. The second time, the technican drove the car home (…",
+     "11776372": "I am reporting recurring safety defects in our 2026 Jeep Grand Cherokee Limited Reserve, delivered XXX. Since delivery, it has exhibited severe bucking, jerking, rough running, unexpected surging, hesitation, and failure to accelerate when I press the accelerator.  Before delivery, [XXX] Jeep replaced four main-chamber spark plugs on XXX, at only 4 miles (RO #104686). At approximately 1,400 miles, Douglas Jeep found excessive oil or unburned fuel on the plugs and replaced all eight (RO #XXX), without explaining or correcting the underlying cause.  On XXX, at approximately 1,181 miles, the engine stalled completely after a jolt shifting from reverse to drive. On XXX, it nearly stalled at 25–30 mph near [XXX] and [XXX] with our granddaughter aboard. On XXX, it nearly stalled at approximately 45 mph on [XXX]. On XXX, at approximately 60 mph, it hesitated sharply and jolted, feeling as if it…",
+     "11773871": "The engine hesitates when accelerating from a stop.  Especially while turning.  This happens 100% of the time.  If you are accelerating very slowly, then no issue.  However this is not common.  The hesitation has resulted in several near accident situations.",
+     "11772918": "NEW SAFETY INCIDENTS – [XXX] – PREVIOUS COMPLAINT ON FILE  I am reporting additional serious safety concerns involving my 2026 Jeep Grand Cherokee Limited Reserve, purchased new on [XXX].  Since purchasing this vehicle, I have experienced repeated bucking, jerking, rough engine operation, hesitation, loss of power, and stalling. On [XXX], the vehicle completely stalled. On [XXX], it nearly stalled while traveling through a busy intersection with my granddaughter in the vehicle.  The vehicle was at Douglas Jeep for approximately 24 days, from September 23 through October 16, 2026. The dealership replaced all eight spark plugs after discovering excessive oil or unburned fuel contamination on the plugs. Despite these repairs, the dangerous drivability problems continue.  During a recent test drive, Douglas Jeep General Manager John Grupe personally experienced the vehicle bucking and jerkin…",
+     "11772099": "driving down the road at any speed, the jeep will stop on a dime like you applied the full brake and shut off. i this has occurred 4 different time almost causing 2 bad accidents, one involving an unloaded log truck on hwy 130 in nc and the other one on hwy 544 in sc. The other two were while trying to accelerate out onto the rd. All this occurs without any warning.  The engine will race quickly up to 35mph making rpm go to 7, the dash will go completely red when pulling off at red lights.  I refuse to drive it thru a small town where people cross at,  Jeep has been reported back to dealerships for all the same reoccurring problems since 130 miles.. Spark plugs replaced 2, elec parts been replaced , nothing is fixing the problem. MB Jeep is where i purchased the Jeep. Will not hold a speed, it will control speed itself. I took it back Saturday to dealership, bc I refuse to get killed or …",
+     "11770546": "On September 22, 2026, at 1,445 miles, my brand-new 2026 Jeep Grand Cherokee suffered a sudden powertrain failure and almost stalled in a live traffic intersection. The vehicle experienced an active loss of motive power with no dashboard warning lights. I drove it immediately to Douglas Jeep, where the Service Manager scanned the vehicle and found active fault code P032F-00 (Insufficient Engine Torque) stored in the computer. The vehicle was grounded the next morning, September 23, 2026. Authorized technicians confirmed liquid engine oil intrusion into the cylinder head had flooded the main chamber spark plugs. This manufacturing defect causes sudden engine hesitation and loss of motive power in active traffic, creating an imminent crash hazard.\""
+    },
+    "facts": {
+     "11786948": {
+      "received": "2026-12-21",
+      "miles": 11000,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11786981": {
+      "received": "2026-12-21",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11786318": {
+      "received": "2026-12-18",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11784574": {
+      "received": "2026-12-11",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11784021": {
+      "received": "2026-12-09",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11783660": {
+      "received": "2026-12-08",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11781553": {
+      "received": "2026-12-01",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11780923": {
+      "received": "2026-11-29",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11777239": {
+      "received": "2026-11-11",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11776145": {
+      "received": "2026-11-06",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11776372": {
+      "received": "2026-11-06",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11773871": {
+      "received": "2026-10-26",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11772918": {
+      "received": "2026-10-22",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11772099": {
+      "received": "2026-10-19",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11770546": {
+      "received": "2026-10-12",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     }
+    },
+    "read": {
+     "complaints": 25,
+     "crashes": 0,
+     "fires": 0,
+     "with_miles": 2,
+     "median_miles": 357
+    },
+    "years": [
+     {
+      "model_year": 2024,
+      "complaints": 121,
+      "last_12_months": 83,
+      "year_before": 36,
+      "last_3_months": 18,
+      "crashes": 2,
+      "fires": 1,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2025,
+      "complaints": 26,
+      "last_12_months": 18,
+      "year_before": 8,
+      "last_3_months": 5,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 34,
+      "last_12_months": 34,
+      "year_before": 0,
+      "last_3_months": 20,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     }
+    ],
+    "recalls": {
+     "25V576000": {
+      "campaign": "25V576000",
+      "reported": "2025-09-04",
+      "parts": "ELECTRICAL SYSTEM",
+      "text": "Chrysler (FCA US, LLC) is recalling certain 2022-2026 Jeep Grand Cherokee Plug-In Hybrid Electric (PHEV) vehicles. A software error within the hybrid control processor may result in a loss of drive power. A loss of drive power increases the risk of a crash.",
+      "where": "this vehicle"
+     },
+     "22V284000": {
+      "campaign": "22V284000",
+      "reported": "2022-04-28",
+      "parts": "ENGINE",
+      "text": "Chrysler (FCA US, LLC) is recalling certain 2021 Dodge Durango, Jeep Grand Cherokee WK, 2022 Jeep Grand Cherokee, and 2021-2022 Jeep Grand Cherokee L vehicles equipped with 3.6L engines.  The exhaust gas recirculation (EGR) valve may stick open, resulting in an unexpected loss of drive power. An unexpected loss of drive power increases the risk of a crash.",
+      "where": "same model, other years"
+     },
+     "26V587000": {
+      "campaign": "26V587000",
+      "reported": "2026-09-10",
+      "parts": "ELECTRICAL SYSTEM",
+      "text": "Volkswagen Group of America, Inc. (Volkswagen) is recalling certain 2025 Tiguan vehicles. A software error may cause the body control module (BCM) system to reset. This may result in the ignition switching off, resulting in an engine stall.  It can also lead to a loss of certain controls, warning lights, exterior lighting, or failure of the rearview camera system. As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) numbers 101, \"Controls and Displays,\" and 102, \"Transmission shift lever sequence, starter interlock, and transmission braking effect,\" as well as FMVSS numbers 111 and 108. An unexpected engine stall, loss of exterior lighting or warning lights, or failure of the rearview camera system can increase the risk of a crash.",
+      "where": "other vehicles"
+     },
+     "21V234000": {
+      "campaign": "21V234000",
+      "reported": "2021-04-04",
+      "parts": "ENGINE",
+      "text": "Nissan North America, Inc. (INFINITI) is recalling certain 2021 INFINITI Q50 and Q60 vehicles.  After detecting rapid acceleration, the Engine Control Module (ECM) may incorrectly reduce engine power and reduce fuel supply to the engine. A lack of fuel may cause an engine stall, increasing the risk of a crash.",
+      "where": "other vehicles"
+     }
+    },
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 6,
+     "tokens": 27176,
+     "seconds": 29.2,
+     "dollars": 0.007654
+    }
+   }
+  ]
+ ]
+}

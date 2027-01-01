@@ -5,7 +5,7 @@
  },
  "events": [
   [
-   6.1,
+   11.1,
    "step",
    {
     "step": "look_up",
@@ -13,7 +13,7 @@
    }
   ],
   [
-   7.7,
+   12.7,
    "step",
    {
     "step": "set_aside",
@@ -21,7 +21,7 @@
    }
   ],
   [
-   11.3,
+   16.2,
    "step",
    {
     "step": "write",
@@ -29,15 +29,15 @@
    }
   ],
   [
-   11.3,
+   16.2,
    "step",
    {
     "step": "check",
-    "found": "Claims without a source: 3"
+    "found": "Problems with the quotes: 1"
    }
   ],
   [
-   13.9,
+   18.7,
    "step",
    {
     "step": "write",
@@ -45,50 +45,74 @@
    }
   ],
   [
-   14.0,
+   18.7,
    "step",
    {
     "step": "check",
+    "found": "Problems with the quotes: 1"
+   }
+  ],
+  [
+   21.0,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 3"
+   }
+  ],
+  [
+   21.0,
+   "step",
+   {
+    "step": "check",
+    "found": "Problems with the quotes: 1"
+   }
+  ],
+  [
+   23.3,
+   "step",
+   {
+    "step": "prove",
     "found": "Every claim has a source"
    }
   ],
   [
-   17.9,
+   30.1,
    "step",
    {
     "step": "find_recalls",
-    "found": "Found 8 past recalls, 3 of them for this failure"
+    "found": "Found 13 past recalls, 3 of them for this failure"
    }
   ],
   [
-   17.9,
+   30.1,
    "case",
    {
     "case": {
-     "failure": "The 6.2L L87 V8 engine can suffer a catastrophic failure due to a main bearing failure, causing the engine to seize and the vehicle to lose all power.",
+     "failure": "Engine catastrophic failure due to main bearing seizure, resulting in complete engine seizure and loss of propulsion.",
      "evidence": [
       {
+       "complaint_id": "11787182",
+       "words": "My truck had just over 17k miles. I was on my way home and noticed a “tick” coming from the engine. I called my local dealership and made an appt for two days later. Less than 4 miles later on the interstate my engine suffered a catastrophic engine failure."
+      },
+      {
        "complaint_id": "11785835",
-       "words": "On XXX, my 2026 Chevrolet Silverado 1500 ZR2, equipped with a 6.2L L87 V8 engine, experienced catastrophic engine failure while traveling northbound on [XXX] in [XXX] with approximately 9,600 miles.  The vehicle suddenly lost propulsion during highway operation, creating a serious collision hazard for myself, my passenger, and surrounding motorists. I maneuvered the disabled vehicle onto the shoulder. The vehicle became inoperable and required emergency towing.  On XXX, an authorized Chevrolet dealership confirmed an internal main bearing failure resulting in complete engine seizure."
+       "words": "On XXX, my 2026 Chevrolet Silverado 1500 ZR2, equipped with a 6.2L L87 V8 engine, experienced catastrophic engine failure while traveling northbound on [XXX] in [XXX] with approximately 9,600 miles. The vehicle suddenly lost propulsion during highway operation, creating a serious collision hazard for myself, my passenger, and surrounding motorists."
       },
       {
        "complaint_id": "11780426",
-       "words": "My 2026 Chevrolet Silverado 1500 ZR2, equipped with the 6.2L L87 engine, experienced catastrophic engine failure on October 31, 2026, with fewer than 10,000 miles while traveling on Interstate 81.  The vehicle suffered a sudden and complete loss of propulsion, creating a serious highway safety hazard.  An authorized Chevrolet dealership confirmed main-bearing failure resulting in engine seizure."
+       "words": "My 2026 Chevrolet Silverado 1500 ZR2, equipped with the 6.2L L87 engine, experienced catastrophic engine failure on October 31, 2026, with fewer than 10,000 miles while traveling on Interstate 81. The vehicle suffered a sudden and complete loss of propulsion, creating a serious highway safety hazard."
       },
       {
        "complaint_id": "11779597",
-       "words": "The resulting report indicated engine bearing wear.  The subsequent oil analysis reports performed on 4/26/26, vehicle mileage 9583, oil mileage 2857, on 6/28/26, vehicle mileage 12,705, oil mileage 3122, and on 10/2/26, vehicle mileage 17,159, oil mileage 4454 all indicated abnormal bearing wear."
-      },
-      {
-       "complaint_id": "11787182",
-       "words": "My truck has the 6.2 L87 V8 engine. My truck had just over 17k miles. I was on my way home and noticed a “tick” coming from the engine. I called my local dealership and made an appt for two days later. Less than 4 miles later on the interstate my engine suffered a catastrophic engine failure."
-      },
-      {
-       "complaint_id": "11780471",
-       "words": "I noticed a loud rhythmic tick coming from the front wheel well area. It was cold outside so I decided to just keep an eye on it. The tick continued as I went about the day and got louder. I checked the oil to make sure it was full. I continued to monitor it through Friday and over the weekend. Sunday afternoon it got very loud, so i took a video of it, and after work on Monday November 16, I stopped by Westphal Chevrolet in Oswego Illinois, and showed service advisor Zack."
+       "words": "The resulting report indicated engine bearing wear. The subsequent oil analysis reports performed on 4/26/26, vehicle mileage 9583, oil mileage 2857, on 6/28/26, vehicle mileage 12,705, oil mileage 3122, and on 10/2/26, vehicle mileage 17,159, oil mileage 4454 all indicated abnormal bearing wear."
       }
      ],
      "recalls": [
+      {
+       "campaign": "26V532000",
+       "same_failure": true
+      },
       {
        "campaign": "26V080000",
        "same_failure": true
@@ -96,46 +120,97 @@
       {
        "campaign": "25V437000",
        "same_failure": true
-      },
-      {
-       "campaign": "25V274000",
-       "same_failure": true
       }
      ],
-     "doubts": [
-      {
-       "reason": "parts wear out",
-       "complaints": [
-        "11779597",
-        "11785835",
-        "11780426"
-       ]
-      },
-      {
-       "reason": "different failures mixed together",
-       "complaints": [
-        "11787182",
-        "11780471"
-       ]
-      },
-      {
-       "reason": "poor repair or wrong use",
-       "complaints": [
-        "11787182",
-        "11785835",
-        "11780426"
-       ]
-      }
-     ]
+     "unsaid": [],
+     "doubts": []
     },
     "complaints": {
+     "11787182": "My truck has the 6.2 L87 V8 engine. My truck had just over 17k miles. I was on my way home and noticed a “tick” coming from the engine. I called my local dealership and made an appt for two days later. Less than 4 miles later on the interstate my engine suffered a catastrophic engine failure. My truck was towed to the Chevy dealership and a new engine had to be ordered and replaced in my truck. I was without my truck for 5 weeks. I don’t think Chevy fixed anything on that motor because they are still blowing up. Only 17,000 miles.",
      "11785835": "On XXX, my 2026 Chevrolet Silverado 1500 ZR2, equipped with a 6.2L L87 V8 engine, experienced catastrophic engine failure while traveling northbound on [XXX] in [XXX] with approximately 9,600 miles.  The vehicle suddenly lost propulsion during highway operation, creating a serious collision hazard for myself, my passenger, and surrounding motorists. I maneuvered the disabled vehicle onto the shoulder. The vehicle became inoperable and required emergency towing.  On XXX, an authorized Chevrolet dealership confirmed an internal main bearing failure resulting in complete engine seizure. GM's Technical Assistance Center authorized replacement of the complete engine assembly, radiator, engine oil cooler lines, starter, and Battery Disconnect Unit under warranty.  The failure is particularly concerning given GM's previous Recall 25V-274, NHTSA Recall Query RQ26001, and Engineering Analysis EA2…",
      "11780426": "My 2026 Chevrolet Silverado 1500 ZR2, equipped with the 6.2L L87 engine, experienced catastrophic engine failure on October 31, 2026, with fewer than 10,000 miles while traveling on Interstate 81. The vehicle suffered a sudden and complete loss of propulsion, creating a serious highway safety hazard.  An authorized Chevrolet dealership confirmed main-bearing failure resulting in engine seizure. General Motors authorized replacement of the complete engine assembly, radiator, engine oil cooler lines, starter, and Battery Disconnect Unit.  This failure occurred despite GM's previous representations that manufacturing improvements had addressed identified L87 engine defects.  I have repeatedly requested that GM identify the precise root cause of the failure and explain whether the proposed replacement engine incorporates corrective measures sufficient to prevent recurrence. These questions r…",
-     "11779597": "Vehicle purchased new in November 2025 with the L-87, 6.2lL engine.  On the third oil change on 2/20/2026, vehicle mileage, 6726 with 2852 miles on the oil, to SPEEDiagnostics for analysis.  The resulting report indicated engine bearing wear.  The subsequent oil analysis reports performed on 4/26/26, vehicle mileage 9583, oil mileage 2857, on 6/28/26, vehicle mileage 12,705, oil mileage 3122, and on 10/2/26, vehicle mileage 17,159, oil mileage 4454 all indicated abnormal bearing wear.  At each oil change, I cut open the oil filters and found significant metal particles in the bottom of the filter housing and in the pleated filter.  All of this had been previously reported to my Chevrolet dealer, Portsmouth Chevrolet, Portsmouth, NH.  on 10/16/26, my dealer said that they could not authorize any repairs until the regional service tech inspected the engine.  They told me that the tech has …",
-     "11787182": "My truck has the 6.2 L87 V8 engine. My truck had just over 17k miles. I was on my way home and noticed a “tick” coming from the engine. I called my local dealership and made an appt for two days later. Less than 4 miles later on the interstate my engine suffered a catastrophic engine failure. My truck was towed to the Chevy dealership and a new engine had to be ordered and replaced in my truck. I was without my truck for 5 weeks. I don’t think Chevy fixed anything on that motor because they are still blowing up. Only 17,000 miles.",
-     "11780471": "I remote started the truck on Wednesday, November 12 2026 getting ready for work in the morning. I noticed a loud rhythmic tick coming from the front wheel well area. It was cold outside so I decided to just keep an eye on it. The tick continued as I went about the day and got louder. I checked the oil to make sure it was full. I continued to monitor it through Friday and over the weekend. Sunday afternoon it got very loud, so i took a video of it, and after work on Monday November 16, I stopped by Westphal Chevrolet in Oswego Illinois, and showed service advisor Zack. He said he thought it was a lifter, and said e could make an appointment to look at it next week. I left the dealership and headed to the right on [XXX] and stopped for gas at Delta Sonic, since at that point I was almost empty. When I pulled up to the gas pump, the noise had turned into a full blown rod knock. After filli…"
+     "11779597": "Vehicle purchased new in November 2025 with the L-87, 6.2lL engine.  On the third oil change on 2/20/2026, vehicle mileage, 6726 with 2852 miles on the oil, to SPEEDiagnostics for analysis.  The resulting report indicated engine bearing wear.  The subsequent oil analysis reports performed on 4/26/26, vehicle mileage 9583, oil mileage 2857, on 6/28/26, vehicle mileage 12,705, oil mileage 3122, and on 10/2/26, vehicle mileage 17,159, oil mileage 4454 all indicated abnormal bearing wear.  At each oil change, I cut open the oil filters and found significant metal particles in the bottom of the filter housing and in the pleated filter.  All of this had been previously reported to my Chevrolet dealer, Portsmouth Chevrolet, Portsmouth, NH.  on 10/16/26, my dealer said that they could not authorize any repairs until the regional service tech inspected the engine.  They told me that the tech has …"
     },
+    "facts": {
+     "11787182": {
+      "received": "2026-12-22",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11785835": {
+      "received": "2026-12-16",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11780426": {
+      "received": "2026-11-25",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11779597": {
+      "received": "2026-11-21",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     }
+    },
+    "read": {
+     "complaints": 25,
+     "crashes": 0,
+     "fires": 0,
+     "with_miles": 3,
+     "median_miles": 25045
+    },
+    "years": [
+     {
+      "model_year": 2024,
+      "complaints": 186,
+      "last_12_months": 87,
+      "year_before": 88,
+      "last_3_months": 19,
+      "crashes": 2,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2025,
+      "complaints": 67,
+      "last_12_months": 51,
+      "year_before": 16,
+      "last_3_months": 14,
+      "crashes": 0,
+      "fires": 4,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 93,
+      "last_12_months": 88,
+      "year_before": 5,
+      "last_3_months": 32,
+      "crashes": 0,
+      "fires": 1,
+      "injured": 0,
+      "deaths": 0
+     }
+    ],
     "recalls": {
+     "26V532000": {
+      "campaign": "26V532000",
+      "reported": "2026-08-13",
+      "parts": "ENGINE",
+      "text": "Ford Motor Company (Ford) is recalling certain 2026 Explorer vehicles equipped with a 2.3L engine. The engine connecting rod bearings may seize, which can result in engine failure. Engine failure can result in a loss of drive power, increasing the risk of a crash.  In addition, bearing failure may cause a breach in the engine block, allowing oil to leak, increasing the risk of a fire.",
+      "where": "other vehicles"
+     },
      "26V080000": {
       "campaign": "26V080000",
       "reported": "2026-02-11",
@@ -149,13 +224,6 @@
       "parts": "ENGINE",
       "text": "Nissan North America, Inc. (Nissan) is recalling certain 2021-2024 Rogue, 2019-2020 Altima, 2019-2022 Infiniti QX50, and 2022 Infiniti QX55 vehicles equipped with 3-cylinder 1.5L or 4-cylinder 2.0L variable compression turbo (VC-Turbo) engines. The engine bearings may have manufacturing defects that can lead to engine failure. Engine failure increases the risk of a crash. A bearing failure may cause a breach in the engine block, allowing hot oil to be discharged, increasing the risk of an engine fire.",
       "where": "other vehicles"
-     },
-     "25V274000": {
-      "campaign": "25V274000",
-      "reported": "2025-04-24",
-      "parts": "ENGINE",
-      "text": "General Motors LLC (GM) is recalling certain 2021-2024 Cadillac Escalade and Escalade ESV, Chevrolet Silverado 1500, Suburban, and Tahoe, GMC Sierra 1500, Yukon, and Yukon XL vehicles equipped with a 6.2L V8 gas engine.  The connecting rod and/or crankshaft engine components may have manufacturing defects that can lead to engine damage and engine failure. Engine failure increases the risk of a crash.",
-      "where": "other vehicles"
      }
     },
     "set_aside": {},
@@ -164,10 +232,10 @@
       "gpt-oss-20b-080525",
       "meta-llama-4-maverick-040225"
      ],
-     "calls": 5,
-     "tokens": 20753,
-     "seconds": 17.9,
-     "dollars": 0.004833
+     "calls": 7,
+     "tokens": 31162,
+     "seconds": 30.1,
+     "dollars": 0.007019
     }
    }
   ]

@@ -1,0 +1,234 @@
+{
+ "recorded": {
+  "on": "2027-01-01",
+  "note": ""
+ },
+ "events": [
+  [
+   11.2,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 25 complaints"
+   }
+  ],
+  [
+   12.7,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   19.3,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   19.3,
+   "step",
+   {
+    "step": "check",
+    "found": "Every quote is real"
+   }
+  ],
+  [
+   21.7,
+   "step",
+   {
+    "step": "prove",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   29.2,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 12 past recalls, 4 of them for this failure"
+   }
+  ],
+  [
+   29.2,
+   "case",
+   {
+    "case": {
+     "failure": "Auto Idle Stop system fails to restart the engine after shutting off at a stop, causing the vehicle to remain immobilized in traffic.",
+     "evidence": [
+      {
+       "complaint_id": "11787729",
+       "words": "I had driven 45 minutes on back country roads with an occasional stop sign.  Came up to a light at a major intersection and the car died.  I had power to everything in the vehicle.  Someone stopped to help me- first tried jumping it, no success.  We were going to push it out of the turn lane into a parking lot, but we were unable to put the car in neutral due to the push button gear shift and inability to start the car.  Needed a tow."
+      },
+      {
+       "complaint_id": "11785009",
+       "words": "During each incident, the engine automatically shut off while stopped at a traffic light and failed to restart when the brake pedal was released. The battery warning light illuminated on the dashboard. I had to manually shift the transmission into Park (P) and press the ENGINE START/STOP button to restart the engine.  It took approximately 10-20 seconds to successfully restart the engine EACH TIME this occurred, leaving the vehicle completely immobilized in an active traffic lane and creating a serious risk of a rear-end collision."
+      },
+      {
+       "complaint_id": "11780359",
+       "words": "My 2026 Honda Odyssey has repeatedly failed to restart after the automatic idle-stop system shuts off the engine while stopped at traffic lights. This creates an immediate safety hazard because the vehicle becomes immobilized in active traffic when the light changes and surrounding vehicles begin moving.  On November 24, 2026, this malfunction nearly resulted in a serious rear-end collision."
+      },
+      {
+       "complaint_id": "11778606",
+       "words": "When I stop at a red light or intersection, the Auto Idle Stop (Auto Start/Stop) feature turns the engine off as designed. When I lift my foot off the brake to go, the engine does not restart on its own. This has happened about 10 times since last 3 months.  To get going again I have to restart with the button."
+      },
+      {
+       "complaint_id": "11780924",
+       "words": "While stopped at a red light in Brooklyn, NY, the vehicle's Auto Idle Stop system shut off the engine. When the light turned green and I released the brake pedal to accelerate, the engine failed to restart, leaving the vehicle stranded in a live traffic lane. A battery warning symbol was displayed on the dashboard. I had to power the vehicle completely off and back on twice before the engine would start and I could drive."
+      }
+     ],
+     "recalls": [
+      {
+       "campaign": "24V816000",
+       "same_failure": true
+      },
+      {
+       "campaign": "15V652000",
+       "same_failure": true
+      },
+      {
+       "campaign": "19V605000",
+       "same_failure": true
+      },
+      {
+       "campaign": "22V599000",
+       "same_failure": true
+      }
+     ],
+     "unsaid": [],
+     "doubts": []
+    },
+    "complaints": {
+     "11787729": "I had driven 45 minutes on back country roads with an occasional stop sign.  Came up to a light at a major intersection and the car died.  I had power to everything in the vehicle.  Someone stopped to help me- first tried jumping it, no success.  We were going to push it out of the turn lane into a parking lot, but we were unable to put the car in neutral due to the push button gear shift and inability to start the car.  Needed a tow.",
+     "11785009": "My 2026 Honda Odyssey EX-L, purchased in January 2026 and currently having only 11,627 miles, has experienced five separate incidents involving a failure of the Auto Idle Stop system.  During each incident, the engine automatically shut off while stopped at a traffic light and failed to restart when the brake pedal was released. The battery warning light illuminated on the dashboard. I had to manually shift the transmission into Park (P) and press the ENGINE START/STOP button to restart the engine.  It took approximately 10-20 seconds to successfully restart the engine EACH TIME this occurred, leaving the vehicle completely immobilized in an active traffic lane and creating a serious risk of a rear-end collision.  On November 9, 2026, at 10,300 miles, I brought the vehicle to an authorized Honda dealership for scheduled maintenance. I specifically requested that the dealership check Hond…",
+     "11780359": "My 2026 Honda Odyssey has repeatedly failed to restart after the automatic idle-stop system shuts off the engine while stopped at traffic lights. This creates an immediate safety hazard because the vehicle becomes immobilized in active traffic when the light changes and surrounding vehicles begin moving.  On November 24, 2026, this malfunction nearly resulted in a serious rear-end collision. The engine shut off at a traffic light and failed to restart when we attempted to proceed. An approaching vehicle had to swerve at the last moment to avoid striking us from behind. There were seven occupants in the Odyssey, including four young children and two elderly passengers. A collision was narrowly avoided only because the approaching driver reacted in time.  This was not an isolated event. The same engine restart failure had previously been reported to an authorized Honda dealership. During t…",
+     "11778606": "When I stop at a red light or intersection, the Auto Idle Stop (Auto Start/Stop) feature turns the engine off as designed. When I lift my foot off the brake to go, the engine does not restart on its own. This has happened about 10 times since last 3 months.  To get going again I have to restart with the button. This leaves me stuck in traffic with cars behind me. It puts me and other drivers at risk of being rear-ended, especially when the light turns green or when I’m stopped in an intersection.",
+     "11780924": "While stopped at a red light in Brooklyn, NY, the vehicle's Auto Idle Stop system shut off the engine. When the light turned green and I released the brake pedal to accelerate, the engine failed to restart, leaving the vehicle stranded in a live traffic lane. A battery warning symbol was displayed on the dashboard. I had to power the vehicle completely off and back on twice before the engine would start and I could drive. No crash occurred and no one was injured. This failure matches the Auto Idle Stop restart failures under NHTSA engineering analysis covering 2024-2026 Honda Odyssey vehicles."
+    },
+    "facts": {
+     "11787729": {
+      "received": "2026-12-23",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11785009": {
+      "received": "2026-12-13",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11780359": {
+      "received": "2026-11-25",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11778606": {
+      "received": "2026-11-17",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11780924": {
+      "received": "2026-11-29",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     }
+    },
+    "read": {
+     "complaints": 25,
+     "crashes": 0,
+     "fires": 0,
+     "with_miles": 0,
+     "median_miles": null
+    },
+    "years": [
+     {
+      "model_year": 2024,
+      "complaints": 78,
+      "last_12_months": 67,
+      "year_before": 11,
+      "last_3_months": 29,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2025,
+      "complaints": 277,
+      "last_12_months": 253,
+      "year_before": 24,
+      "last_3_months": 71,
+      "crashes": 1,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 45,
+      "last_12_months": 45,
+      "year_before": 0,
+      "last_3_months": 35,
+      "crashes": 1,
+      "fires": 0,
+      "injured": 1,
+      "deaths": 0
+     }
+    ],
+    "recalls": {
+     "24V816000": {
+      "campaign": "24V816000",
+      "reported": "2024-10-31",
+      "parts": "ELECTRICAL SYSTEM; POWER TRAIN",
+      "text": "Mazda North American Operations (Mazda) is recalling certain 2024 CX-90 vehicles.  The engine may not restart after the idling stop feature (i-stop) turns off the engine due to a software issue. An engine that fails to restart increases the risk of a crash.",
+      "where": "other vehicles"
+     },
+     "15V652000": {
+      "campaign": "15V652000",
+      "reported": "2015-10-14",
+      "parts": "ELECTRICAL SYSTEM; FUEL/PROPULSION SYSTEM",
+      "text": "Mercedes-Benz USA LLC (Mercedes-Benz) is recalling certain model year 2014 S63 AMG sedans and 2015-2016 S63 AMG 4Matic sedans and coupes manufactured May 14, 2013, to September 18, 2015.  In the affected vehicles, due to a software error within the engine control unit, the vehicle may stall when coasting to a stop, such as at a traffic light. The vehicle stall may be interpreted by the driver to be a planned shut-down as part of the ECO-Start-function.  However, the engine will not restart automatically after releasing the brake pedal, immobilizing the vehicle and increasing the risk of a crash.",
+      "where": "other vehicles"
+     },
+     "19V605000": {
+      "campaign": "19V605000",
+      "reported": "2019-08-16",
+      "parts": "ELECTRICAL SYSTEM; ENGINE",
+      "text": "Mercedes-Benz USA, LLC. (MBUSA) is recalling certain 2019 CLS 450 Coupe and CLS 450 Coupe 4MATIC vehicles equipped with 6-cylinder gasoline engines.  The electrical line that supplies power to the engine coolant pump may contact the engine fan and chafe, possibly causing a malfunction of the coolant pump or a deactivation of the 48V on-board electrical system. A malfunctioning engine coolant pump can increase coolant temperatures, possibly leading to an engine stall.  Deactivation of the 48V on-board electrical system can cause the vehicle to not restart after using the ECO start/stop function or \"Glide\" mode.  Either of these scenarios can increase the risk of a crash.",
+      "where": "other vehicles"
+     },
+     "22V599000": {
+      "campaign": "22V599000",
+      "reported": "2022-08-08",
+      "parts": "ENGINE",
+      "text": "Shyft Group is recalling certain 2023 Spartan RV Chassis K2 vehicles.  The engine control module (ECM) may experience an internal short-circuit, which can result in an unexpected engine shut down without the ability to restart the vehicle. An unexpected engine shut down can increase the risk of a crash.  Additionally, a disabled school bus may require an evacuation procedure in an uncontrolled traffic situation, increasing the risk of injury to passengers.",
+      "where": "other vehicles"
+     }
+    },
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 5,
+     "tokens": 15375,
+     "seconds": 29.2,
+     "dollars": 0.005232
+    }
+   }
+  ]
+ ]
+}

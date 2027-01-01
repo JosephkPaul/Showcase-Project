@@ -1,0 +1,344 @@
+{
+ "recorded": {
+  "on": "2027-01-01",
+  "note": ""
+ },
+ "events": [
+  [
+   11.1,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 25 complaints"
+   }
+  ],
+  [
+   12.6,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   16.7,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   16.7,
+   "step",
+   {
+    "step": "check",
+    "found": "Every quote is real"
+   }
+  ],
+  [
+   18.7,
+   "step",
+   {
+    "step": "prove",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   26.0,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 12 past recalls, 1 of them for this failure"
+   }
+  ],
+  [
+   26.0,
+   "case",
+   {
+    "case": {
+     "failure": "The 6.2L V8 engine (L87) can experience a catastrophic failure involving the bottom end, such as a crankshaft or rod‑bearing failure, leading to a sudden loss of power or complete engine shutdown.",
+     "evidence": [
+      {
+       "complaint_id": "11786939",
+       "words": "my 2026 Cadillac Escalade with the 6.2L L87 engine suffered a complete engine failure at about 8,600 miles"
+      },
+      {
+       "complaint_id": "11781408",
+       "words": "the vehicle suddenly began making a knocking sound, immediately followed by complete engine failure and loss of propulsion"
+      },
+      {
+       "complaint_id": "11781556",
+       "words": "complete engine failure due to metal shavings in the oil"
+      },
+      {
+       "complaint_id": "11775422",
+       "words": "the engine unexpectedly seized"
+      },
+      {
+       "complaint_id": "11771301",
+       "words": "6.2L Engine blew with less than 6,200 miles"
+      },
+      {
+       "complaint_id": "11768829",
+       "words": "Vehicle engine shutdown on routs [XXX] in [XXX] while traveling at 70mph"
+      },
+      {
+       "complaint_id": "11768411",
+       "words": "the check engine light illuminated"
+      },
+      {
+       "complaint_id": "11767302",
+       "words": "the vehicle began experiencing significant engine-related problems, including shaking, rough running, loss of power, knocking-type noises, misfires, and a check-engine light"
+      },
+      {
+       "complaint_id": "11766431",
+       "words": "the vehicle failed to maintain automotive power"
+      },
+      {
+       "complaint_id": "11764377",
+       "words": "Started hearing a knocking sound from the engine"
+      },
+      {
+       "complaint_id": "11761421",
+       "words": "the vehicle experienced a sudden and catastrophic engine failure"
+      },
+      {
+       "complaint_id": "11761143",
+       "words": "First engine failed (6.2L) at 4900 miles and the was replaced"
+      },
+      {
+       "complaint_id": "11760163",
+       "words": "My engine locked up with only 9k miles on it"
+      },
+      {
+       "complaint_id": "11759620",
+       "words": "Complete engine failure in 2026 Cadillac Escalade sport platinum with 3100 miles"
+      },
+      {
+       "complaint_id": "11759379",
+       "words": "The motor started making a ticking noise, then when we came to a stop, the motor died"
+      },
+      {
+       "complaint_id": "11759076",
+       "words": "Complete engine failure at 75MPH. Vehicle only has 5000 miles on it."
+      }
+     ],
+     "recalls": [
+      {
+       "campaign": "25V274000",
+       "same_failure": true
+      }
+     ],
+     "unsaid": [],
+     "doubts": []
+    },
+    "complaints": {
+     "11786939": "On Friday, XXX, around 8:00 p.m., my 2026 Cadillac Escalade with the 6.2L L87 engine suffered a complete engine failure at about 8,600 miles on XXX in [XXX]. I heard a metal-to-metal squeak at about 45 mph that got louder at 70 mph, smelled burning oil, and saw warning lights. The engine shut down completely, I coasted to the shoulder, and it would not restart. The Cadillac app showed \"Service Engine and Transmission System now.\" My wife and two friends were in the vehicle. OnStar was called, the sheriff was dispatched, and the tow arrived about 10:35 p.m. The vehicle was towed to Flow Cadillac in [XXX]. At purchase, Flow sales had advised that this VIN was not in the suspect engine window for this failure. INFORMATION REDACTED PURSUANT TO THE FREEDOM OF INFORMATION ACT (FOIA), 5 U.S.C. 552(B)(6)",
+     "11781408": "On [XXX], while driving home in my 2026 Cadillac Escalade Sport Platinum equipped with the 6.2L V8 engine, the vehicle suddenly began making a knocking sound, immediately followed by complete engine failure and loss of propulsion.  There were no warning lights, dashboard alerts or advance indications of a mechanical issue prior to the failure.  The vehicle was leased new in March 2026 and had approximately 7,000 miles at the time of the incident.  Following the failure, the vehicle was towed to Brogan Cadillac in Totowa, New Jersey. The dealership subsequently confirmed that the entire engine requires replacement and that a replacement engine has been ordered.  The sudden loss of propulsion while driving presented a significant safety risk. I am extremely concerned that a catastrophic engine failure occurred on a vehicle that was approximately eight months old with exceptionally low mile…",
+     "11781556": "My 2026 Cadillac Escalade with 6,934 miles suffered complete engine failure due to metal shavings in the oil.  I purchased the vehicle new about 2 months ago. On Friday, November 27, 2026, I stopped at a gas station. The vehicle started making loud cranking / knocking noises and would not start back on. It had to be towed from the gas station to the dealer the same day.  The dealer confirmed metal shavings in the oil and that the engine needs replacement. The vehicle has been at the dealer since Friday, November 27, 2026.  Component failed: 6.2L V8 engine (L87), connecting rod / crankshaft bearing failure.  Safety risk: Engine failure / loss of propulsion and no-start. If this had happened while driving at highway speed, it could cause a crash. The vehicle stalled and could not be restarted.  The problem was confirmed by the dealer. The component is available for inspection at the dealer…",
+     "11775422": "The contact owns a 2026 Cadillac Escalade. The contact’s son stated that while coming to a stop, the engine unexpectedly seized. The contact stated that due to the failure, the vehicle could not be shifted into neutral. The contact’s son stated that a Police escort was required to prevent a crash. The Police issued a record to the contact’s son. The vehicle was towed to the dealer, where the engine failure was confirmed. The contact was informed that a diagnostic report would be provided later. The vehicle was not repaired. The manufacturer was made aware of the failure by telephone, and a case was opened. The contact was concerned that the failure was extremely dangerous while the contact’s son was operating the vehicle. The failure mileage was approximately 46,000.",
+     "11771301": "6.2L Engine blew with less than 6,200 miles. Driving highway speed, started by hearing a slight tick and within 3 miles, the tick got louder, check engine light came on, then the pull over notice, pulled over and wouldn't start. Awaiting install of new motor for a Rear Main Bearing failure according to Service Manager.",
+     "11768829": "Vehicle engine shutdown on routs [XXX] in [XXX] while traveling at 70mph.  INFORMATION REDACTED PURSUANT TO THE FREEDOM OF INFORMATION ACT (FOIA), 5 U.S.C. 552(B)(6)",
+     "11768411": "I purchased a new 2026 Cadillac Escalade equipped with the 6.2L V8 engine and took delivery on XXX. At approximately 9,700 miles, the vehicle developed an engine-related problem and the check engine light illuminated. I brought the vehicle to Cadillac of Norwood in [XXX] on XXX  During diagnosis, the dealership identified metal contamination in the engine oil. I was advised that, because metal was found in the oil, further internal diagnosis was stopped and the engine would need to be replaced. The dealership subsequently ordered a complete replacement engine. As of XXX, the vehicle remains at the dealership awaiting the replacement engine and has been out of service continuously since September 16.  This is particularly concerning because the vehicle is approximately six months old and has fewer than 10,000 miles. An internal engine failure resulting in metal circulating in the oil at s…",
+     "11767302": "I purchased a new 2026 Cadillac Escalade on July 27, 2026. Shortly after purchase, the vehicle began experiencing significant engine-related problems, including shaking, rough running, loss of power, knocking-type noises, misfires, and a check-engine light.  The vehicle underwent three separate repair attempts for the engine-related concerns. During these visits, the dealer diagnosed and attempted to correct the misfire and related engine issues, including work involving the ignition coil/coil pack. Despite these repair attempts, the problems continued or returned.  A fourth visit was then conducted as a final repair attempt. During this visit, a General Motors engineer became involved and attempted to diagnose and correct the vehicle’s continuing engine problems. Despite this additional manufacturer-level repair attempt, the underlying engine concern was not successfully resolved.  The …",
+     "11766431": "The contact owns a 2026 Cadillac Escalade. The contact stated that while driving 60 MPH, the vehicle failed to maintain automotive power. In addition, after depressing the brake pedal to stop the vehicle, the vehicle suddenly lost automotive power. The vehicle was taken to a local dealer where it was diagnosed; however, cause of the failure was not known. The manufacturer was made aware of the failure. The vehicle was taken back to the same local dealer, where it was diagnosed and determined that there were metal shavings inside the engine, engine oil pan, and the engine oil filter. The vehicle was also diagnosed with rod bearings #1 and #2 failures, and that the engine needed to be replaced. The failure mileage was approximately 7,000.",
+     "11764377": "Started hearing a knocking sound from the engine Saturday. Stopped driving the car the rest of the weekend. Took to the Cadillac dealer today and was just told the car needs a new engine. This is unacceptable on 130k 2026 vehicle. Hopefully, you can apply severe pressure on GM to get this issue fixed once and for all.",
+     "11761421": "On August 25, 2026, while driving my 2026 Cadillac Escalade, the vehicle experienced a sudden and catastrophic engine failure. The engine lost power and the vehicle became inoperable while I was on the road. There was no meaningful advance warning that would have allowed me to safely anticipate the failure.  The sudden loss of engine power created a serious safety concern because the vehicle could no longer be driven normally or moved under its own power. The vehicle ultimately had to be transported by a specialty tow service to an authorized Cadillac dealership.  The Cadillac dealership inspected the vehicle and advised me that there was a major internal engine failure involving the bottom end of the engine, including the crankshaft/rod-bearing area, and that the engine requires replacement.  The vehicle was purchased brand new on December 31, 2025 with approximately 15 miles and suffer…",
+     "11761143": "First engine failed (6.2L) at 4900 miles and the was replaced.  The second engine failed at 6000 miles and I am on my third engine now.",
+     "11760163": "My engine locked up with only 9k miles on it. Left me stranded in 109 degree heat. Had it towed to local dealer over 3 weeks ago they determined engine was bad and ordered new engine from GM but the engine is on back order. I need GM to buy my vehicle back so I can replace it I have nothing to drive.",
+     "11759620": "Complete engine failure in 2026 Cadillac Escalade sport platinum with 3100 miles",
+     "11759379": "The motor started making a ticking noise, then when we came to a stop, the motor died.  I was able to get it started and get us home.  As we made it home, the noise began to get worse.  The next morning I planned to take it to the dealership.  The car started and I began to drive.  We entered the freeway and as traffic picked up, we came to a stop on the freeway.  The engine died again.  I was able to start it one more time and cotinued on until we got to the exit the dealership is on.  At this point the car died again and we were unable to get it started.  It left us stranded on the offramp.  Car needed to be towed to dealership where it was discovered the engine had failed.  Cadillac replaced the engine with a new one.  This happened at 7100 miles.",
+     "11759076": "Complete engine failure at 75MPH. Vehicle only has 5000 miles on it."
+    },
+    "facts": {
+     "11786939": {
+      "received": "2026-12-21",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11781408": {
+      "received": "2026-12-01",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11781556": {
+      "received": "2026-12-01",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11775422": {
+      "received": "2026-11-03",
+      "miles": 46000,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11771301": {
+      "received": "2026-10-15",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11768829": {
+      "received": "2026-10-04",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11768411": {
+      "received": "2026-10-01",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11767302": {
+      "received": "2026-09-27",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11766431": {
+      "received": "2026-09-23",
+      "miles": 7000,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11764377": {
+      "received": "2026-09-15",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11761421": {
+      "received": "2026-09-01",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11761143": {
+      "received": "2026-08-31",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11760163": {
+      "received": "2026-08-27",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11759620": {
+      "received": "2026-08-26",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11759379": {
+      "received": "2026-08-25",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11759076": {
+      "received": "2026-08-24",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     }
+    },
+    "read": {
+     "complaints": 25,
+     "crashes": 0,
+     "fires": 0,
+     "with_miles": 3,
+     "median_miles": 7000
+    },
+    "years": [
+     {
+      "model_year": 2024,
+      "complaints": 45,
+      "last_12_months": 23,
+      "year_before": 21,
+      "last_3_months": 5,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2025,
+      "complaints": 14,
+      "last_12_months": 10,
+      "year_before": 4,
+      "last_3_months": 2,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 42,
+      "last_12_months": 42,
+      "year_before": 0,
+      "last_3_months": 10,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2027,
+      "complaints": 1,
+      "last_12_months": 1,
+      "year_before": 0,
+      "last_3_months": 1,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     }
+    ],
+    "recalls": {
+     "25V274000": {
+      "campaign": "25V274000",
+      "reported": "2025-04-24",
+      "parts": "ENGINE",
+      "text": "General Motors LLC (GM) is recalling certain 2021-2024 Cadillac Escalade and Escalade ESV, Chevrolet Silverado 1500, Suburban, and Tahoe, GMC Sierra 1500, Yukon, and Yukon XL vehicles equipped with a 6.2L V8 gas engine.  The connecting rod and/or crankshaft engine components may have manufacturing defects that can lead to engine damage and engine failure. Engine failure increases the risk of a crash.",
+      "where": "same model, other years"
+     }
+    },
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 5,
+     "tokens": 15871,
+     "seconds": 26.0,
+     "dollars": 0.005728
+    }
+   }
+  ]
+ ]
+}

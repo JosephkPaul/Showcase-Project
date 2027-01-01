@@ -1,0 +1,258 @@
+{
+ "recorded": {
+  "on": "2027-01-01",
+  "note": ""
+ },
+ "events": [
+  [
+   11.2,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 4 complaints"
+   }
+  ],
+  [
+   12.5,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   14.7,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   14.7,
+   "step",
+   {
+    "step": "check",
+    "found": "Every quote is real"
+   }
+  ],
+  [
+   16.5,
+   "step",
+   {
+    "step": "prove",
+    "found": "Claims that no driver makes: 1"
+   }
+  ],
+  [
+   17.0,
+   "step",
+   {
+    "step": "shorten",
+    "found": "Took the claims without a source out of the sentence"
+   }
+  ],
+  [
+   18.0,
+   "step",
+   {
+    "step": "prove",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   23.1,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 10 past recalls, 8 of them for this failure"
+   }
+  ],
+  [
+   23.1,
+   "case",
+   {
+    "case": {
+     "failure": "The back-over prevention camera fails to display the image at the rear of the vehicle.",
+     "evidence": [
+      {
+       "complaint_id": "11757710",
+       "words": "The contact owns a 2026 Volkswagen Tiguan. The contact stated that the back-over prevention camera failed to display the image at the rear of the vehicle, and the radio was also disabled."
+      },
+      {
+       "complaint_id": "11752706",
+       "words": "While reversing into a parking spot, the vehicle stopped unexpectedly with no obstruction present. Driver held the brake and shifted to Drive; the vehicle stopped again, then shifted itself into Park and engaged the electronic parking brake without driver input."
+      }
+     ],
+     "recalls": [
+      {
+       "campaign": "26V321000",
+       "same_failure": true
+      },
+      {
+       "campaign": "25V082000",
+       "same_failure": true
+      },
+      {
+       "campaign": "22V514000",
+       "same_failure": true
+      },
+      {
+       "campaign": "20V716000",
+       "same_failure": true
+      },
+      {
+       "campaign": "20V425000",
+       "same_failure": true
+      },
+      {
+       "campaign": "19V603000",
+       "same_failure": true
+      },
+      {
+       "campaign": "24V364000",
+       "same_failure": true
+      },
+      {
+       "campaign": "24V023000",
+       "same_failure": true
+      }
+     ],
+     "unsaid": [],
+     "doubts": []
+    },
+    "complaints": {
+     "11757710": "The contact owns a 2026 Volkswagen Tiguan. The contact stated that the back-over prevention camera failed to display the image at the rear of the vehicle, and the radio was also disabled. The vehicle was taken to the dealer twice, but the vehicle was not diagnosed or repaired. The manufacturer was made aware of the failure. The failure mileage was 1,500.",
+     "11752706": "WHO WAS INVOLVED: Driver/owner of a 2026 Volkswagen Tiguan SEL-R Line Turbo  WHAT HAPPENED: While reversing into a parking spot, the vehicle stopped unexpectedly with no obstruction present. Driver held the brake and shifted to Drive; the vehicle stopped again, then shifted itself into Park and engaged the electronic parking brake without driver input. Driver had to shift to Drive again to get the vehicle moving. On the next attempt, reverse and forward motion worked normally and the vehicle was parked successfully.  WHEN THIS OCCURRED: July 24, 2026, approximately 3:40 PM  WHERE: A parking lot with mostly empty parking; empty spaces on both sides of the target spot (there was a truck two spots over but otherwise no vehicles present), clear/unobstructed view of all parking lines, no cross-traffic, pedestrians, or objects present  WHY (SUSPECTED CAUSE): Unknown. No obstruction, object, or…"
+    },
+    "facts": {
+     "11757710": {
+      "received": "2026-08-18",
+      "miles": 1500,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11752706": {
+      "received": "2026-07-24",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     }
+    },
+    "read": {
+     "complaints": 4,
+     "crashes": 0,
+     "fires": 0,
+     "with_miles": 1,
+     "median_miles": 1500
+    },
+    "years": [
+     {
+      "model_year": 2024,
+      "complaints": 15,
+      "last_12_months": 12,
+      "year_before": 3,
+      "last_3_months": 7,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2025,
+      "complaints": 2,
+      "last_12_months": 2,
+      "year_before": 0,
+      "last_3_months": 0,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 4,
+      "last_12_months": 4,
+      "year_before": 0,
+      "last_3_months": 1,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     }
+    ],
+    "recalls": {
+     "26V321000": {
+      "campaign": "26V321000",
+      "reported": "2026-05-20",
+      "parts": "BACK OVER PREVENTION",
+      "text": "Volkswagen Group of America, Inc. (Volkswagen) is recalling certain 2024 Tiguan vehicles previously repaired under recall 25V082.  An error may occur in the camera control unit at vehicle startup, resulting in the rearview camera image not displaying as intended.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 111, \"Rear Visibility.\" A rearview camera that does not display an image can reduce the driver's rear view, increasing the risk of a crash.",
+      "where": "same model, other years"
+     },
+     "25V082000": {
+      "campaign": "25V082000",
+      "reported": "2025-02-12",
+      "parts": "BACK OVER PREVENTION",
+      "text": "Volkswagen Group of America, Inc. (Volkswagen) is recalling certain 2022-2024 Tiguan, 2023 Arteon, and 2024-2025 Audi Q3 vehicles.  An error may occur in the camera control unit at vehicle startup, resulting in the rearview camera image not displaying as intended.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 111, \"Rear Visibility.\" A rearview camera that does not display an image can reduce the driver's rear view, increasing the risk of a crash.",
+      "where": "same model, other years"
+     },
+     "22V514000": {
+      "campaign": "22V514000",
+      "reported": "2022-07-20",
+      "parts": "BACK OVER PREVENTION; EQUIPMENT",
+      "text": "Volkswagen Group of America, Inc. (Volkswagen) is recalling certain 2021 Golf GTI, Jetta GLI, Jetta NF, Arteon FL, Tiguan LWB, 2022 Taos, Jetta PA, Tiguan PA, 2021-2022 Atlas Cross Sport, and Atlas FL vehicles.  The manufacturing process of the eMMC memory module in the infotainment system may cause the rearview camera image not to display.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 111, \"Rear Visibility.\" A rearview camera that does not display an image reduces the driver's rear view, increasing the risk of a crash.",
+      "where": "same model, other years"
+     },
+     "20V716000": {
+      "campaign": "20V716000",
+      "reported": "2020-11-18",
+      "parts": "BACK OVER PREVENTION",
+      "text": "Volkswagen Group of America, Inc. (Volkswagen) is recalling certain 2021 Atlas Cross Sport, Tiguan LWB, Jetta NF, Jetta GLI, Golf GTI, Atlas FL and Arteon vehicles.  The rear view camera could malfunction during an ignition cycle, leading to a black screen or infotainment system freeze.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 111, \"Rear Visibility.\" A black or frozen rear view image reduces the driver's visibility when reversing, increasing the risk of a crash.",
+      "where": "same model, other years"
+     },
+     "20V425000": {
+      "campaign": "20V425000",
+      "reported": "2020-07-22",
+      "parts": "BACK OVER PREVENTION",
+      "text": "Tropos Technologies, Inc. (Tropos) is recalling certain 2019-2020 Able low-speed vehicles.  The back-up camera may not provide a sufficient view angle.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 111, \"Rear Visibility.\" The reduced view angle of the back-up camera display increases the risk of a crash or back-over incident.",
+      "where": "other vehicles"
+     },
+     "19V603000": {
+      "campaign": "19V603000",
+      "reported": "2019-08-15",
+      "parts": "BACK OVER PREVENTION",
+      "text": "Jaguar Land Rover North America, LLC (Land Rover) is recalling certain 2018 Range Rover and Range Rover Sport vehicles equipped with Continental Surround Camera Systems.  The back-up camera system may fail to display the rearview image when the vehicle is in reverse. Failure to display the rearview image will reduce the driver's visibility, increasing the risk of a crash.",
+      "where": "other vehicles"
+     },
+     "24V364000": {
+      "campaign": "24V364000",
+      "reported": "2024-05-23",
+      "parts": "BACK OVER PREVENTION",
+      "text": "Jaguar Land Rover North America, LLC (Land Rover) is recalling certain 2018-2022 Range Rover Sport vehicles equipped with a Surround Camera System.  Water may enter into the rearview camera, which can cause the rearview camera image not to appear on the display or display a distorted image.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 111, \"Rear Visibility.\" A rearview camera image that does not display can decrease the driver's visibility, increasing the risk of injury or crash.",
+      "where": "other vehicles"
+     },
+     "24V023000": {
+      "campaign": "24V023000",
+      "reported": "2024-01-18",
+      "parts": "BACK OVER PREVENTION",
+      "text": "Jaguar Land Rover North America, LLC (Land Rover) is recalling certain 2018-2022 Range Rover and Range Rover Sport vehicles equipped with a Surround Camera System.  Water may enter into the rearview camera, which can cause the rearview camera image not to appear on the display or display a distorted image.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 111, \"Rear Visibility.\" A rearview camera image that does not display while in reverse decreases the driver's visibility, increasing the risk of injury or crash.",
+      "where": "other vehicles"
+     }
+    },
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 7,
+     "tokens": 9291,
+     "seconds": 23.1,
+     "dollars": 0.003379
+    }
+   }
+  ]
+ ]
+}

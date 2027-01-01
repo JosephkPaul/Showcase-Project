@@ -5,7 +5,7 @@
  },
  "events": [
   [
-   5.8,
+   11.3,
    "step",
    {
     "step": "look_up",
@@ -13,7 +13,7 @@
    }
   ],
   [
-   7.1,
+   12.6,
    "step",
    {
     "step": "set_aside",
@@ -21,7 +21,7 @@
    }
   ],
   [
-   9.5,
+   16.1,
    "step",
    {
     "step": "write",
@@ -29,113 +29,188 @@
    }
   ],
   [
-   9.5,
+   16.1,
    "step",
    {
     "step": "check",
-    "found": "Claims without a source: 1"
+    "found": "Every quote is real"
    }
   ],
   [
-   12.1,
+   17.6,
    "step",
    {
-    "step": "write",
-    "found": "Wrote draft 2"
-   }
-  ],
-  [
-   12.1,
-   "step",
-   {
-    "step": "check",
+    "step": "prove",
     "found": "Every claim has a source"
    }
   ],
   [
-   16.5,
+   27.2,
    "step",
    {
     "step": "find_recalls",
-    "found": "Found 7 past recalls, 3 of them for this failure"
+    "found": "Found 12 past recalls, 5 of them for this failure"
    }
   ],
   [
-   16.5,
+   27.2,
    "case",
    {
     "case": {
-     "failure": "The engine can seize or fail to start due to bearing or rod failure, causing loss of propulsion and engine shutdown.",
+     "failure": "Engine failure due to seized or damaged crankshaft or rod bearings, resulting in sudden loss of power and engine shutdown, with no dashboard warning lights or alerts.",
      "evidence": [
+      {
+       "complaint_id": "11788643",
+       "words": "I purchased a brand-new 2026 GMC Sierra Denali 1500 approximately five months ago. At only 11,000 miles, I experienced a confirmed crankshaft failure at highway speed, resulting in substantial power loss and a potentially dangerous situation without any dashboard warnings."
+      },
+      {
+       "complaint_id": "11788361",
+       "words": "Truck lost power on return 450mile trip from in-laws for Thanksgiving at 6700miles on the odometer. Truck turned itself off and I coasted to the side of the highway and called insurance for a tow. Tow truck took truck to Pena Bender Chevrolet GMC in Clovis, New Mexico. They determined the crank bearings failed."
+      },
       {
        "complaint_id": "11787207",
        "words": "I was driving down a country road and my gauge cluster screen told me to hit the start button. I did that, both the gauge cluster screen and infotainment screen went black and I lost all propulsion. I then had to pull over and put the truck in park. From there, the engine would not start but all the electrics were still working. Engine would not turn over."
       },
       {
-       "complaint_id": "11787330",
-       "words": "With no warning and only 10,100 miles, the engine seized, shut down, and did not restart."
-      },
-      {
-       "complaint_id": "11786099",
-       "words": "The contact owns a 2026 GMC Sierra 1500. The contact stated that while driving, there was an abnormal knocking sound coming from under the hood. The vehicle was taken to a local dealer, where it was diagnosed with a lower thrust bearing failure, and it was determined that the engine needed to be replaced."
-      },
-      {
-       "complaint_id": "11783775",
-       "words": "Vehicle: 2026 GMC Sierra 1500 SLT 4WD Engine: 6.2L V8 L87 VIN: [XXX] Mileage: Approximately 29,000 miles  I am filing this complaint because my 2026 GMC Sierra experienced a catastrophic engine failure that created a serious safety hazard.  While driving, I pulled out and passed a tractor-trailer. Immediately after completing the pass, my truck suddenly lost power and shut down. The tractor-trailer was close enough that it nearly struck my vehicle. This placed me in an extremely dangerous situation through no fault of my own.  The dashboard and electrical systems remained illuminated, but the engine would not crank. After the vehicle sat for a period of time, it still would not start.  The dealership subsequently determined that the 6.2L engine was seized. General Motors has approved a replacement engine under warranty.  My concern is that a relatively new 2026 vehicle with approximately…"
+       "complaint_id": "11781081",
+       "words": "Engine seized, truck would not move or go into neutral. At an intersection. Dealer reported that the engine was seized and would need to be replaced. 14,581 miles on the vehicle. no warning lights or indications."
       },
       {
        "complaint_id": "11781444",
-       "words": "Catastrophic Engine Failure. Conjecting Rod Bearings Seized/Spun, Thrust bearing crushed With excessive end play. Crank shaft also malfunctioned. All of this happened with minimal miles on the vehicle. I took it in and had total engine replacement after GM confirmed the Engine malfunctioned. I wanted to be on record of saying the recall with 6.2 should not stop with 2024 these engines are not safe."
+       "words": "Catastrophic Engine Failure. Conjecting Rod Bearings Seized/Spun, Thrust bearing crushed With excessive end play. Crank shaft also malfunctioned. All of this happened with minimal miles on the vehicle."
+      },
+      {
+       "complaint_id": "11780155",
+       "words": "The contact owns a 2026 GMC Sierra 1500. The contact stated that while driving, the vehicle suddenly lost power. The contact was able to bring the vehicle to a complete stop and then attempted to restart the vehicle; however, it was determined that the engine was blown."
       }
      ],
      "recalls": [
+      {
+       "campaign": "25V274000",
+       "same_failure": true
+      },
       {
        "campaign": "26V532000",
        "same_failure": true
       },
       {
-       "campaign": "25V344000",
+       "campaign": "21V502000",
        "same_failure": true
       },
       {
-       "campaign": "26V080000",
+       "campaign": "22V691000",
+       "same_failure": true
+      },
+      {
+       "campaign": "20V255000",
        "same_failure": true
       }
      ],
-     "doubts": [
-      {
-       "reason": "parts wear out",
-       "complaints": [
-        "11787207",
-        "11787330",
-        "11786099"
-       ]
-      },
-      {
-       "reason": "different failures mixed together",
-       "complaints": [
-        "11787213",
-        "11779814",
-        "11779823"
-       ]
-      },
-      {
-       "reason": "poor repair or wrong use",
-       "complaints": [
-        "11782797",
-        "11777822"
-       ]
-      }
-     ]
+     "unsaid": [],
+     "doubts": []
     },
     "complaints": {
+     "11788643": "I purchased a brand-new 2026 GMC Sierra Denali 1500 approximately five months ago. At only 11,000 miles, I experienced a confirmed crankshaft failure at highway speed, resulting in substantial power loss and a potentially dangerous situation without any dashboard warnings.",
+     "11788361": "Truck lost power on return 450mile trip from in-laws for Thanksgiving at 6700miles on the odometer. Truck turned itself off and I coasted to the side of the highway and called insurance for a tow. Tow truck took truck to Pena Bender Chevrolet GMC in Clovis, New Mexico. They determined the crank bearings failed. I filed a request with GM under their buyback and repurchase program and was denied. GM Case #: 119064095.",
      "11787207": "I was driving down a country road and my gauge cluster screen told me to hit the start button. I did that, both the gauge cluster screen and infotainment screen went black and I lost all propulsion. I then had to pull over and put the truck in park. From there, the engine would not start but all the electrics were still working. Engine would not turn over. I had to get it towed to the dealership and their preliminary diagnosis was a seized engine.",
-     "11787330": "With no warning and only 10,100 miles, the engine seized, shut down, and did not restart. Vehicle was towed to local dealership, and a new engine is being replaced in.",
-     "11786099": "The contact owns a 2026 GMC Sierra 1500. The contact stated that while driving, there was an abnormal knocking sound coming from under the hood. The vehicle was taken to a local dealer, where it was diagnosed with a lower thrust bearing failure, and it was determined that the engine needed to be replaced. Upon further investigation, the contact associated the failure with NHTSA Action Number: EA26005 (Engine) and NHTSA Campaign Number: 25V274000 (Engine and Engine Cooling); however, the VIN was not included. The manufacturer was made aware of the failure by the local dealer. The failure mileage was approximately 17,000.",
-     "11783775": "Vehicle: 2026 GMC Sierra 1500 SLT 4WD Engine: 6.2L V8 L87 VIN: [XXX] Mileage: Approximately 29,000 miles  I am filing this complaint because my 2026 GMC Sierra experienced a catastrophic engine failure that created a serious safety hazard.  While driving, I pulled out and passed a tractor-trailer. Immediately after completing the pass, my truck suddenly lost power and shut down. The tractor-trailer was close enough that it nearly struck my vehicle. This placed me in an extremely dangerous situation through no fault of my own.  The dashboard and electrical systems remained illuminated, but the engine would not crank. After the vehicle sat for a period of time, it still would not start.  The dealership subsequently determined that the 6.2L engine was seized. General Motors has approved a replacement engine under warranty.  My concern is that a relatively new 2026 vehicle with approximately…",
-     "11781444": "Catastrophic Engine Failure. Conjecting Rod Bearings Seized/Spun, Thrust bearing crushed With excessive end play. Crank shaft also malfunctioned. All of this happened with minimal miles on the vehicle. I took it in and had total engine replacement after GM confirmed the Engine malfunctioned. I wanted to be on record of saying the recall with 6.2 should not stop with 2024 these engines are not safe."
+     "11781081": "Engine seized, truck would not move or go into neutral. At an intersection. Dealer reported that the engine was seized and would need to be replaced. 14,581 miles on the vehicle. no warning lights or indications.",
+     "11781444": "Catastrophic Engine Failure. Conjecting Rod Bearings Seized/Spun, Thrust bearing crushed With excessive end play. Crank shaft also malfunctioned. All of this happened with minimal miles on the vehicle. I took it in and had total engine replacement after GM confirmed the Engine malfunctioned. I wanted to be on record of saying the recall with 6.2 should not stop with 2024 these engines are not safe.",
+     "11780155": "The contact owns a 2026 GMC Sierra 1500. The contact stated that while driving, the vehicle suddenly lost power. The contact was able to bring the vehicle to a complete stop and then attempted to restart the vehicle; however, it was determined that the engine was blown. The contact stated that prior to the engine failure, the check engine warning light was illuminated. The vehicle was towed to the dealer, and an engine replacement was recommended. The repair was pending. The failure mileage was 11,000."
     },
+    "facts": {
+     "11788643": {
+      "received": "2026-12-29",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11788361": {
+      "received": "2026-12-28",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11787207": {
+      "received": "2026-12-22",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11781081": {
+      "received": "2026-11-30",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11781444": {
+      "received": "2026-12-01",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11780155": {
+      "received": "2026-11-24",
+      "miles": 11000,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     }
+    },
+    "read": {
+     "complaints": 25,
+     "crashes": 0,
+     "fires": 0,
+     "with_miles": 2,
+     "median_miles": 11000
+    },
+    "years": [
+     {
+      "model_year": 2024,
+      "complaints": 231,
+      "last_12_months": 107,
+      "year_before": 118,
+      "last_3_months": 16,
+      "crashes": 1,
+      "fires": 1,
+      "injured": 4,
+      "deaths": 0
+     },
+     {
+      "model_year": 2025,
+      "complaints": 75,
+      "last_12_months": 59,
+      "year_before": 16,
+      "last_3_months": 19,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 129,
+      "last_12_months": 128,
+      "year_before": 1,
+      "last_3_months": 41,
+      "crashes": 1,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     }
+    ],
     "recalls": {
+     "25V274000": {
+      "campaign": "25V274000",
+      "reported": "2025-04-24",
+      "parts": "ENGINE",
+      "text": "General Motors LLC (GM) is recalling certain 2021-2024 Cadillac Escalade and Escalade ESV, Chevrolet Silverado 1500, Suburban, and Tahoe, GMC Sierra 1500, Yukon, and Yukon XL vehicles equipped with a 6.2L V8 gas engine.  The connecting rod and/or crankshaft engine components may have manufacturing defects that can lead to engine damage and engine failure. Engine failure increases the risk of a crash.",
+      "where": "same model, other years"
+     },
      "26V532000": {
       "campaign": "26V532000",
       "reported": "2026-08-13",
@@ -143,18 +218,25 @@
       "text": "Ford Motor Company (Ford) is recalling certain 2026 Explorer vehicles equipped with a 2.3L engine. The engine connecting rod bearings may seize, which can result in engine failure. Engine failure can result in a loss of drive power, increasing the risk of a crash.  In addition, bearing failure may cause a breach in the engine block, allowing oil to leak, increasing the risk of a fire.",
       "where": "other vehicles"
      },
-     "25V344000": {
-      "campaign": "25V344000",
-      "reported": "2025-06-13",
+     "21V502000": {
+      "campaign": "21V502000",
+      "reported": "2021-07-01",
       "parts": "ENGINE",
-      "text": "Ford Motor Company (Ford) is recalling certain 2025 Transit, F-150, and Explorer vehicles. The connecting rod and rod bearing components may have manufacturing defects that can lead to engine damage and engine failure. A damaged engine can result in engine failure and a stall, increasing the risk of a crash.",
+      "text": "Aprilia is recalling certain 2021 RS 660 and Tuono 660 motorcycles.  The engine crankshaft connecting rod may break due to improper heat-treatment. A broken connecting rod can cause a sudden engine stall, increasing the risk of a crash.",
       "where": "other vehicles"
      },
-     "26V080000": {
-      "campaign": "26V080000",
-      "reported": "2026-02-11",
+     "22V691000": {
+      "campaign": "22V691000",
+      "reported": "2022-09-15",
       "parts": "ENGINE",
-      "text": "Nissan North America, Inc. (Nissan) is recalling certain 2023-2025 Rogue vehicles equipped with 3-cylinder 1.5L variable compression turbo (VC-Turbo) engines. Increased temperatures can break down the engine oil, which may cause the engine bearings to seize and become damaged, leading to engine failure. Engine failure can cause a loss of drive power, increasing the risk of a crash. A bearing failure may cause a breach in the engine block, allowing hot oil to be discharged, increasing the risk of an engine fire.",
+      "text": "Navistar, Inc. (Navistar) is recalling certain 2018-2021 International HV, 2018-2020 International HX, 2018-2021 International LT and International RH vehicles.  The connecting rod wrist pin may crack, resulting in connecting rod failure. Connecting rod failure can cause an engine shutdown, increasing the risk of a crash.",
+      "where": "other vehicles"
+     },
+     "20V255000": {
+      "campaign": "20V255000",
+      "reported": "2020-05-07",
+      "parts": "ENGINE",
+      "text": "Navistar, Inc. (Navistar) is recalling certain 2018-2020 International LT and 2019-2020 International RH trucks.  The wrist pin bushing of the engine connecting rod may fail. Connecting rod failure may result in an unexpected engine shutdown, increasing the risk of a crash.",
       "where": "other vehicles"
      }
     },
@@ -165,9 +247,9 @@
       "meta-llama-4-maverick-040225"
      ],
      "calls": 5,
-     "tokens": 14062,
-     "seconds": 16.5,
-     "dollars": 0.003397
+     "tokens": 13227,
+     "seconds": 27.2,
+     "dollars": 0.00477
     }
    }
   ]

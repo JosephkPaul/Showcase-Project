@@ -5,7 +5,7 @@
  },
  "events": [
   [
-   4.8,
+   11.4,
    "step",
    {
     "step": "look_up",
@@ -13,7 +13,7 @@
    }
   ],
   [
-   5.8,
+   12.7,
    "step",
    {
     "step": "set_aside",
@@ -21,7 +21,7 @@
    }
   ],
   [
-   8.6,
+   15.2,
    "step",
    {
     "step": "write",
@@ -29,47 +29,59 @@
    }
   ],
   [
-   8.6,
+   15.2,
    "step",
    {
     "step": "check",
+    "found": "Every quote is real"
+   }
+  ],
+  [
+   16.8,
+   "step",
+   {
+    "step": "prove",
     "found": "Every claim has a source"
    }
   ],
   [
-   13.8,
+   23.9,
    "step",
    {
     "step": "find_recalls",
-    "found": "Found 10 past recalls, 2 of them for this failure"
+    "found": "Found 15 past recalls, 2 of them for this failure"
    }
   ],
   [
-   13.8,
+   23.9,
    "case",
    {
     "case": {
-     "failure": "Interior door handle cable or plastic retaining piece fails, causing the handle to become inoperable and preventing the door from opening from the inside, which can trap occupants in an emergency.",
+     "failure": "Interior door handle assembly fails to operate, preventing the driver from opening the door from inside the vehicle, requiring use of the exterior handle or window to exit.",
      "evidence": [
       {
        "complaint_id": "11787848",
        "words": "The interior driver side door handle cable becomes unlatched, resulting in inability to open the door requiring either use of the exterior handle or crawling to other side of car to exit the vehicle."
       },
       {
+       "complaint_id": "11785275",
+       "words": "I went to open my driver side door and the handle works, but it does not open the door."
+      },
+      {
        "complaint_id": "11784308",
-       "words": "Passenger side door handle failed. Broke off from door while attempting to open door.   Not being able to open a vehicle door from the inside is a significant safety issue preventing emergency egress."
+       "words": "Passenger side door handle failed. Broke off from door while attempting to open door."
+      },
+      {
+       "complaint_id": "11780022",
+       "words": "Drivers door interior door handle broke inside the door. Unable to open drivers door from inside the vehicle."
       },
       {
        "complaint_id": "11779672",
-       "words": "Plastic piece that retains cable that actuates the door latch broke.  This failure entrapped rear seat occupant who required assistance to exit."
+       "words": "The failure mode of both events is exactly the same and the material is the same."
       },
       {
-       "complaint_id": "11776088",
-       "words": "Both front drivers and front passenger interior door handles became inoperable. First the passenger side. Dealer replaced defective part. Now the driver side leaving the driver and passenger inside the car without being able to exit the vehicle."
-      },
-      {
-       "complaint_id": "11764169",
-       "words": "The interior door handle snapped and failed completely under normal operation, causing an immediate loss of driver egress. The handle went limp, leaving the door impossible to open from inside the cabin and creating an entrapment hazard in the event of an emergency."
+       "complaint_id": "11779062",
+       "words": "Interior door handle stopped working after normal use."
       }
      ],
      "recalls": [
@@ -78,41 +90,107 @@
        "same_failure": true
       },
       {
-       "campaign": "20V184000",
+       "campaign": "11V049000",
        "same_failure": true
       }
      ],
-     "doubts": [
-      {
-       "reason": "parts wear out",
-       "complaints": [
-        "11771822",
-        "11771763"
-       ]
-      },
-      {
-       "reason": "different failures mixed together",
-       "complaints": [
-        "11779672",
-        "11776088"
-       ]
-      },
-      {
-       "reason": "poor repair or wrong use",
-       "complaints": [
-        "11780022",
-        "11767229"
-       ]
-      }
-     ]
+     "unsaid": [],
+     "doubts": []
     },
     "complaints": {
      "11787848": "The interior driver side door handle cable becomes unlatched, resulting in inability to open the door requiring either use of the exterior handle or crawling to other side of car to exit the vehicle.   Concern is If someone was involved in an accident, or experienced an emergency and needed to exit the car and the driver side door was the only option, this could be potentially lethal or cause harm.",
+     "11785275": "I went to open my driver side door and the handle works, but it does not open the door. Did not use any force other than the normal method I use to open the door. I take good care of my vehicle and have no explanation for why it no longer works. I currently have to roll down the window and open the door from the outside, which still does work.",
      "11784308": "Passenger side door handle failed. Broke off from door while attempting to open door.   Not being able to open a vehicle door from the inside is a significant safety issue preventing emergency egress.  Yes the problem has been confirmed by a toyota dealer.",
+     "11780022": "Drivers door interior door handle broke inside the door.  Unable to open drivers door from inside the vehicle.  Must roll down window and open door with outside door handle.  Due to local dealers stating parts are on backorder, I found an online OEM parts dealer to order a replacement interior door handle assembly, and replaced it myself.  I did not want to deal with the long term safety hazard of not being able to open the door from the interior of the vehicle.",
      "11779672": "11/21/2026. 48,880 miles.  2025 Tacoma SR5 suffered a second failed interior plastic door handle.  Plastic piece that retains cable that actuates the door latch broke.  This failure entrapped rear seat occupant who required assistance to exit.    The first interior door handle that failed on this same vehicle was reported earlier this year.  The failure mode of both events is exactly the same and the material is the same. Only difference is the first failure was the right side and this failure is the left side.  At what point will Toyota or the NHTSA issue a recall.  Toyota is not upgrading the interior door handles which further contributes to this recurring problem.  In the interim, Toyota should offer free replacement for parts and labor for an extended time beyond the 36 mo/36,000 warranty.",
-     "11776088": "Both front drivers and front passenger interior door handles became inoperable. First the passenger side. Dealer replaced defective part. Now the driver side leaving the driver and passenger inside the car without being able to exit the vehicle. The occurrences did not happen luckily during a roadside event, otherwise the passengers would have experienced the inability to exit the vehicle.",
-     "11764169": "The interior door handle snapped and failed completely under normal operation, causing an immediate loss of driver egress. The handle went limp, leaving the door impossible to open from inside the cabin and creating an entrapment hazard in the event of an emergency. Exiting the vehicle requires the window to be rolled down to access the exterior handle.  The failure occurred suddenly with no prior warning or indication of potential failure. The vehicle was taken to an authorized Toyota dealership, which confirmed internal component failure and ordered a replacement assembly under warranty. The dealership noted the replacement part is currently on national backorder due to high replacement volume."
+     "11779062": "Interior door handle stopped working after normal use. Five months ago, rear passenger door handle stopped working, was repaired, and now the driver seat interior handle stopped working. This is a major issue, as in the event of an accident or in need of an immediate exit."
     },
+    "facts": {
+     "11787848": {
+      "received": "2026-12-24",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11785275": {
+      "received": "2026-12-14",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11784308": {
+      "received": "2026-12-10",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11780022": {
+      "received": "2026-11-23",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11779672": {
+      "received": "2026-11-21",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11779062": {
+      "received": "2026-11-18",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     }
+    },
+    "read": {
+     "complaints": 25,
+     "crashes": 0,
+     "fires": 0,
+     "with_miles": 0,
+     "median_miles": null
+    },
+    "years": [
+     {
+      "model_year": 2024,
+      "complaints": 10,
+      "last_12_months": 6,
+      "year_before": 4,
+      "last_3_months": 3,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 1,
+      "deaths": 0
+     },
+     {
+      "model_year": 2025,
+      "complaints": 61,
+      "last_12_months": 58,
+      "year_before": 3,
+      "last_3_months": 20,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 2,
+      "last_12_months": 2,
+      "year_before": 0,
+      "last_3_months": 1,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     }
+    ],
     "recalls": {
      "20V151000": {
       "campaign": "20V151000",
@@ -121,11 +199,11 @@
       "text": "Lamborghini (Automobili Lamborghini) is recalling certain 2020 Aventador SVJ Coupe and Aventador SVJ Roadster vehicles.  The interior door handle mechanism may fail, resulting in the vehicle's door being unable to be opened by using the inside door handle. If a door cannot be opened with the interior handle in the case of an emergency, it can increase the risk of injury for the driver or passenger.",
       "where": "other vehicles"
      },
-     "20V184000": {
-      "campaign": "20V184000",
-      "reported": "2020-03-26",
-      "parts": "LATCHES/LOCKS/LINKAGES",
-      "text": "General Motors LLC (GM) is recalling certain 2019-2020 Chevrolet Bolt EV vehicles.  The door-handle cable inside the rear doors may be too long, allowing contact with the window when it is opened, possibly damaging the cable.  A damaged cable may cause the rear door to open unintentionally when the rear window is opened.  Additionally, it may cause the rear inside door handle to not work. If the rear door opens while driving, or the door handle fails to open the rear door, there is an increased risk of injury to the rear passengers.",
+     "11V049000": {
+      "campaign": "11V049000",
+      "reported": "2011-02-01",
+      "parts": "STRUCTURE",
+      "text": "FORD IS RECALLING CERTAIN MODEL YEAR 2009 AND 2010 F-150 VEHICLES MANUFACTURED FROM JANUARY 18, 2008, THROUGH NOVEMBER 30, 2009.  THE INTERIOR DOOR HANDLE HOUSING EMBOSSMENT RETAINING THE INTERIOR DOOR HANDLE SPRING MAY FRACTURE DURING NORMAL USAGE RESULTING IN INSUFFICIENT SPRING FORCE TO RETURN THE HANDLE TO THE FULLY STOWED POSITION. IN THE EVENT OF A SIDE IMPACT CRASH, THE DOOR HANDLE SPRING CAN FAIL CAUSING THE DOOR LATCH TO OPEN.",
       "where": "other vehicles"
      }
     },
@@ -135,10 +213,10 @@
       "gpt-oss-20b-080525",
       "meta-llama-4-maverick-040225"
      ],
-     "calls": 4,
-     "tokens": 10390,
-     "seconds": 13.8,
-     "dollars": 0.003229
+     "calls": 5,
+     "tokens": 13405,
+     "seconds": 23.9,
+     "dollars": 0.004593
     }
    }
   ]
