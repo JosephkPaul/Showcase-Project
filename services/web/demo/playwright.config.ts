@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 const address = "http://127.0.0.1:4173/";
 
 /** Opens the built website like its visitors do: npm run demo && npm run demo:e2e
- * Two of the three browsers must be downloaded: npx playwright install firefox webkit */
+ * The browsers must be downloaded first: npx playwright install */
 export default defineConfig({
   testMatch: "website.spec.ts",
   timeout: 90_000,
@@ -15,7 +15,7 @@ export default defineConfig({
       name: "Chrome",
       use: process.env.CHROME
         ? { launchOptions: { executablePath: process.env.CHROME } }
-        : { channel: "chrome" },
+        : devices["Desktop Chrome"],
     },
     { name: "Firefox", use: devices["Desktop Firefox"] },
     // The engine of Safari, on the small screen where most people open a link.

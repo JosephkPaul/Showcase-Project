@@ -73,7 +73,7 @@ The `data` parts run in Databricks Free Edition. The guides of [stage 2](docs/st
 | `services/evidence` | `uv sync`, then `uv run pytest` (needs Java 17 or newer, for Spark) |
 | `services/case-service` | `mvn verify` (needs Docker, because it starts a real database) |
 | `services/web` | `npm ci`, then `npm test` |
-| The public website | `npx playwright install firefox webkit`, `npm run demo`, then `npm run demo:e2e` in `services/web`. It visits the website with three browsers |
+| The public website | `npx playwright install`, `npm run demo`, then `npm run demo:e2e` in `services/web`. It visits the website with three browsers |
 | Everything together | Start the system with an empty trail, then `npm run e2e` in `services/web`. It uses the Chrome on your computer |
 | Releases and failures | `python deploy/rehearse.py` and `python deploy/restore.py`, after the preparation in the [stage 7 guide](docs/stage-7-operations.md) |
 | Many people at once | Start the system, then use the command at the top of `deploy/crowd.js` (needs Docker) |
