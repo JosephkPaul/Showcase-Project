@@ -2,6 +2,7 @@
 
 import gzip
 import io
+import json
 import threading
 import zipfile
 from datetime import UTC, date, datetime
@@ -19,6 +20,7 @@ from fetcher.archive import Archive
 from fetcher.files import LayoutChanged
 from fetcher.jobs import NothingNew, check_age, fetch, publish
 from fetcher.sources import Source, sources
+from fetcher.vehicles import COLUMNS, collect
 
 DAY_1 = datetime(2026, 1, 1, tzinfo=UTC)
 DAY_2 = datetime(2026, 1, 2, tzinfo=UTC)
@@ -60,7 +62,7 @@ def archive(request, tmp_path):
 
 @pytest.fixture
 def site():
-    """A small web server. Tests change site.body, site.etag and site.missing."""
+    """A small web server. Tests change site.body, site.etag, site.missing and site.pages."""
 
     class Handler(BaseHTTPRequestHandler):
         def do_HEAD(self):
@@ -76,16 +78,17 @@ def site():
             self.send_response(server.status)
             if server.etag:
                 self.send_header("ETag", server.etag)
-            self.send_header("Content-Length", str(len(server.body)))
+            body = server.pages.get(self.path, server.body)
+            self.send_header("Content-Length", str(len(body)))
             self.end_headers()
-            self.wfile.write(server.body)
+            self.wfile.write(body)
 
         def log_message(self, *args):
             pass
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     server.status, server.etag, server.body = 200, None, zipped(b"1\ta\tb", b"2\tc\td")
-    server.missing = set()
+    server.missing, server.pages = set(), {}
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield server
     server.shutdown()
@@ -153,7 +156,8 @@ def test_publishes_each_snapshot_once_as_utf8(archive, site, source, tmp_path):
 
 def names(today: date) -> list[str]:
     """What the newest complaints could be called on that day, without the folder."""
-    return [url.rpartition("_")[2] for url in sources(today)[-2].urls]
+    [newest] = [s for s in sources(today) if s.added_column and s.dataset == "complaints"]
+    return [url.rpartition("_")[2] for url in newest.urls]
 
 
 def test_the_name_of_the_newest_file_follows_the_calendar():
@@ -189,3 +193,48 @@ def test_a_file_that_stops_growing_is_noticed(archive, site):
     assert fetch(source, archive, httpx.Client(), DAY_2) == "unchanged"
     with pytest.raises(NothingNew, match="20260102"):
         check_age(source, archive, date(2026, 1, 24))
+
+
+def test_answers_of_the_api_become_one_file(archive, site, tmp_path):
+    """Three makers. Only the last four reports about light vehicles count."""
+    address = f"http://127.0.0.1:{site.server_port}"
+
+    def period(year, quarter, **reports):
+        named = [{"categoryCode": c, "reportUrl": f"{address}/{url}"} for c, url in reports.items()]
+        return {"year": year, "quarter": quarter, "reports": named}
+
+    row = {"make": "ACME", "model": "ROAD\tSTER", "modelYear": 2025, "totalProduction": 1200}
+    answers = {
+        "/manufacturers": [{"id": 1}, {"id": 2}, {"id": 3}],
+        "/manufacturers/1": [
+            {
+                "name": "Acme Motors",
+                "productions": [
+                    period(2026, 1, L="old", T="trailers"),
+                    period(2026, 2, L="new"),
+                    period(2026, 3, T="trailers"),
+                    period(2025, 2, L="too old"),
+                    period(2025, 3, L="empty"),
+                    period(2025, 4, L="empty"),
+                ],
+            }
+        ],
+        "/manufacturers/2": [{"name": "Trailers only", "productions": [period(2026, 2, T="x")]}],
+        "/manufacturers/3": [{"name": "Nothing built", "productions": None}],
+        "/new": [row, row | {"model": "COUPE", "platform": "X1"}],
+        "/old": [row | {"totalProduction": 900}],
+        "/empty": [],
+    }
+    site.pages = {path: json.dumps({"results": some}).encode() for path, some in answers.items()}
+    source = Source("vehicles", "vehicles_built", (address,), len(COLUMNS), collect=collect)
+
+    assert fetch(source, archive, httpx.Client(), DAY_1) == "saved"
+    assert fetch(source, archive, httpx.Client(), DAY_2) == "unchanged"
+    publish(source, archive, tmp_path)
+    [published] = [path for path in tmp_path.rglob("*.txt.gz")]
+    lines = gzip.open(published, "rt", encoding="utf-8").read().splitlines()
+    assert lines == [
+        "Acme Motors\t2026\t1\tACME\tROAD STER\t2025\t\t\t\t900",
+        "Acme Motors\t2026\t2\tACME\tCOUPE\t2025\t\tX1\t\t1200",
+        "Acme Motors\t2026\t2\tACME\tROAD STER\t2025\t\t\t\t1200",
+    ]

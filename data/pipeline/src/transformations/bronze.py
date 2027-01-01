@@ -29,3 +29,13 @@ def complaint_lines():
 @dp.table(name="bronze.recall_lines", comment="Recall files, one row per line, unchanged")
 def recall_lines():
     return new_lines("recalls")
+
+
+@dp.table(name="bronze.investigation_lines", comment="Investigation files, one row per line")
+def investigation_lines():
+    return new_lines("investigations")
+
+
+@dp.table(name="bronze.vehicle_lines", comment="What the makers reported, one row per line")
+def vehicle_lines():
+    return new_lines("vehicles_built")
