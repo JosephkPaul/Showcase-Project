@@ -63,7 +63,7 @@ What we can say:
 
 - **It beats counting.** In the second test, the lead is 4.6 points, and the 95% range is 2.0 to 7.3. In the first test it was 1.5 to 9.2. Luck does not explain it.
 - **It is almost four times as good as a random pick.** One warning in eight was followed by a recall. The typical right warning came 3 or 4 months ahead.
-- **It does not clearly beat the simple jump score.** That was already open after the first test. The second one was planned to answer it, with twice as many warnings, and the answer is no: 1.0 point better, with a range from 1.3 points worse to 3.4 better.
+- **It does not clearly beat the simple jump score.** That was already open after the first test. The second one was planned to answer it, with twice as many warnings, and the answer is no: 1.0 point better, with a range from 1.3 points worse to 3.4 better. [Both tests together](https://github.com/JosephkPaul/Showcase-Project/actions/runs/53154280293) do not settle it either (0.7 points worse to 3.4 better). To prove a lead this small, we would need about 15 years of warnings.
 - **It misses most recalls.** With 20 warnings a month it caught 15% of the 531 recalls that drivers could have noticed. The jump score caught the same share.
 
 **Why do we keep the model, if one line of code is about as good?** Because the plan said that nothing changes after the test, and because the jump score is easy to fool. Ten false complaints put a healthy car on its list in 82% of our tries, and on the list of the model in 22%. With twenty, the model is fooled in more than half of the tries too. [Decision 28](decisions/0028-a-second-final-test.md) has the whole table.
@@ -71,6 +71,36 @@ What we can say:
 **Everybody can repeat these numbers.** `data/repeat.py` loads the public files and prints this table in about six minutes, without an account. Databricks gives slightly different numbers, because it also uses the parts that the text model suggested, and only complaints since 2015.
 
 **The next test has already begun, and everybody can watch it.** The list of November 2026 was published on January 1, 2027, and it does not change any more. Nobody can know today which of its 20 warnings are right. [Our website](https://josephkpaul.github.io/Showcase-Project/) counts the recalls that come until the end of November 2027. We expect two or three ([decision 34](decisions/0034-a-test-that-everybody-can-watch.md)).
+
+### Where it is wrong
+
+One number for all cars can hide a lot. So we also looked at each of the 2,640 warnings that the model would have given from 2015 to 2025, and at each of the 1,173 recalls that it missed. All these years are used up, so this describes the model and tests nothing.
+
+**For years, it saw air bags everywhere.** From 2015 to 2017, 71% of its warnings were about air bags. In these years, one recall after the other came for the air bags of one supplier, Takata, about 67 million in the end. So the model learned that air bags mean a recall. It calmed down slowly: in 2025, it was 13%. Warnings about air bags were right in 11.5% of all cases, and the others in 16%. We tried three ideas against this. The simplest one helped most, and it now [waits for its test](decisions/0036-a-simpler-model-waits-for-its-test.md).
+
+**It is not equally good for every maker.**
+
+| Maker | Warnings | Right | 95% range against all others, in points |
+| --- | --- | --- | --- |
+| Tesla | 130 | 28% | +4.5 to +26.8 |
+| Ram | 78 | 27% | +7.6 to +25.0 |
+| All makers together | 2,640 | 14% | |
+| Nissan | 129 | 6% | -12.7 to -1.7 |
+
+For the other large makers, the difference can be luck. We compared 21 of them, so one or two can stand out by luck alone. We do not know what is special about Nissan. The air bags are not the whole answer: 5 of its 72 warnings about them were right, and 3 of its 57 others.
+
+**Why it misses a recall:**
+
+| What was in the way | Share of the missed recalls |
+| --- | --- |
+| Other cars looked worse, and there are only 20 places a month | 37% |
+| We had warned about the same car, but about another part | 34% |
+| Hardly anybody had complained in the year before | 21% |
+| We had warned in the year before. Each year begins with an empty list, so the replay does not count it | 8% |
+
+The second line is a hint for the reader of a warning: look at the whole car, not only at the part that we name.
+
+`python repeat.py` with `--errors` prints all of this, and with `--make NISSAN` every single warning about this maker.
 
 ## 4. Reading what the driver wrote
 
@@ -129,6 +159,8 @@ Three complaints where one is normal, and 300 where 100 are normal, are both "th
 
 MLflow keeps every run with its data size, settings and results. Unity Catalog keeps every version of the model. The label `approved` marks the one in use, and it only moves when a new version does as well on the same test. See [decision 10](decisions/0010-approve-models-by-measurement.md).
 
+A model also gets old. Ours stays as good as new for two years without training, and after four years it is clearly worse. [Decision 8](decisions/0008-simple-model-for-warnings.md#how-old-may-the-weights-be) shows how we measured that.
+
 ## 7. Where to look
 
 | Question | File |
@@ -138,6 +170,7 @@ MLflow keeps every run with its data size, settings and results. Unity Catalog k
 | Which numbers does the warning model see? | `data/detection/detection/model.py` |
 | How is the list of warnings made? | `data/detection/detection/today.py` |
 | How are the ways of ranking compared? | `data/detection/detection/compare.py` |
+| Where is the model wrong, and why? | `data/detection/detection/errors.py` |
 | What does the reader learn besides the place on the list? | `data/detection/detection/context.py` |
 | Did the published lists come true? | `data/detection/detection/published.py` |
 | How easy is it to fool? | `data/detection/detection/flood.py` |
