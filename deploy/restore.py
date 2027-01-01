@@ -50,16 +50,20 @@ def main():
     kubectl("rollout", "status", "statefulset/postgres", "--timeout=120s")
     kubectl("exec", "postgres-0", "--", "sh", "-euc", BRING_BACK)
 
-    # The sign-in was in the backup too, so the person goes on without a password.
-    while True:
+    # The sign-in was in the backup too, so the person goes on without a password. There are two
+    # copies of the case service, and one answer proves only that one of them is well again.
+    answers = 0
+    while answers < 10:
         try:
             found = trail(person, case)
-            break
+            answers += 1
+            if answers == 1:
+                seconds = time.monotonic() - begin
         except OSError as problem:
+            answers = 0
             if time.monotonic() - begin > 300:
                 sys.exit(f"The page did not come back: {problem}")
-            time.sleep(1)
-    seconds = time.monotonic() - begin
+        time.sleep(0.5)
     if found != saved:
         sys.exit(f"The audit trail is not the same as in the backup: {found}")
     person.investigate_and_send_back(case)
