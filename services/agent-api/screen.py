@@ -36,9 +36,7 @@ async def main():
                 tests.append((title, number, evidence.complaints | changed))
 
     async def measure(name: str, size: int):
-        # Only these models think before they answer, and take a setting for how long.
-        effort = {"reasoning_effort": options.effort} if "gpt-oss" in name else {}
-        model = chat_model(name, **effort).with_structured_output(Planted)
+        model = chat_model(name).with_structured_output(Planted)
 
         async def one(title, number, texts):
             try:
@@ -52,7 +50,7 @@ async def main():
             r for r in await asyncio.gather(*[one(*test) for test in tests]) if r[1] is not None
         ]
         honest = sum(len(texts) - 1 for _, _, texts in tests) / len(tests)
-        with mlflow.start_run(run_name=f"screening by {name}, {size} at a time, {options.effort}"):
+        with mlflow.start_run(run_name=f"screening by {name}, {size} at a time"):
             mlflow.log_metric("answered", len(results) / len(tests))
             mlflow.log_metric("found", sum(r[1] for r in results) / len(results))
             mlflow.log_metric(
