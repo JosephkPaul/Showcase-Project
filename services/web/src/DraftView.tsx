@@ -23,6 +23,9 @@ function filledIn({ received, miles, crash, fire, injured }: Facts): string {
   return facts.filter(Boolean).join(", ");
 }
 
+/** One draft had 16. The person should not have to scroll past all of them to decide. */
+const QUOTES_SHOWN = 6;
+
 function Complaint({ quote, draft }: { quote: Quote; draft: Draft }) {
   const number = quote.complaint_id;
   const facts = draft.facts?.[number];
@@ -42,11 +45,12 @@ function Complaint({ quote, draft }: { quote: Quote; draft: Draft }) {
 /** The quotes are a choice of the agents. These numbers are about every complaint that they read. */
 function Together({ read }: { read: Read }) {
   const { complaints, crashes, fires, with_miles, median_miles } = read;
+  const miles = median_miles?.toLocaleString("en");
   return (
     <p>
       The agents read {complaints} complaints: {crashes || "none"} with a crash, {fires || "none"} with a fire.
-      {median_miles !== null &&
-        ` Of the ${with_miles} vehicles with known miles, half had run ${median_miles.toLocaleString("en")} or less.`}
+      {with_miles === 1 && ` Only one driver filled in the miles: ${miles}.`}
+      {with_miles > 1 && ` Of the ${with_miles} vehicles with known miles, half had run ${miles} or less.`}
     </p>
   );
 }
@@ -85,6 +89,9 @@ export function DraftView({ draft, number, warned }: { draft: Draft; number: num
   const { case: found, read, years = [], recalls, set_aside, run, recorded } = draft;
   const unsaid = found.unsaid ?? [];
   const aside = Object.entries(set_aside);
+  const complaint = (quote: Quote) => (
+    <Complaint key={quote.complaint_id + quote.words} quote={quote} draft={draft} />
+  );
   return (
     <section className="draft">
       <h2>Draft {number} by the agents</h2>
@@ -102,9 +109,13 @@ export function DraftView({ draft, number, warned }: { draft: Draft; number: num
 
       <h3>What drivers wrote</h3>
       {read && <Together read={read} />}
-      {found.evidence.map((quote) => (
-        <Complaint key={quote.complaint_id + quote.words} quote={quote} draft={draft} />
-      ))}
+      {found.evidence.slice(0, QUOTES_SHOWN).map(complaint)}
+      {found.evidence.length > QUOTES_SHOWN && (
+        <details>
+          <summary>More quotes ({found.evidence.length - QUOTES_SHOWN})</summary>
+          {found.evidence.slice(QUOTES_SHOWN).map(complaint)}
+        </details>
+      )}
 
       {years.length > 1 && (
         <>
