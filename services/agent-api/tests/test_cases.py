@@ -1,5 +1,7 @@
 import asyncio
 import json
+import re
+from pathlib import Path
 from types import SimpleNamespace
 
 import httpx2
@@ -115,6 +117,17 @@ def test_a_recording_plays_twice_as_fast_as_it_happened(monkeypatch):
 
     monkeypatch.setattr(recordings.asyncio, "sleep", sleep)
     assert asyncio.run(play()) == ["step"] * 3 and pauses == [0.5, 2, 3]
+
+
+def test_no_recording_shows_a_number_that_belongs_to_a_person():
+    """A customer, a phone and a vehicle. The number of a complaint is shorter: eight digits."""
+    private = re.compile(r"\d{9,}|\d{3}\)?[-. ]\d{3}[-. ]\d{4}|\b[A-Z0-9]{17}\b|\S@\S")
+    files = list((Path(__file__).parent.parent / "recordings").glob("*.json"))
+    for path in files:
+        draft = json.loads(path.read_text())["events"][-1][2]
+        texts = [*draft["complaints"].values(), *draft["set_aside"].values()]
+        assert not [found for text in texts for found in private.findall(text)], path.name
+    assert len(files) == 20
 
 
 def test_without_a_recording_the_page_says_so(ask, monkeypatch, tmp_path):
