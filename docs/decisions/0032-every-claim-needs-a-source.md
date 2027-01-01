@@ -23,7 +23,17 @@ We could not say how often a sentence went too far, because nobody had counted i
 
 We wrote an exam: 34 sentences about real complaints. In 25 of them we hid a claim that no driver makes, such as "and the airbags do not deploy". We added 32 reasons, 13 of them real and 19 only guesses. It is in `services/agent-api/evaluation/claims.json`.
 
-<<exam table>>
+| Second reader | Invented claims found | True claims marked by mistake | Real reasons kept | Guesses kept |
+| --- | --- | --- | --- | --- |
+| **Llama 4 Maverick** | **84%** | **3%** | **85%** | 47% |
+| Llama 3.3 70B | 84% | 6% | 31% | 11% |
+| gpt-oss-120b | 84% | 9% | 69% | 26% |
+| Gemma 3 12B | 52% | 0% | 31% | 21% |
+| gpt-oss-20b | 40% | 6% | 54% | 32% |
+
+We chose Llama 4 Maverick. Three models find the same number of invented claims, and it does the least harm to the true ones. It also comes from another maker than the writer, so the two are less likely to believe the same mistake. In a second run it found 80%. It keeps almost half of the guesses, and that is why the code of step 2 looks first.
+
+The exam is small. One answer more or less moves a number by three to eight points.
 
 ## What it changed
 
