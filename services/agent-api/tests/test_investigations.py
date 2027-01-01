@@ -1,19 +1,24 @@
 import json
 
 import pytest
-from fakes import WARNING, ScriptedModel, a_case, fake_server
+from fakes import WARNING, ScriptedModel, a_case, a_proof, fake_server
 from fastapi.testclient import TestClient
 
 from app import investigations
 from app.main import app
+from investigate.evidence import FACTS, Evidence
+from investigate.proving import Sentence
 
 ASKED = WARNING.model_dump(mode="json")
 
 
 @pytest.fixture
 def ask(monkeypatch):
-    def send(*answers, spare=(), planted=(), body=ASKED):
-        models = {"model": ScriptedModel(*answers), "guard": ScriptedModel(planted=planted)}
+    def send(*answers, spare=(), planted=(), same=(), proofs=(), body=ASKED):
+        models = {
+            "model": ScriptedModel(*answers, same=same),
+            "guard": ScriptedModel(planted=planted, same=same, proofs=proofs),
+        }
         if spare:
             models["spare"] = ScriptedModel(*spare)
         monkeypatch.setattr(investigations, "evidence_server", lambda: fake_server([]))
@@ -31,7 +36,7 @@ def events(response) -> list[tuple[str, dict]]:
 
 def test_every_step_is_reported_and_the_case_comes_with_its_sources(ask):
     wrong = a_case(evidence=[{"complaint_id": "1", "words": "it burned down completely"}])
-    *steps, (kind, result) = events(ask(wrong, a_case()))
+    *steps, (kind, result) = events(ask(wrong, a_case(), same=["21V002000"]))
     assert [step["found"] for _, step in steps] == [
         "Read 3 complaints",
         "Set aside because of planted instructions: 0",
@@ -40,7 +45,7 @@ def test_every_step_is_reported_and_the_case_comes_with_its_sources(ask):
         "Wrote draft 2",
         "Every quote is real",
         "Every claim has a source",
-        "Found 3 past recalls, 0 of them for this failure",
+        "Found 3 past recalls, 1 of them for this failure",
     ]
     assert kind == "case" and result["case"]["failure"] == "The engine may stall."
     assert result["complaints"]["2"] == "The engine died while turning left."
@@ -48,11 +53,30 @@ def test_every_step_is_reported_and_the_case_comes_with_its_sources(ask):
     assert result["read"] == {
         "complaints": 3,
         "crashes": 1,
-        "fires": 0,
+        "fires": 1,
         "with_miles": 2,
         "median_miles": 9_000,
     }
     assert result["years"] == [{"model_year": 2013, "complaints": 2}]
+    assert result["recalls"]["21V002000"]["text"] == "The engine may stall."
+
+
+def test_the_person_sees_how_a_claim_without_a_source_goes_away(ask):
+    guess = a_case(failure="The engine may stall because of a bad sensor.")
+    shorter = Sentence(failure="The engine may stall.")
+    steps = events(ask(guess, shorter, proofs=[a_proof(["because of a bad sensor"])]))
+    assert [step["found"] for _, step in steps[4:7]] == [
+        "Claims that no driver makes: 1",
+        "Took the claims without a source out of the sentence",
+        "Every claim has a source",
+    ]
+
+
+def test_without_any_known_miles_there_is_no_median():
+    evidence = Evidence([], WARNING)
+    evidence.complaints, evidence.facts = {"1": "It died."}, {"1": dict.fromkeys(FACTS)}
+    counted = investigations.in_numbers(evidence)
+    assert (counted["with_miles"], counted["median_miles"]) == (0, None)
 
 
 def test_a_second_model_takes_over_when_the_first_does_not_answer(ask):

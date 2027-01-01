@@ -38,3 +38,21 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+# Would the tests notice a mistake? uv run --with mutmut mutmut run
+[tool.mutmut]
+paths_to_mutate = [
+    "app/cases.py", "app/investigations.py", "app/recordings.py",
+    "investigate/case.py", "investigate/checks.py", "investigate/evidence.py",
+    "investigate/graph.py", "investigate/proving.py", "investigate/screening.py",
+    "investigate/usage.py",
+]
+tests_dir = ["tests/"]
+also_copy = ["app", "investigate", "evaluation", "recordings"]
+pytest_add_cli_args_test_selection = [
+    "tests/",
+    # About the jobs in Databricks, and not about this code.
+    "--ignore=tests/test_jobs.py",
+    # It compares the code with its last measurement, so it would refuse every change.
+    "--deselect=tests/test_quality.py::test_these_agents_were_measured_and_are_good_enough",
+]

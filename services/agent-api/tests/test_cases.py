@@ -1,4 +1,6 @@
+import asyncio
 import json
+from types import SimpleNamespace
 
 import httpx2
 import pytest
@@ -6,7 +8,7 @@ from fakes import ScriptedModel, a_case, fake_server
 from fastapi.testclient import TestClient
 from test_investigations import events
 
-from app import investigations, main
+from app import investigations, main, recordings
 from app.cases import CaseService
 from app.main import app
 
@@ -22,6 +24,7 @@ class FakeCases:
 
     def __call__(self, request):
         assert request.headers["authorization"].startswith("Basic ")
+        assert request.url.path.startswith("/api/cases/7")
         if request.method == "GET":
             return httpx2.Response(200, json=self.answer)
         self.drafts.append(json.loads(request.content))
@@ -36,7 +39,7 @@ def ask(monkeypatch):
         monkeypatch.setattr(investigations, "CaseService", lambda: CaseService(**settings))
         monkeypatch.setattr(investigations, "evidence_server", lambda: fake_server([]))
         monkeypatch.setattr(investigations, "models_for_the_service", lambda: models)
-        monkeypatch.setattr(investigations, "embed", lambda failure: [0.5, 0.5])
+        monkeypatch.setattr(investigations, "embed", lambda failure: [0.5, len(failure)])
         return events(TestClient(app).post("/api/investigations/7"))
 
     return send
@@ -46,16 +49,38 @@ def test_the_draft_goes_to_the_case_service_and_the_page_gets_its_number(ask):
     cases = FakeCases()
     assert ask(cases, ScriptedModel(a_case()))[-1] == ("case", {"draft": 1})
     [draft] = cases.drafts
-    assert draft["embedding"] == [0.5, 0.5]
+    assert draft["embedding"] == [0.5, len("The engine may stall.")]
     assert draft["content"]["case"]["failure"] == "The engine may stall."
     assert draft["content"]["run"].keys() == {"models", "calls", "tokens", "seconds", "dollars"}
 
 
 def test_the_model_hears_why_the_last_draft_was_sent_back(ask):
     model = ScriptedModel(a_case())
-    trail = [{"action": "DRAFTED", "note": None}, {"action": "SENT_BACK", "note": "Split by age"}]
+    trail = [
+        {"action": "WARNED", "note": None},
+        {"action": "DRAFTED", "note": None},
+        {"action": "SENT_BACK", "note": "Split by age"},
+    ]
     ask(FakeCases("SENT_BACK", trail), model)
     assert "Split by age" in str(model.heard[-1])
+
+
+@pytest.mark.parametrize(
+    ("status", "answers", "result"),
+    [
+        ("NEW", [a_case()], "finished"),
+        ("CLOSED", [], "refused"),
+        ("NEW", [RuntimeError()] * 3, "failed"),
+    ],
+)
+def test_the_alarm_can_count_how_every_investigation_ends(
+    ask, monkeypatch, status, answers, result
+):
+    counted = []
+    counter = SimpleNamespace(add=lambda number, about: counted.append((number, about)))
+    monkeypatch.setattr(investigations, "investigations", counter)
+    ask(FakeCases(status), ScriptedModel(*answers))
+    assert counted == [(1, {"result": result})]
 
 
 @pytest.mark.parametrize("status", ["DRAFTED", "OPENED", "CLOSED"])
@@ -76,6 +101,20 @@ def test_a_recording_is_shown_as_a_recording(ask, monkeypatch, tmp_path):
     cases = FakeCases()
     assert [kind for kind, _ in ask(cases)] == ["step", "case"]
     assert cases.drafts[0]["content"] == draft | {"recorded": recording["recorded"]}
+
+
+def test_a_recording_plays_twice_as_fast_as_it_happened(monkeypatch):
+    pauses = []
+
+    async def sleep(seconds):
+        pauses.append(seconds)
+
+    async def play():
+        steps = [[after, "step", {}] for after in (1, 5, 11)]
+        return [kind async for kind, _ in recordings.play({"events": steps})]
+
+    monkeypatch.setattr(recordings.asyncio, "sleep", sleep)
+    assert asyncio.run(play()) == ["step"] * 3 and pauses == [0.5, 2, 3]
 
 
 def test_without_a_recording_the_page_says_so(ask, monkeypatch, tmp_path):
