@@ -9,7 +9,7 @@ Two weak spots stood in our own guides:
 - **A true quote under a wrong sentence.** In our first recording of the Honda Pilot, every quote was exact: drivers hear a noise when they turn the wheel. The sentence above them said that this may cause a "loss of steering control". No driver had written that, and our code had only looked at the quotes.
 - **"Parts wear out" in 90% of the drafts.** It even stood in the draft about a car with 600 miles. A reason that is always there tells a person nothing.
 
-We could not say how often a sentence went too far, because nobody had counted it. So we counted first: **in 46% of the first drafts, at least one claim has no source in the quoted complaints.** Most often it is a cause ("because of a software error") or a danger ("which can lead to a crash").
+We could not say how often a sentence went too far, because nobody had counted it. Now a third model counts it: **24 of 90 drafts made a claim for which it found no source in the quoted complaints.** Typical are a cause ("because of a software error") and a danger ("which can lead to a crash").
 
 ## How a claim is checked now
 
