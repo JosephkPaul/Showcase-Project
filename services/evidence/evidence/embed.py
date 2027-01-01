@@ -8,8 +8,7 @@ INSTRUCTION = "Represent this sentence for searching relevant passages: "
 
 
 def question_embedder(folder: str | None = None):
-    """`folder` holds the model files. Without it, they are downloaded once and kept in the folder
-    that FASTEMBED_CACHE_PATH names."""
+    """`folder` holds the model files. Without it, they are downloaded once."""
     model = TextEmbedding(MODEL, specific_model_path=folder)
 
     def embed(question: str) -> list[float]:
