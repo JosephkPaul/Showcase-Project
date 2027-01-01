@@ -4,25 +4,33 @@
 
 **[Try it in your browser](https://josephkpaul.github.io/Showcase-Project/).** It needs no account and no installation.
 
-Early warning of vehicle safety defects from public driver complaints. Recall Radar looks for unusual patterns in complaints published by the US road safety agency (NHTSA). AI agents then gather the evidence, and a person decides whether to open a case.
+Drivers can notice a defect years before it is recalled. Before Ram recalled the brakes of its 2018 Ram 2500 in November 2024, drivers had filed 1,630 brake complaints, the first of them 57 months earlier.
+
+Recall Radar looks for unusual patterns in the complaints that the US road safety agency (NHTSA) publishes, and names 20 vehicle parts a month. AI agents then gather the evidence, and a person decides whether to open a case.
 
 ![A warning about the engine of the 2026 Honda Odyssey. The agents wrote one sentence about the failure, and the quotes are marked in the complaints of the drivers.](docs/images/case.png)
 
-The warnings are tested by replaying the past: the system goes back to a month, sees only what was known then, and names 20 vehicle parts. Real recalls show which ones were right.
+## What we measured
 
-The last test covers 2015 to 2018, four years that nobody had looked at, and its [plan](docs/decisions/0028-a-second-final-test.md) was written down first. **One warning in eight was followed by a recall of that part within 12 months.** For a random pick it was one in 29, and for the parts with the most complaints one in 13. A formula with one line did almost as well as our model, and the [stage 3 guide](docs/stage-3-detection.md) shows where. Anybody can [repeat this test](docs/stage-3-detection.md#8-run-it-yourself) in six minutes.
+| | Result | To compare |
+| --- | --- | --- |
+| [Warnings](docs/stage-3-detection.md#3-the-result) that were followed by a recall of that part within 12 months | **1 in 8** | 1 in 29 by chance, and 1 in 13 for the parts with the most complaints |
+| [Search](docs/stage-4-retrieval.md#3-the-result): the right past recall came first, for 278 real complaints | **69%** | 23% for a blind guess |
+| [Agents](docs/stage-5-agents.md#3-the-result): their case named the failure that was recalled later | **27 of 39** | 15 of 39 by luck, because many recalls sound alike |
+| [Instructions planted in complaints](docs/decisions/0018-assume-the-model-obeys-the-wrong-person.md) that worked | **0 of 160** | 24 of 160 without protection |
+| [Clicks that failed](docs/stage-7-operations.md#2-what-we-broke-on-purpose-and-what-a-person-noticed) while one good and two broken versions were released | **0 of 2,356** | 2 of 66 when the only database dies |
+
+**What did not work as we hoped.** A formula with one line warns [almost as well](docs/stage-3-detection.md#3-the-result) as our model. [Seven more sources of data](docs/decisions/0029-signals-that-did-not-help.md) did not help, and [a team of agents](docs/decisions/0017-fixed-steps-and-no-verdict.md) found no more than fixed steps.
+
+**How we test the warnings.** The system goes back to a month, sees only what was known then, and names 20 vehicle parts. Real recalls show which ones were right. The test covers 2015 to 2018, four years that nobody had looked at, and its [plan](docs/decisions/0028-a-second-final-test.md) was written down first. Anybody can [repeat it](docs/stage-3-detection.md#8-run-it-yourself) in six minutes.
 
 **The next test is running in public.** The 20 warnings of November 2026 were published on January 1, 2027, and do not change any more. [The website](https://josephkpaul.github.io/Showcase-Project/) counts [how many come true](docs/decisions/0034-a-test-that-everybody-can-watch.md).
 
-**How it works.** Databricks loads the real complaints, recalls and investigations, and how many vehicles of each model were built. A text model names the part when the driver did not, a second model ranks the vehicle parts, and a search finds past recalls that match a driver's story. For each warning, AI agents read the complaints and draft a case, code looks up every quote, and a past recall counts only if two models agree that it is the same failure. An investigator watches them work, reads the evidence and decides, and an audit trail keeps every step. The whole system runs with Docker Compose or on Kubernetes, with monitoring.
+## How it works
 
-The search for past recalls was tested on 278 real complaints in which the driver had named the recall. With that hint removed, **the right recall came first for 69% of them**, against 23% for a blind guess. When it looks for similar failures on other vehicles, 70% of the first five results are about the right part, against 8% by chance.
+Databricks loads the real complaints, recalls and investigations, and how many vehicles of each model were built. A text model names the part when the driver did not, a second model ranks the vehicle parts, and a search finds past recalls that match a driver's story. For each warning, AI agents read the complaints and draft a case, code looks up every quote, and a past recall counts only if two models agree that it is the same failure. An investigator watches them work, reads the evidence and decides, and an audit trail keeps every step. The whole system runs with Docker Compose or on Kubernetes, with monitoring.
 
-The agents were tested once on 240 warnings from 2025. In 39 cases a recall followed, and **the agents had named the failure in 27 of them**. Many recalls sound alike, so we also measured luck: 15 of these 39 sentences would have fitted a recall of another maker too. We also attacked our own system with planted instructions. Without protection, 24 of 160 attacks worked, and **with all protections none did**.
-
-New versions are released while people work. On every push, a program uses the system on a Kubernetes cluster while one good and two broken versions are released, and it counts what goes wrong: **in 2,356 clicks and 38 investigations, nothing failed**, and Kubernetes went back to the old version by itself. The [stage 7 guide](docs/stage-7-operations.md) also shows what does fail, for example 2 of 66 clicks when the only database dies.
-
-One example from the real data: before Ram recalled the brakes of its 2018 Ram 2500 in November 2024, drivers had filed 1,630 brake complaints, the first of them 57 months earlier.
+[The whole system on one page](docs/architecture.md) has a picture and the decisions with the largest effect. [What can go wrong](docs/risks.md) lists the risks, and what is still open.
 
 ## Run it
 
@@ -37,8 +45,6 @@ Open <http://localhost:3000> and sign in as `investigator` with the password `lo
 This needs no account, because eight real investigations are recorded in the project. The [stage 6 guide](docs/stage-6-product.md#7-run-it-yourself) has a demonstration of three minutes, and it shows how to use the real models with a free Databricks workspace.
 
 ## What is inside
-
-[The whole system on one page](docs/architecture.md) has a picture and the decisions with the largest effect. [What can go wrong](docs/risks.md) lists the risks, and what is still open.
 
 | Part | Technology | Job |
 | --- | --- | --- |
