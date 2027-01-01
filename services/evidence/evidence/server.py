@@ -107,13 +107,19 @@ def build_server(store) -> MCPServer:
         make: Make,
         model: Model,
         model_year: ModelYear,
+        part: Part,
         before: Before,
         where: Annotated[
-            Literal["this vehicle", "other vehicles"],
-            Field(description="Recalls of this vehicle, or similar failures on other vehicles"),
+            Literal["this vehicle", "same model, other years", "other vehicles"],
+            Field(
+                description="Recalls of this vehicle, or the newest ones of the same model that "
+                "do not cover this year, or similar failures on other vehicles"
+            ),
         ] = "this vehicle",
     ) -> Recalls:
         """Finds past recalls that describe a failure like this one, most similar first."""
+        if where == "same model, other years":
+            return Recalls(recalls=store.other_years(make, model, model_year, part, before))
         return Recalls(recalls=store.recalls(failure, make, model, model_year, before, where))
 
     return server

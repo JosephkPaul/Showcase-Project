@@ -140,3 +140,26 @@ def test_a_long_story_is_cut(store):
     write(store, [complaint("long", text="x" * 41), complaint("short", text="y" * 40)])
     _, rows = store.complaints(*CAR, DAY, None, 9)
     assert [row["text"] for row in rows] == ["x" * 40 + "…", "y" * 40]
+
+
+def test_recalls_of_other_years_of_this_model(store):
+    def recall(name, years, day=date(2024, 1, 1), parts="ENGINE", model="FORD_FOCUS"):
+        return name, day, parts, "text", " ".join(f"{year}_{model}" for year in years)
+
+    rows = [
+        recall("newest", [2014], date(2024, 6, 30)),
+        recall("older", [2008, 2009]),
+        recall("other part", [2014], date(2024, 6, 1), parts="SEATS"),
+        recall("two parts", [2018], date(2023, 1, 1), parts="BRAKES; ENGINE"),
+        recall("this year too", [2012, 2013]),
+        recall("too far away", [2007, 2019]),
+        recall("other model", [2014], model="FORD_FOCUS_ST"),
+        recall("this day", [2014], DAY),
+    ]
+    columns = "campaign STRING, reported_date DATE, parts STRING, text STRING, vehicles STRING"
+    store.save("gold.recall_documents", rows, columns)
+    found = [row["campaign"] for row in store.other_years(*CAR, DAY)]
+    assert found == ["newest", "older", "two parts", "other part"]
+    more = [recall(f"more {number}", [2014]) for number in range(9)]
+    store.save("gold.recall_documents", more, columns)
+    assert len(store.other_years(*CAR, DAY)) == 5

@@ -44,8 +44,12 @@ class Doubt(BaseModel):
         "written after a recall or news",
         "poor repair or wrong use",
         "annoying but not dangerous",
-    ]
-    complaints: list[str] = Field(description="Numbers of the complaints that show this")
+    ] = Field(
+        description="Worn out: only if the vehicle has run more than 36000 miles. Different "
+        "failures: quote drivers who report something else than your sentence. Poor repair or "
+        "wrong use: it began after a repair, a change of the vehicle or a mistake of the driver"
+    )
+    quotes: list[Quote] = Field(description="1 to 3 quotes in which drivers say this themselves")
 
 
 class Case(BaseModel):
@@ -53,14 +57,15 @@ class Case(BaseModel):
 
     failure: str = Field(
         description="The most common failure in one sentence, in the words of a recall notice: "
-        "the part, how it fails and what can happen. Do not name the vehicle. Say nothing that "
-        "the complaints do not say."
+        "the part, how it fails and what happened to these drivers. Do not name the vehicle, or "
+        "who reported it. Add no cause and no danger that these drivers do not report."
     )
     evidence: list[Quote] = Field(description="3 to 6 quotes that show this failure")
-    # The writer does not know this field. The step `find_recalls` fills it in.
+    # The writer does not know the next two fields. Later steps fill them in.
     recalls: SkipJsonSchema[list[PastRecall]] = []
+    unsaid: SkipJsonSchema[list[str]] = []
     doubts: list[Doubt] = Field(
-        description="Reasons why this may not be a safety defect, if complaints show them"
+        description="Reasons why this may not be a safety defect. Most cases have none or one"
     )
 
 
