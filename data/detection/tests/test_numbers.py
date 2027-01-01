@@ -159,3 +159,15 @@ def test_the_reasons_are_the_numbers_that_raised_the_chance_the_most(model):
 def test_a_part_with_a_new_name_does_not_stop_the_model(model):
     row = pd.DataFrame([dict.fromkeys(NUMBERS, 1)]).assign(part="SOMETHING NEW")
     assert 0 < model.predict_proba(row)[0, 1] < 1
+
+
+def test_only_the_simpler_model_does_not_care_which_part_it_is():
+    rng = np.random.default_rng(0)
+    rows = pd.DataFrame(rng.integers(0, 9, (200, len(NUMBERS))), columns=list(NUMBERS))
+    rows["part"] = np.repeat(["AIR BAGS", "BRAKES"], 100)
+    recalled = rng.random(200) < np.repeat([0.8, 0.2], 100)
+    same = pd.DataFrame([dict.fromkeys(NUMBERS, 1)] * 2).assign(part=["AIR BAGS", "BRAKES"])
+    bags, brakes = risk_model().fit(rows, recalled).predict_proba(same)[:, 1]
+    assert bags > brakes
+    bags, brakes = risk_model(weigh_parts=False).fit(rows, recalled).predict_proba(same)[:, 1]
+    assert bags == brakes
