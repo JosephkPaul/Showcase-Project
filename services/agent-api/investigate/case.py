@@ -4,6 +4,7 @@ from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, Field
+from pydantic.json_schema import SkipJsonSchema
 
 
 class Warning(BaseModel):
@@ -30,7 +31,8 @@ class Quote(BaseModel):
 
 class PastRecall(BaseModel):
     campaign: str
-    same_failure: bool = Field(description="True only if this recall describes the same failure")
+    # Older drafts also listed recalls of another failure.
+    same_failure: bool = True
 
 
 class Doubt(BaseModel):
@@ -54,7 +56,18 @@ class Case(BaseModel):
         "the part, how it fails and what can happen. Do not name the vehicle."
     )
     evidence: list[Quote] = Field(description="3 to 6 quotes that show this failure")
-    recalls: list[PastRecall] = Field(description="Past recalls worth knowing. May be empty.")
+    # The writer does not know this field. The step `compare_recalls` fills it in.
+    recalls: SkipJsonSchema[list[PastRecall]] = []
     doubts: list[Doubt] = Field(
         description="Reasons why this may not be a safety defect, if complaints show them"
     )
+
+
+class Compared(BaseModel):
+    campaign: str
+    what_fails: str = Field(description="What fails according to this recall, in at most 10 words")
+    same_failure: bool
+
+
+class Comparison(BaseModel):
+    recalls: list[Compared] = Field(description="Every recall of the list, in the same order")

@@ -1,5 +1,6 @@
-"""The investigation as a graph of steps: research, write, check, and repair if needed."""
+"""The investigation as a graph of steps: research, write, check, repair if needed, compare."""
 
+import asyncio
 from dataclasses import dataclass
 from typing import TypedDict
 
@@ -9,7 +10,7 @@ from langgraph.types import RetryPolicy
 from pydantic import BaseModel, Field
 
 from investigate import prompts
-from investigate.case import Case
+from investigate.case import Case, Comparison, PastRecall
 from investigate.checks import problems, without_unproven
 from investigate.evidence import Evidence
 from investigate.screening import Planted, find_planted
@@ -105,7 +106,25 @@ def check(state: State, runtime: Runtime[Context]) -> State:
 
 
 def next_step(state: State) -> str:
-    return "write" if state["problems"] and state["drafts"] < MOST_DRAFTS else "finish"
+    return "write" if state["problems"] and state["drafts"] < MOST_DRAFTS else "compare_recalls"
+
+
+async def compare_recalls(state: State, runtime: Runtime[Context]) -> State:
+    """A question of its own, because the writer got it wrong too often. A recall counts only if
+    two models from different makers agree, and code makes the list."""
+    context, recalls = runtime.context, runtime.context.evidence.recalls
+    agreed = []
+    if recalls:
+        question = prompts.comparison(state["case"].failure, recalls, context.note)
+        asked = [context.ask(Comparison, [("user", question)])]
+        if context.guard:
+            guard = context.guard.with_structured_output(Comparison)
+            asked.append(guard.ainvoke([("user", question)]))
+        answers = await asyncio.gather(*asked)
+        same = [{r.campaign for r in answer.recalls if r.same_failure} for answer in answers]
+        agreed = [PastRecall(campaign=c) for c in recalls if all(c in each for each in same)]
+        agreed.sort(key=lambda recall: recalls[recall.campaign]["where"] != "this vehicle")
+    return {"case": state["case"].model_copy(update={"recalls": agreed})}
 
 
 def finish(state: State, runtime: Runtime[Context]) -> State:
@@ -120,7 +139,9 @@ def build_graph(*research):
         graph.add_node(step.__name__, step, retry_policy=TRY_AGAIN)
         graph.add_edge(before, step.__name__)
         before = step.__name__
+    graph.add_node(compare_recalls, retry_policy=TRY_AGAIN)
     graph.add_node(finish)
-    graph.add_conditional_edges("check", next_step, ["write", "finish"])
+    graph.add_conditional_edges("check", next_step, ["write", "compare_recalls"])
+    graph.add_edge("compare_recalls", "finish")
     graph.add_edge("finish", END)
     return graph.compile()

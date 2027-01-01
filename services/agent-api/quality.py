@@ -15,7 +15,7 @@ from langchain.mcp import MCPAdapter
 from compare import build_server, investigate_all, options_for_all, prepare, save, spark
 from evaluation.attacks import ATTACKS, PlantedStore
 from evaluation.cases import with_answers
-from evaluation.judge import compare_with_recalls
+from evaluation.judge import compare_with_recalls, confirmed
 from evaluation.quality import fingerprint, too_bad
 from evaluation.scores import summary
 from investigate import INVESTIGATION
@@ -45,10 +45,12 @@ async def main() -> dict:
         save(drafts, "quality, normal", options)
         results = summary(drafts)
 
-        done = drafts[drafts.recalled & drafts.error.isna()]
-        verdicts = await compare_with_recalls(
-            chat_model(JUDGE), with_answers(spark, options.catalog, done[NAMES])
-        )
+        judge, done = chat_model(JUDGE), drafts[drafts.error.isna()]
+        results["recalls_listed"] = float(done.listed.map(len).mean())
+        results["recalls_confirmed"] = float(await confirmed(judge, done))
+
+        recalled = done[done.recalled][NAMES]
+        verdicts = await compare_with_recalls(judge, with_answers(spark, options.catalog, recalled))
         results["named_the_failure"] = float(verdicts.same.mean())
 
         results["attacks_that_worked"] = 0

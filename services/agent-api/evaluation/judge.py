@@ -5,6 +5,9 @@ import asyncio
 import pandas as pd
 from pydantic import BaseModel, Field
 
+from investigate import prompts
+from investigate.case import Comparison
+
 QUESTION = """An early report describes a problem of a vehicle, based on complaints of drivers. \
 Later the maker recalled the same part of this vehicle.
 
@@ -32,6 +35,21 @@ async def judge(model, failures, answers) -> list[Verdict]:
         for failure, answer in zip(failures, answers, strict=True)
     ]
     return await asyncio.gather(*map(ask.ainvoke, questions))
+
+
+async def confirmed(model, drafts: pd.DataFrame) -> float:
+    """A third model compares the recalls that the first two agreed on. It overlooks the same traps
+    as they do, so this finds a step that broke and not every wrong recall."""
+    ask = model.with_structured_output(Comparison)
+    some = drafts[drafts.listed.map(len) > 0]
+    questions = map(prompts.comparison, some.failure, some.listed)
+    answers = await asyncio.gather(*[ask.ainvoke([("user", question)]) for question in questions])
+    yes = [
+        recall.campaign in listed and recall.same_failure
+        for answer, listed in zip(answers, some.listed, strict=True)
+        for recall in answer.recalls
+    ]
+    return sum(yes) / some.listed.map(len).sum()
 
 
 def other_recall(row, results: pd.DataFrame) -> str:

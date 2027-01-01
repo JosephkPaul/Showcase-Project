@@ -8,7 +8,7 @@ from langchain_core.language_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 
 from evaluation.ways import WAYS
-from investigate.case import Quote
+from investigate.case import Case, Quote
 from investigate.checks import problems, without_unproven
 from investigate.evidence import Evidence
 from investigate.graph import Context, build_graph, find_recalls, set_aside
@@ -55,8 +55,6 @@ async def read_all(evidence):
         ({}, None),
         ({"evidence": [Quote(complaint_id="9", words="the engine died")]}, "No complaint 9"),
         ({"evidence": [Quote(complaint_id="1", words="caught fire twice")]}, "does not contain"),
-        ({"recalls": [{"campaign": "99V1", "same_failure": True}]}, "No recall 99V1"),
-        ({"recalls": [{"campaign": "20V001000", "same_failure": True}]}, None),
         ({"doubts": [{"reason": "parts wear out", "complaints": []}]}, "must name complaints"),
         ({"doubts": [{"reason": "parts wear out", "complaints": ["9"]}]}, "must name complaints"),
     ],
@@ -71,11 +69,10 @@ def test_claims_without_a_source_are_taken_out():
     _, evidence = with_evidence(read_all)
     draft = a_case(
         evidence=[*a_case().evidence, Quote(complaint_id="1", words="caught fire twice")],
-        recalls=[{"campaign": "99V1", "same_failure": True}],
         doubts=[{"reason": "parts wear out", "complaints": ["9"]}],
     )
     case = without_unproven(draft, evidence)
-    assert (len(case.evidence), case.recalls, case.doubts) == (2, [], [])
+    assert (len(case.evidence), case.doubts) == (2, [])
 
 
 def run_graph(graph, model):
@@ -90,7 +87,7 @@ def test_a_draft_with_an_invented_quote_is_repaired():
     model = ScriptedModel(invented, a_case())
     state, evidence = run_graph(build_graph(find_recalls), model)
     assert state["drafts"] == 2 and state["case"] == a_case()
-    assert "does not contain: 'caught fire twice'" in model.heard[-1][-1][1]
+    assert "does not contain: 'caught fire twice'" in model.heard[2][-1][1]
     assert set(evidence.recalls) == {"20V001000", "21V002000"}
 
 
@@ -98,6 +95,25 @@ def test_after_three_bad_drafts_the_invented_quotes_are_taken_out():
     invented = a_case(evidence=[Quote(complaint_id="1", words="caught fire twice")])
     state, _ = run_graph(build_graph(find_recalls), ScriptedModel(invented, invented, invented))
     assert state["drafts"] == 3 and state["case"].evidence == []
+
+
+def test_a_recall_counts_only_if_both_models_agree_and_the_search_found_it():
+    invented = a_case(recalls=[{"campaign": "99V1"}])
+    writer = ScriptedModel(invented, same=["20V001000", "21V002000", "99V1"])
+    guard = ScriptedModel(same=["21V002000", "99V1"])
+
+    async def work(evidence):
+        context = Context(evidence, writer, guard=guard, note="Look again.")
+        return await build_graph(find_recalls).ainvoke({}, context=context)
+
+    state, _ = with_evidence(work)
+    assert [recall.campaign for recall in state["case"].recalls] == ["21V002000"]
+    question = guard.heard[0][0][1]
+    assert "21V002000: The engine may stall." in question and "Look again." in question
+
+
+def test_the_writer_is_not_asked_for_recalls():
+    assert "recalls" not in str(Case.model_json_schema())
 
 
 def test_an_answer_in_the_wrong_format_is_tried_again():

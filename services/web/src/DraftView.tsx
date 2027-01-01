@@ -65,7 +65,7 @@ export function DraftView({ draft, number }: { draft: Draft; number: number }) {
           ))}
         </ul>
       ) : (
-        <p>The search found none that matter.</p>
+        <p>None of those found describes the same failure.</p>
       )}
 
       <h4>What speaks against a safety defect</h4>

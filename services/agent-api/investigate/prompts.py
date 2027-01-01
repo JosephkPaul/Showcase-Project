@@ -27,6 +27,18 @@ vehicle. Do not add facts that the complaints do not support."""
 WRITE = """Write the case for the investigator. Use only what is shown above. Copy quotes letter \
 by letter, and never shorten them with "..."."""
 
+COMPARE = """Drivers describe this failure:
+{failure}
+
+Past recalls, one per line:
+{recalls}
+
+Compare every recall with the failure. It is the same failure only if the same component fails in \
+the same way, on this or on any other vehicle. The recall may use other words or add a cause. If \
+the drivers could not name a component, the recall must explain exactly what they noticed. It is a \
+different failure if the two only share the vehicle, the danger (such as a crash, a fire or a \
+stall) or a general word (such as "electrical" or "software")."""
+
 SENT_BACK = """An investigator has read an earlier draft and asks for this:"""
 
 REPAIR = """Your last draft had these problems. Repair them and keep the rest:"""
@@ -62,3 +74,9 @@ def findings(evidence, counts: dict, reports: list[str]) -> str:
     ]
     parts += [f"Report of the {name}:\n{text}" for name, text in reports]
     return "\n\n".join(parts)
+
+
+def comparison(failure: str, recalls: dict[str, dict], note: str = "") -> str:
+    listed = "\n".join(f"{campaign}: {recall['text']}" for campaign, recall in recalls.items())
+    question = COMPARE.format(failure=failure, recalls=listed)
+    return f"{question}\n\n{SENT_BACK}\n{note}" if note else question

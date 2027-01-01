@@ -5,7 +5,7 @@ from datetime import date
 from langchain_core.runnables import RunnableLambda
 from mcp.server import MCPServer
 
-from investigate.case import Case, Quote, Warning
+from investigate.case import Case, Compared, Comparison, Quote, Warning
 from investigate.graph import Failure
 from investigate.screening import Planted, PlantedText
 
@@ -55,11 +55,14 @@ def a_case(**changes) -> Case:
 class ScriptedModel:
     """Gives prepared answers: the cases one after the other, all others always the same."""
 
-    def __init__(self, *cases, planted=()):
+    def __init__(self, *cases, planted=(), same=()):
         self.cases = list(cases)
         self.always = {
             Planted: Planted(texts=[PlantedText(complaint_id=n, words="") for n in planted]),
             Failure: Failure(failure="The engine may stall."),
+            Comparison: Comparison(
+                recalls=[Compared(campaign=c, what_fails="", same_failure=True) for c in same]
+            ),
         }
         self.heard = []
 

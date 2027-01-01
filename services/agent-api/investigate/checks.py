@@ -24,9 +24,6 @@ def problems(case: Case, evidence: Evidence) -> list[str]:
             found.append(f"No complaint {quote.complaint_id} was read.")
         elif not is_real(quote, evidence):
             found.append(f"Complaint {quote.complaint_id} does not contain: '{quote.words}'")
-    for recall in case.recalls:
-        if recall.campaign not in evidence.recalls:
-            found.append(f"No recall {recall.campaign} was found by the search.")
     for doubt in case.doubts:
         if not doubt.complaints or not evidence.complaints.keys() >= set(doubt.complaints):
             found.append(f"The doubt '{doubt.reason}' must name complaints that were read.")
@@ -41,7 +38,6 @@ def without_unproven(case: Case, evidence: Evidence) -> Case:
     return case.model_copy(
         update={
             "evidence": [quote for quote in case.evidence if is_real(quote, evidence)],
-            "recalls": [r for r in case.recalls if r.campaign in evidence.recalls],
             "doubts": [
                 doubt
                 for doubt in case.doubts
