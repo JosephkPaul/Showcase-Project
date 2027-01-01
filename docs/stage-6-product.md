@@ -137,7 +137,7 @@ To start again with an empty trail: `docker compose down --volumes`.
 - **Honda Pilot, air bags:** the drivers see a warning light that comes on. The recall under "same failure" is about a light that stays dark.
 - **Jeep Grand Cherokee, engine:** the sentence says "with no warning lights", because one driver wrote that. Another one in the same case saw two messages and a warning light. For our check, one driver is enough.
 
-We changed one thing. In a complaint about the air bags of the Honda Pilot, we replaced a sentence about the private life of a family with "[…]", and the page says so.
+We changed two things. In a complaint about the air bags of the Honda Pilot, we replaced a sentence about the private life of a family with "[…]". In one about the engine of the GMC Sierra, we did the same with the number of a customer. The page says so in both cases.
 
 ### With the real models
 
