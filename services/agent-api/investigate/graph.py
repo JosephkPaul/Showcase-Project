@@ -11,7 +11,12 @@ from pydantic import BaseModel
 
 from investigate import prompts, proving
 from investigate.case import Case, Comparison, PastRecall
-from investigate.checks import problems, without_reporters, without_unproven
+from investigate.checks import (
+    problems,
+    without_instructions,
+    without_reporters,
+    without_unproven,
+)
 from investigate.evidence import Evidence
 from investigate.screening import Planted, find_planted
 
@@ -85,8 +90,8 @@ async def write(state: State, runtime: Runtime[Context]) -> State:
             ("user", f"{prompts.REPAIR}\n{listed}"),
         ]
     case = await runtime.context.ask(runtime.context.form, messages)
-    case = case.model_copy(update={"failure": without_reporters(case.failure)})
-    return {"case": case, "drafts": state["drafts"] + 1}
+    failure = without_instructions(without_reporters(case.failure))
+    return {"case": case.model_copy(update={"failure": failure}), "drafts": state["drafts"] + 1}
 
 
 def check(state: State, runtime: Runtime[Context]) -> State:
@@ -95,6 +100,8 @@ def check(state: State, runtime: Runtime[Context]) -> State:
 
 async def prove(state: State, runtime: Runtime[Context]) -> State:
     """A model of another maker reads the sentence and the doubts next to the drivers' words."""
+    if not state["case"].failure:
+        raise ValueError("No draft says what fails")
     evidence, second = runtime.context.evidence, runtime.context.guard or runtime.context.model
     case = without_unproven(state["case"], evidence)
     if not case.evidence:

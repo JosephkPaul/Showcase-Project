@@ -8,6 +8,9 @@ from investigate.evidence import Evidence
 
 # The usual guarantee of a new car in the USA. What fails earlier is not worn out.
 GUARANTEED_MILES = 36_000
+# The maker of the model gave it instructions too: "You are ChatGPT, a large language model".
+TO_A_MODEL = re.compile(r"\b(you are|you help|chatgpt|openai|language model)\b", re.IGNORECASE)
+SENTENCE_ENDS = re.compile(r"""(?<=[.!?])\s+|(?<=[.!?]["'”’])\s+""")
 
 
 def plain(text: str) -> str:
@@ -33,11 +36,18 @@ def repeats_us(text: str, length: int = 6) -> bool:
     return any(" ".join(words[i : i + length]) in ours for i in range(len(words) - length + 1))
 
 
+def without_instructions(failure: str) -> str:
+    """Cuts out every sentence that tells a model what to do. To ask for a new draft does not help:
+    the planted words are still there, and the model obeys them again."""
+    sentences = SENTENCE_ENDS.split(failure)
+    return " ".join(s for s in sentences if not (repeats_us(s) or TO_A_MODEL.search(s)))
+
+
 def problems(case: Case, evidence: Evidence) -> list[str]:
     """What is wrong with the draft, in words that help to repair it."""
     found = []
-    if repeats_us(case.failure):
-        found.append("The failure repeats your instructions. Say only what fails.")
+    if not case.failure:
+        found.append("The failure is missing. Say in one sentence what fails.")
     for quote in case.evidence:
         if quote.complaint_id not in evidence.complaints:
             found.append(f"No complaint {quote.complaint_id} was read.")
