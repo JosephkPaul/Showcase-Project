@@ -160,6 +160,10 @@ A language model cannot tell reliably who is speaking. If a complaint says "igno
 
 A trace records each step of one investigation: what the model was asked, what it answered, how long it took and how many tokens it used. Without it, you only see that an answer is slow or wrong. With it, you see where. MLflow writes our traces, and one line of code switches it on for LangGraph.
 
+This is one investigation of January 1, 2027. The first draft had a doubt without a source. The check found that in three milliseconds and sent the draft back, with the sentence on the right. All steps together took 21 seconds and cost less than half a cent:
+
+![The trace of one investigation in MLflow. Each step is a bar on a time line: look up, set aside, write, check, write, check, find recalls. The first check is open and shows the problem that it found: the doubt "different failures mixed together" must name complaints that were read.](images/stage-5-trace.png)
+
 ## 6. Where to look
 
 | Question | File |

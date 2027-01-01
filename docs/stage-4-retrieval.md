@@ -67,6 +67,10 @@ On the first 300 questions, our choice reached 70% and 69%. So it did not just f
 
 **Re-ranking did not help.** It is the usual next step, and guides promise about 15% better results. With the long stories of drivers, our two small re-rankers pushed the right recall down, from 62% in first place to 48% and 52%. We guessed that these models are made for short questions, and tested it. With the rewritten sentence, the harm was gone, but there was still no certain gain, and each search took about ten times as long. In the first, wrong test they looked great, because they are good at spotting the same car name.
 
+MLflow keeps every try, 162 in this experiment, so we could look at them side by side. These three differ only in the last step: without a re-ranker (green), and with one of the two small ones. On the right, 1 would mean that the right recall always comes first:
+
+![The experiment in MLflow. A list of tries on the left. On the right, three bars for each measure. For the mean reciprocal rank they are 0.82 without a re-ranker, and 0.82 and 0.80 with one.](images/stage-4-runs.png)
+
 **With good words, plain keywords are enough to compete.** On the driver's story, keywords were the weakest way. On the rewritten sentence, they were as good as meaning. The language model had already done the translation from the driver's words to the engineer's words.
 
 **The fastest model is not bad.** One model only averages the meaning of single words, 500 times faster than the others. For recognising failures it was as good as one of the well-known small models.

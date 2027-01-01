@@ -70,6 +70,10 @@ What we can say:
 
 **Everybody can repeat these numbers.** `data/repeat.py` loads the public files and prints this table in about six minutes, without an account. Databricks gives slightly different numbers, because it also uses the parts that the text model suggested, and only complaints since 2015.
 
+So the dashboard in Databricks says 18% for 2024 and 2025, where the table above says 16.7%. This was the dashboard on January 1, 2027. Where it says `null`, the agency has no open investigation, or we found no number of built vehicles:
+
+![The dashboard in Databricks. Two numbers on top: 18% of the warnings were right, and the text model gave 12,105 complaints a part. Then a bar for each way of ranking. Then the highest places now, beginning with the 2026 Tesla Model Y and its back over prevention.](images/stage-3-dashboard.png)
+
 **The next test has already begun, and everybody can watch it.** The list of November 2026 was published on January 1, 2027, and it does not change any more. Nobody can know today which of its 20 warnings are right. [Our website](https://josephkpaul.github.io/Showcase-Project/) counts the recalls that come until the end of November 2027. We expect two or three ([decision 34](decisions/0034-a-test-that-everybody-can-watch.md)).
 
 ### Where it is wrong
