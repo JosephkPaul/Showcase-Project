@@ -26,12 +26,12 @@ Hiding later rows in the tables does not help, because the answer is inside the 
 
 ## What it costs
 
-- **We cannot simply take the newest model.** A model that learned until 2026 may be better, but we could not prove it with these cases. For daily use, that is no problem: new warnings are always newer than the model. For the test, it is.
+- **We cannot simply take the newest model.** Claude Haiku 5.5, for example, [learned until June 2026](https://platform.claude.com/docs/en/models/haiku-5-5/overview). It may write better cases, but it may also know every recall in our test, so we could not prove it. For daily use, that is no problem: new warnings are always newer than the model. For the test, it is.
 - **The cases to choose from are a mix.** Late 2024 has few recalls. So we took the warnings of all our ways to rank vehicles, and picked the cases so that 40% had a recall. The final test uses the warnings of the real model, as an investigator would have received them.
 
 ## When to choose differently
 
-If the task has no "before" and "after", such as summing up a contract, any model can be tested on old examples. It is still worth asking whether the examples were published.
+If the task has no "before" and "after", such as summing up a contract, any model can be tested on old examples. It is still worth asking whether the examples were published. Our own search for [planted instructions](0018-assume-the-model-obeys-the-wrong-person.md) is such a task, because we invented the attacks ourselves. There, the newest model is welcome.
 
 ## Sources
 
