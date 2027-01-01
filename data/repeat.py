@@ -7,7 +7,8 @@ uv run --project detection --with pyspark --with pyarrow --with httpx --with fss
   python repeat.py --years 2015 2016 2017 2018
 
 --reach 0 1 3 compares how many model years one warning covers (decision 27),
---ages 0 1 3 5 shows what happens if nobody trains the model again (decision 8), and
+--ages 0 1 3 5 shows what happens if nobody trains the model again (decision 8),
+--errors shows where the model is wrong, and with --make NISSAN every warning of this make, and
 --false-complaints 2022 shows how many of them put a healthy car on the list (decision 28).
 
 The only difference: Databricks also knows the parts that our text model suggested. They change
@@ -34,8 +35,15 @@ from fetcher.jobs import fetch, publish  # noqa: E402
 from fetcher.sources import BASE_URL, Source, sources  # noqa: E402
 from recall_radar import cleaning, summaries  # noqa: E402
 
-from detection.compare import compare, grown_old, interval, outcomes, summarize  # noqa: E402
-from detection.errors import by_make, overlooked  # noqa: E402
+from detection.compare import (  # noqa: E402
+    compare,
+    grown_old,
+    interval,
+    outcomes,
+    summarize,
+    with_names,
+)
+from detection.errors import overlooked, results_by  # noqa: E402
 from detection.flood import fooled  # noqa: E402
 from detection.history import History, build_history  # noqa: E402
 from detection.replay import REACH  # noqa: E402
@@ -106,21 +114,26 @@ def show(history: History, years: list[int], per_month: int, reach: int) -> pd.D
         for other in means.index.drop("model"):
             low, high = interval(rows, history, "model", other)
             print(f"{measure}, model minus {other}: {low:+.3f} to {high:+.3f}", flush=True)
-    show_errors(alerts, history)
-    return alerts[alerts.way == "model"].assign(way=f"reach {reach}")
+    return alerts
 
 
-def show_errors(alerts: pd.DataFrame, history: History):
-    print(by_make(alerts, history).head(20).round(3).to_string())
+def show_errors(history: History, alerts: pd.DataFrame, make: str | None):
+    """Where is the model wrong, and why does it overlook a recall?"""
+    for column in ("make", "component_group"):
+        print(results_by(column, alerts, history).head(24).round(3).to_string())
     missed = overlooked(alerts, history)
     print(missed.why.value_counts(normalize=True).round(3).to_string())
     print(pd.crosstab(missed.make, missed.why, margins=True).nlargest(20, "All").to_string())
-    print(missed[missed.make.isin(["HYUNDAI", "KIA"])].to_string(index=False), flush=True)
+    if make:
+        named = with_names(alerts[alerts.way == "model"], history).drop(columns=["way", "score"])
+        print(named[named.make == make].sort_values("month").to_string(index=False))
+        print(missed[missed.make == make].to_string(index=False), flush=True)
 
 
-def show_gain(history: History, alerts: list[pd.DataFrame]):
+def show_gain(history: History, alerts: dict[int, pd.DataFrame]):
     """What does our model gain when one warning covers more model years?"""
-    first, *others = alerts
+    ours = [some[some.way == "model"].assign(way=f"reach {at}") for at, some in alerts.items()]
+    first, *others = ours
     for other in others:
         ways = other.way.iloc[0], first.way.iloc[0]
         for measure, rows in outcomes(pd.concat([first, other]), history).items():
@@ -148,6 +161,8 @@ def main():
     parser.add_argument("--per-month", type=int, default=20)
     parser.add_argument("--reach", type=int, nargs="+", default=[REACH])
     parser.add_argument("--ages", type=int, nargs="+", help="in years, such as 0 1 3 5")
+    parser.add_argument("--errors", action="store_true")
+    parser.add_argument("--make", help="shows the errors of this make, such as NISSAN")
     parser.add_argument("--false-complaints", type=int, help="a year, such as 2022")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
@@ -155,8 +170,10 @@ def main():
     history = build_history(monthly, first)
     print(len(history.cells), "vehicle parts,", history.months[0], "to", history.months[-1])
     for years in options.years:
-        reaches = [show(history, years, options.per_month, reach) for reach in options.reach]
+        reaches = {at: show(history, years, options.per_month, at) for at in options.reach}
         show_gain(history, reaches)
+        if options.errors:
+            show_errors(history, reaches[options.reach[-1]], options.make)
         if options.ages:
             show_ages(history, years, options.ages, options.per_month)
     if options.false_complaints:
