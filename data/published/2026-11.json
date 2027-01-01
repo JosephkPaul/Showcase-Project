@@ -1,0 +1,26 @@
+{
+ "month": "2026-11-01",
+ "published_on": "2027-01-01",
+ "warnings": [
+  {"place": 1, "make": "TESLA", "model": "MODEL Y", "model_year": 2026, "part": "BACK OVER PREVENTION", "model_years": [2026]},
+  {"place": 2, "make": "TESLA", "model": "MODEL 3", "model_year": 2026, "part": "BACK OVER PREVENTION", "model_years": [2026]},
+  {"place": 3, "make": "HONDA", "model": "ODYSSEY", "model_year": 2026, "part": "ENGINE", "model_years": [2023, 2024, 2025, 2026]},
+  {"place": 4, "make": "GMC", "model": "SIERRA 1500", "model_year": 2026, "part": "ENGINE", "model_years": [2025, 2026]},
+  {"place": 5, "make": "RAM", "model": "3500", "model_year": 2026, "part": "BACK OVER PREVENTION", "model_years": [2026]},
+  {"place": 6, "make": "HONDA", "model": "ODYSSEY", "model_year": 2026, "part": "ELECTRICAL SYSTEM", "model_years": [2023, 2024, 2025, 2026]},
+  {"place": 7, "make": "CHEVROLET", "model": "SILVERADO 1500", "model_year": 2026, "part": "ENGINE", "model_years": [2025, 2026]},
+  {"place": 8, "make": "HONDA", "model": "PILOT", "model_year": 2026, "part": "STEERING", "model_years": [2026]},
+  {"place": 9, "make": "TOYOTA", "model": "TACOMA", "model_year": 2025, "part": "STRUCTURE", "model_years": [2022, 2024, 2025]},
+  {"place": 10, "make": "GMC", "model": "YUKON", "model_year": 2026, "part": "ENGINE", "model_years": [2025, 2026]},
+  {"place": 11, "make": "HONDA", "model": "PILOT", "model_year": 2026, "part": "AIR BAGS", "model_years": [2025, 2026]},
+  {"place": 12, "make": "JEEP", "model": "GRAND CHEROKEE", "model_year": 2026, "part": "ENGINE", "model_years": [2023, 2025, 2026]},
+  {"place": 13, "make": "CHEVROLET", "model": "SILVERADO 1500", "model_year": 2026, "part": "ELECTRICAL SYSTEM", "model_years": [2023, 2024, 2025, 2026]},
+  {"place": 14, "make": "HONDA", "model": "CR-V", "model_year": 2026, "part": "AIR BAGS", "model_years": [2023, 2025, 2026]},
+  {"place": 15, "make": "CADILLAC", "model": "ESCALADE", "model_year": 2026, "part": "ENGINE", "model_years": [2025, 2026]},
+  {"place": 16, "make": "VOLKSWAGEN", "model": "TIGUAN", "model_year": 2026, "part": "BACK OVER PREVENTION", "model_years": [2026]},
+  {"place": 17, "make": "TOYOTA", "model": "RAV4 HYBRID", "model_year": 2026, "part": "AIR BAGS", "model_years": [2026]},
+  {"place": 18, "make": "BMW", "model": "X5", "model_year": 2026, "part": "BACK OVER PREVENTION", "model_years": [2025, 2026]},
+  {"place": 19, "make": "FORD", "model": "F-150", "model_year": 2026, "part": "SERVICE BRAKES", "model_years": [2023, 2024, 2026]},
+  {"place": 20, "make": "CHEVROLET", "model": "TRAX", "model_year": 2026, "part": "AIR BAGS", "model_years": [2024, 2025, 2026]}
+ ]
+}
