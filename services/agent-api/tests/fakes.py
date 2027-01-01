@@ -13,7 +13,7 @@ WARNING = Warning(
     make="FORD", model="FOCUS", model_year=2013, part="ENGINE", before=date(2024, 7, 1)
 )
 COMPLAINTS = [
-    {"text": 'It "stalled" on the\nhighway at 60 mph.', "miles": 120_000, "crash": False},
+    {"text": 'It "stalled" on the\nhighway at 60 mph.', "miles": 120_000, "fire": True},
     {"text": "The engine died while turning left.", "miles": 9_000, "crash": True},
     {"text": "The belt squeaks. It is annoying.", "miles": None, "crash": False},
 ]
@@ -88,13 +88,13 @@ class ScriptedModel:
         def answer(messages):
             self.heard.append(messages)
             if schema is Proof:
-                return self.proofs.pop(0) if self.proofs else a_proof()
-            return self.always.get(schema) or self.next()
+                return self.next(self.proofs) if self.proofs else a_proof()
+            return self.always.get(schema) or self.next(self.cases)
 
         return RunnableLambda(answer)
 
-    def next(self):
-        answer = self.cases.pop(0)
+    def next(self, answers):
+        answer = answers.pop(0)
         if isinstance(answer, Exception):
             raise answer
         return answer

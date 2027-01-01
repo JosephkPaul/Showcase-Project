@@ -56,16 +56,17 @@ On every push, 200 people load the list and open cases at the same time, while a
 
 | What we changed | Mistakes | Noticed at first | Noticed now |
 | --- | --- | --- | --- |
+| The agents | 1,036 | 80% | 88% |
 | The ranking of the warnings | 1,631 | 69% | 91% |
 | The rules for cases and the audit trail | 52 | 35% | 100% |
 
-**The code was right everywhere, but in some important places nobody would have noticed a change.** Agents could have replaced a draft while a person reads it. A decided case could have been decided again. No test looked at the comparison that says how good the model is, or at the questions that the agents ask the data. There are 34 new tests now.
+**The code was right everywhere, but in some important places nobody would have noticed a change.** Agents could have replaced a draft while a person reads it. A decided case could have been decided again. The first complaint of each list could have skipped the search for planted instructions. No test looked at the comparison that says how good the model is, or at the questions that the agents ask the data. There are 45 new tests now.
 
 Do not read too much into the 100%. We chose those 52 mistakes ourselves and wrote the new tests with the list in our hands. It only says that nothing on the list is open.
 
-For the ranking we do not want 100%. Most of the mistakes that are left change a word in a message, or the number from which a lottery starts. A test for each of them would only make every later change harder. At Google, such mistakes would have shown the missing test for [70% of the important bugs](https://arxiv.org/abs/2103.07189) before they happened.
+For the other two we do not want 100%. Most of the mistakes that are left change a word in a message, or the number from which a lottery starts. A test for each of them would only make every later change harder. At Google, such mistakes would have shown the missing test for [70% of the important bugs](https://arxiv.org/abs/2103.07189) before they happened.
 
-To repeat it, use the command in the `pyproject.toml` of `data/detection` (five minutes), or `python mistakes.py` in `services/case-service` (25 minutes).
+To repeat it, use the command in the `pyproject.toml` of `services/agent-api` or `data/detection` (five minutes), or `python mistakes.py` in `services/case-service` (25 minutes).
 
 ## 3. The agents may only change with a measurement
 
