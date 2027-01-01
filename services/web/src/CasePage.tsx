@@ -140,6 +140,12 @@ function Similar({ similar }: Pick<Details, "similar">) {
   );
 }
 
+/** The list is long, above all on a phone. A case begins at its title, for a screen reader too. */
+function begin(title: HTMLElement | null) {
+  title?.focus({ preventScroll: true });
+  if (title) document.documentElement.scrollTop = 0;
+}
+
 export function CasePage({ id, onChange }: { id: number; onChange: () => void }) {
   const [details, setDetails] = useState<Details>();
   const [problem, setProblem] = useState("");
@@ -156,8 +162,8 @@ export function CasePage({ id, onChange }: { id: number; onChange: () => void })
 
   return (
     <article>
-      <a className="back" href="#">All cases</a>
-      <h1>{vehicle(about)}</h1>
+      <a className="back" href="#list">All cases</a>
+      <h1 tabIndex={-1} ref={begin}>{vehicle(about)}</h1>
       <p className="part">
         {part(about.part)} <span className={`status ${about.status}`}>{STATUS[about.status]}</span>
         <small>{otherYears(about)}</small>

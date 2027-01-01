@@ -4,12 +4,14 @@
 .way { counter-reset: step; margin-bottom: 32px; }
 .way li { counter-increment: step; display: block; padding: 12px 0 12px 40px; border-top: 1px solid var(--line); }
 .way li::before { content: counter(step); float: left; margin-left: -40px; color: var(--quiet); }
+.to-list { display: none; }
 .about h2 { margin-top: 40px; }
 .about dl + p { margin-top: 16px; }
 .about .quiet { margin-top: 40px; }
 
 /* On a phone, the introduction stands above the list. */
 @media (max-width: 900px) {
+  .to-list { display: inline-block; padding: 10px 18px; background: var(--ink); color: var(--ground); text-decoration: none; }
   .workspace:not(.open) { display: flex; flex-direction: column-reverse; }
   .workspace:not(.open) main { display: block; padding-bottom: 32px; }
   .workspace:not(.open) nav { min-height: 0; }

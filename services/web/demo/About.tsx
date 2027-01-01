@@ -75,6 +75,7 @@ export function About() {
           <strong>Decide.</strong> Your reason goes into the audit trail.
         </li>
       </ol>
+      <a className="to-list" href="#list">Choose a warning</a>
       <h2>Does it work?</h2>
       <dl>
         <div>

@@ -72,7 +72,7 @@ function Workspace({ person, intro, onSignOut }: Props) {
         {!intro && <button onClick={() => signOut().finally(onSignOut)}>Sign out</button>}
       </header>
       <div className={open ? "workspace open" : "workspace"}>
-        <nav aria-label="Cases">
+        <nav id="list" aria-label="Cases">
           <p role="alert">{problem}</p>
           <CaseList cases={cases} open={open} />
         </nav>
