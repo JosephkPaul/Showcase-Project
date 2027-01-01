@@ -1,6 +1,7 @@
 """Reads the text inside a downloaded zip file."""
 
 import gzip
+import re
 import zipfile
 from collections.abc import Iterator
 from pathlib import Path
@@ -30,17 +31,22 @@ def read_lines(zip_path: Path) -> Iterator[str]:
                         yield decode(line)
 
 
-def count_rows(zip_path: Path, min_columns: int) -> int:
-    """Counts the rows, and refuses the file if most of them are too short."""
+def describe(zip_path: Path, min_columns: int, added_column: int | None = None) -> dict:
+    """The number of rows and the newest date. Refuses the file if most rows are too short."""
     rows = short = 0
+    newest = ""
     for line in read_lines(zip_path):
+        values = line.split("\t")
         rows += 1
-        short += line.count("\t") + 1 < min_columns
+        short += len(values) < min_columns
+        if added_column is not None and added_column < len(values):
+            if re.fullmatch(r"\d{8}", values[added_column]):
+                newest = max(newest, values[added_column])
     if rows == 0:
         raise LayoutChanged(f"{zip_path.name} is empty")
     if short > rows / 2:
         raise LayoutChanged(f"{short} of {rows} rows have fewer than {min_columns} columns")
-    return rows
+    return {"rows": rows, "newest": newest or None}
 
 
 def write_gzip(zip_path: Path, target: Path) -> None:
