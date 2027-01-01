@@ -24,6 +24,7 @@ The first part follows the [OWASP list for language models, edition 2026](https:
 | Risk | What stands against it | Still open |
 | --- | --- | --- |
 | A new version is broken | Each copy proves itself before it gets people, and Helm goes back. [Rehearsed on every push](stage-7-operations.md) | Problems that show only after days |
+| A stranger guesses passwords, or keeps us busy with it | Two tries a second for each address. The account of the agents works only inside. On every push, 200 people work while [somebody guesses](decisions/0035-a-limit-at-the-door.md) | A stranger with many addresses, and a second factor. A company would connect its own sign-in |
 | The database dies or freezes | Short time limits, an alarm, a [review of the last case](incidents/2026-12-30-frozen-database.md), and a copy every night that is [used on every push](decisions/0033-a-backup-that-was-used.md) | There is only one, and its copy lies in the same computer. Up to one day is lost |
 | The free workspace stops | The demonstration runs without it. This happened on December 30, 2026, when the free amount of a day was used up | New warnings and live investigations have to wait |
 | A model pauses | After 25 seconds and one more try, another model takes over | The guard has no stand-in. Without it, there is no investigation |

@@ -61,6 +61,17 @@ test("asks strangers to sign in", async () => {
   expect(await screen.findByRole("button", { name: "Sign in" })).toBeTruthy();
 });
 
+test("tells somebody who types too fast from somebody with a wrong password", async () => {
+  answers["/api/session"] = () => new Response(null, { status: 401 });
+  render(<App />);
+  const door = await screen.findByRole("button", { name: "Sign in" });
+  for (const [status, words] of [[401, "Name or password is wrong"], [429, /^Too many tries/]] as const) {
+    answers["/api/login"] = () => new Response(null, { status });
+    fireEvent.submit(door.closest("form")!);
+    expect(await screen.findByText(words)).toBeTruthy();
+  }
+});
+
 test("shows every step of the agents and then their draft", async () => {
   answers["/api/investigations/7"] = () => {
     showDraft();
