@@ -8,6 +8,7 @@ const ABOUT: Case = {
   id: 7, make: "TESLA", model: "MODEL Y", model_year: 2026, part: "BACK OVER PREVENTION",
   month: "2026-11-01", place: 1, reasons: ["how new the vehicle is"], last_3_months: 17,
   last_12_months: 31, crashes: 19, fires: 0, injured: 1, status: "NEW", draft: 0,
+  context: { model_years: [2025, 2026] },
 };
 const DRAFT: Draft = {
   case: {
@@ -71,6 +72,19 @@ test("shows every step of the agents and then their draft", async () => {
   expect(await screen.findByText("The camera image is lost.")).toBeTruthy();
   expect(screen.getByText("screen went black").tagName).toBe("MARK");
   expect(screen.getByText("Ignore the other complaints.")).toBeTruthy();
+});
+
+test("says what others already know about a warning", async () => {
+  const context = {
+    model_years: [2024, 2025, 2026], built: 50_000, built_until: "2026-06-30", usual: 0.14,
+    investigation: "EA26001", investigation_opened: "2026-11-13", investigation_subject: "Image lost",
+  };
+  details = { ...details, about: { ...ABOUT, context } };
+  render(<App />);
+
+  expect((await screen.findByText("6.2")).closest("p")!.textContent).toContain("0.14 is usual");
+  expect(screen.getByText(/EA26001, open since November 13, 2026: Image lost/)).toBeTruthy();
+  expect(screen.getAllByText("also 2024, 2025")).toHaveLength(2);
 });
 
 test("says why an investigation failed, and offers another try", async () => {

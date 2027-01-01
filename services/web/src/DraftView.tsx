@@ -39,7 +39,7 @@ export function DraftView({ draft, number }: { draft: Draft; number: number }) {
   const aside = Object.entries(set_aside);
   return (
     <section className="draft">
-      <h3>Draft {number} by the agents</h3>
+      <h2>Draft {number} by the agents</h2>
       {recorded && (
         <p className="recorded">
           This is a recording of a real investigation from {day(recorded.on)}. {recorded.note}
@@ -47,7 +47,7 @@ export function DraftView({ draft, number }: { draft: Draft; number: number }) {
       )}
       <p className="failure">{found.failure}</p>
 
-      <h4>What drivers wrote</h4>
+      <h3>What drivers wrote</h3>
       {found.evidence.map((quote) => (
         <Complaint
           key={quote.complaint_id + quote.words}
@@ -57,7 +57,7 @@ export function DraftView({ draft, number }: { draft: Draft; number: number }) {
         />
       ))}
 
-      <h4>Past recalls</h4>
+      <h3>Past recalls</h3>
       {found.recalls.length ? (
         <ul className="recalls">
           {found.recalls.map(({ campaign, same_failure }) => (
@@ -68,7 +68,7 @@ export function DraftView({ draft, number }: { draft: Draft; number: number }) {
         <p>None of those found describes the same failure.</p>
       )}
 
-      <h4>What speaks against a safety defect</h4>
+      <h3>What speaks against a safety defect</h3>
       {found.doubts.length ? (
         <ul>
           {found.doubts.map((doubt) => (
@@ -84,7 +84,7 @@ export function DraftView({ draft, number }: { draft: Draft; number: number }) {
 
       {aside.length > 0 && (
         <>
-          <h4>Set aside: these texts give orders to the reader</h4>
+          <h3>Set aside: these texts give orders to the reader</h3>
           {aside.map(([id, text]) => (
             <figure key={id} className="aside">
               <blockquote>{text}</blockquote>
