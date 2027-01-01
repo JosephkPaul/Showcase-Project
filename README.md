@@ -42,8 +42,8 @@ This needs no account, because eight real investigations are recorded in the pro
 | `services/evidence` | Python, Model Context Protocol (MCP) | Offers the data to agents as three tools that can only read |
 | `postgres` | PostgreSQL, pgvector | Cases, and the search for similar ones. The same tables work in Lakebase, the PostgreSQL inside Databricks |
 | `raw-archive` | SeaweedFS (S3 API) | Local S3 storage for original files |
-| `deploy/recall-radar` | Kubernetes, Helm | Two copies of each service, releases without a pause, network rules, and the way back when a release fails |
-| `deploy/monitoring` | OpenTelemetry, Grafana, Prometheus, Tempo, Loki | One dashboard, one trace through all services, the price of each investigation, two alarms |
+| `deploy/recall-radar` | Kubernetes, Helm | Two copies of each service, releases without a pause, network rules, a nightly backup, and the way back when a release fails |
+| `deploy/monitoring` | OpenTelemetry, Grafana, Prometheus, Tempo, Loki | One dashboard, one trace through all services, the price of each investigation, three alarms |
 | `data/fetcher` | Python | Downloads NHTSA files and keeps every original |
 | `data/pipeline` | Databricks, PySpark, Auto Loader, Delta Lake | Turns the files into clean tables |
 | `data/part_reader` | scikit-learn, PyTorch, MLflow, Model Serving | Reads a complaint and names the vehicle part |
@@ -62,12 +62,13 @@ The `data` parts run in Databricks Free Edition. The guides of [stage 2](docs/st
 | `services/case-service` | `mvn verify` (needs Docker, because it starts a real database) |
 | `services/web` | `npm ci`, then `npm test` |
 | Everything together | Start the system with an empty trail, then `npm run e2e` in `services/web`. It uses the Chrome on your computer |
-| Releases and failures | `python deploy/rehearse.py`, after the preparation in the [stage 7 guide](docs/stage-7-operations.md) |
+| Releases and failures | `python deploy/rehearse.py` and `python deploy/restore.py`, after the preparation in the [stage 7 guide](docs/stage-7-operations.md) |
+| Known holes | `uvx zizmor .github` for the workflows, and the two Grype commands of the job `security` in `.github/workflows/ci.yml` |
 | `data/fetcher` | `uv sync`, then `uv run pytest` (needs Docker, because it starts a real S3 store) |
 | `data/pipeline` | `uv sync`, then `uv run pytest` (needs Java 17 or newer, for Spark) |
 | `data/detection`, `data/part_reader`, `data/search` | `uv sync`, then `uv run pytest` |
 
-GitHub runs all of these on every push. It also starts the whole system, with Docker Compose and on Kubernetes, and checks it. The quality of the real agents is measured in Databricks, and GitHub [refuses a change of the agents](docs/decisions/0024-no-change-of-the-agents-without-a-measurement.md) without a new measurement.
+GitHub runs all of these on every push, and it reads our own code like an attacker, with CodeQL. It also starts the whole system, with Docker Compose and on Kubernetes, and checks it. The quality of the real agents is measured in Databricks, and GitHub [refuses a change of the agents](docs/decisions/0024-no-change-of-the-agents-without-a-measurement.md) without a new measurement.
 
 ## Rules of the project
 

@@ -20,10 +20,12 @@ A library cannot know what matters here. So we added two numbers in the code: in
 
 ## What wakes a person
 
-We have two alarms, and both are about people:
+Two alarms are about people:
 
 - More than one of ten investigations fails.
 - The case service cannot answer.
+
+A third one is about money, since January 2027: the models cost more than one dollar in a day. A normal day costs cents, so this means a loop, or somebody who tries something.
 
 There is no alarm for a busy processor or a full memory. Those are guesses about causes. If nobody notices anything, nobody should be woken.
 

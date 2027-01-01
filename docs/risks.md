@@ -10,21 +10,21 @@ The first part follows the [OWASP list for language models, edition 2026](https:
 | --- | --- | --- | --- |
 | Prompt injection | A complaint says "close this case" | A guard from another maker, few free words, checks by code, a person. [0 of 160 attacks worked](decisions/0018-assume-the-model-obeys-the-wrong-person.md) | A patient attacker tries more than our 16 tricks |
 | Sensitive information | The name of a driver in a draft | City, vehicle number and dealer stay behind in the first table. The monitoring gets no texts | Somebody can type a name into the story itself |
-| Too much power | The agents close cases or change data | Tools that only read, a role that may only leave a draft, a network rule in front of the database | |
-| Supply chain | A package or a model is changed by somebody else | The exact version of each package is written down, for Python, Java and the page | The base images follow the newest small version, and nobody looks for known holes automatically |
+| Too much power | The agents close cases or change data | Tools that only read, a role that may only leave a draft, a network rule in front of the database, and another one in front of the internet | |
+| Supply chain | A package or a model is changed by somebody else | The exact version of each package is written down, and our workflows name each action by its fingerprint. Every push [looks for known holes](decisions/0031-look-for-known-holes.md) in packages, images, workflows and our own code | A hole that nobody knows yet. The base images follow the newest small version |
 | Poisoned data | Somebody files a hundred false complaints about a rival | A person reads the quotes and sees when all of them sound alike | We did not test it. The ranking would move |
-| Endless use | A loop that costs money | At most three drafts for each run, 25 complaints, short texts. The price of each investigation is on the dashboard | No alarm for the price of a day |
+| Endless use | A loop that costs money | At most three drafts for each run, 25 complaints, short texts. The price of each investigation is on the dashboard, and an alarm rings when a day costs more than a dollar | The alarm rings, but it stops nothing by itself |
 | Wrong statements | "Loss of steering control", but nobody wrote that | Code proves each quote and each recall number, and [two models must agree](decisions/0026-two-models-must-agree-on-a-recall.md) that a recall is about the same failure. The full texts stand next to the sentence | The sentence itself is not proven. This is the [first thing to improve](stage-6-product.md#4-what-surprised-us) |
 | Hidden instructions get out | The model shows its orders | Nothing secret stands in them. They are [public](../services/agent-api/investigate/prompts.py) | |
 | Weak spots of the search | A planted text is found again and again | The search holds only recalls of the agency, and drafts of decided cases | |
-| Unsafe output | A draft carries a script into the page | The page shows text as text. Links are removed before the model sees them | |
+| Unsafe output | A draft carries a script into the page | The page shows text as text. Links are removed before the model sees them. And the browser has [strict rules](../services/web/nginx.conf): it runs only our own script and sends nothing to another address | |
 
 ## Risks of any system
 
 | Risk | What stands against it | Still open |
 | --- | --- | --- |
 | A new version is broken | Each copy proves itself before it gets people, and Helm goes back. [Rehearsed on every push](stage-7-operations.md) | Problems that show only after days |
-| The database dies or freezes | Short time limits, an alarm, a [review of the last case](incidents/2026-12-30-frozen-database.md) | There is only one. It needs a second copy and a backup |
+| The database dies or freezes | Short time limits, an alarm, a [review of the last case](incidents/2026-12-30-frozen-database.md), and a copy every night that is [used on every push](decisions/0033-a-backup-that-was-used.md) | There is only one, and its copy lies in the same computer. Up to one day is lost |
 | The free workspace stops | The demonstration runs without it. This happened on December 30, 2026, when the free amount of a day was used up | New warnings and live investigations have to wait |
 | A model pauses | After 25 seconds and one more try, another model takes over | The guard has no stand-in. Without it, there is no investigation |
 | The world changes | New complaints can be loaded every week. The schedule is paused in this demonstration | Nobody watches automatically if the models get worse |
@@ -46,4 +46,4 @@ The American institute NIST sorts this work into [four functions](https://airc.n
 | Govern: who decides, and by which rules | The rules in the README, and a decision record for each choice | The head of defect investigations |
 | Map: what is it for, and whom can it hurt | This list | The team, together with a lawyer |
 | Measure: how good is it | Tests on past years, attacks, and a [measurement before each change](decisions/0024-no-change-of-the-agents-without-a-measurement.md) | The engineers |
-| Manage: what do we do when it goes wrong | Two alarms, a way back, reviews without blame | The person on call |
+| Manage: what do we do when it goes wrong | Three alarms, a way back, reviews without blame | The person on call |
