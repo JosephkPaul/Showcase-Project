@@ -56,6 +56,7 @@
         "    WHEN 'ratio' THEN 'More than similar vehicles'\n",
         "    WHEN 'surge' THEN 'Jump against its own past'\n",
         "    WHEN 'trees' THEN 'Decision trees'\n",
+        "    WHEN 'simpler' THEN 'Our model without a weight for each part'\n",
         "    WHEN 'model' THEN 'Recall Radar model'\n",
         "  END AS ranking, avg(precision) AS right_share, avg(caught) AS caught_share\n",
         "FROM gold.replay_results\n",

@@ -36,11 +36,9 @@ from fetcher.sources import BASE_URL, Source, sources  # noqa: E402
 from recall_radar import cleaning, summaries  # noqa: E402
 
 from detection.compare import (  # noqa: E402
-    FIRST_MONTH,
     compare,
     grown_old,
     interval,
-    months_of,
     outcomes,
     summarize,
     with_names,
@@ -48,9 +46,7 @@ from detection.compare import (  # noqa: E402
 from detection.errors import overlooked, results_by, results_by_year  # noqa: E402
 from detection.flood import fooled  # noqa: E402
 from detection.history import History, build_history  # noqa: E402
-from detection.model import HORIZON, examples, features, risk_model  # noqa: E402
-from detection.replay import REACH, replay  # noqa: E402
-from detection.scores import fit_priors  # noqa: E402
+from detection.replay import REACH  # noqa: E402
 
 # For the years before 2020, the replay needs more of the past than the product does.
 OLDER = [
@@ -160,46 +156,6 @@ def show_ages(history: History, years: list[int], ages: list[int], per_month: in
             print(f"{measure}, {old} minus {young}: {low:+.3f} to {high:+.3f}", flush=True)
 
 
-def show_trials(history: History, years: list[int], per_month: int):
-    """Our model warns about air bags too often. Does one of these ideas help?"""
-    alerts = []
-    for year in years:
-        months = months_of(history, year)
-        end = months.start - HORIZON
-        priors = fit_priors(history, months.start - 1)
-
-        def learned(model, first):
-            model.fit(*examples(history, range(first, end), priors))  # noqa: B023
-            return lambda h, m: model.predict_proba(features(h, m, priors))[:, 1]  # noqa: B023
-
-        without_parts = risk_model()
-        without_parts.steps[0][1].transformers.pop()
-        ours = learned(risk_model(), FIRST_MONTH)
-        trials = {
-            "model": (ours, {}),
-            "no weight for each part": (learned(without_parts, FIRST_MONTH), {}),
-            "learns from 5 years": (learned(risk_model(), max(FIRST_MONTH, end - 60)), {}),
-            "learns from 3 years": (learned(risk_model(), max(FIRST_MONTH, end - 36)), {}),
-            "at most 5 of one part": (ours, {"of_one_part": 5}),
-            "at most 3 of one part": (ours, {"of_one_part": 3}),
-        }
-        for way, (score, limits) in trials.items():
-            found = replay(history, score, months, per_month, **limits)
-            alerts.append(found.assign(way=way, year=year))
-    alerts = pd.concat(alerts, ignore_index=True)
-    print(f"\n{years}, trials")
-    alerts["part"] = history.cells.component_group.to_numpy()[alerts.cell]
-    bags = alerts[alerts.part == "AIR BAGS"]
-    print(
-        bags.groupby("way").months_to_recall.agg(["size", lambda s: (s <= 12).mean()]).to_string()
-    )
-    for measure, rows in outcomes(alerts, history).items():
-        print(rows.groupby("way", sort=False).success.mean().round(3).to_string())
-        for way in alerts.way.unique()[1:]:
-            low, high = interval(rows, history, way, "model")
-            print(f"{measure}, {way} minus model: {low:+.3f} to {high:+.3f}", flush=True)
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--years", type=int, nargs="+", action="append", default=[])
@@ -207,7 +163,6 @@ def main():
     parser.add_argument("--reach", type=int, nargs="+", default=[REACH])
     parser.add_argument("--ages", type=int, nargs="+", help="in years, such as 0 1 3 5")
     parser.add_argument("--errors", action="store_true")
-    parser.add_argument("--trials", action="store_true")
     parser.add_argument("--make", help="shows the errors of this make, such as NISSAN")
     parser.add_argument("--false-complaints", type=int, help="a year, such as 2022")
     options = parser.parse_args()
@@ -220,8 +175,6 @@ def main():
         show_gain(history, reaches)
         if options.errors:
             show_errors(history, reaches[options.reach[-1]], options.make)
-        if options.trials:
-            show_trials(history, years, options.per_month)
         if options.ages:
             show_ages(history, years, options.ages, options.per_month)
     if options.false_complaints:
