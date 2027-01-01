@@ -42,6 +42,8 @@ Measured on December 30, 2026, and the last line on January 1, 2027. Every push 
 
 The last line needs a program, not only a copy. Many teams have backups and have never used one. Ours is used on every push: `deploy/restore.py` deletes the disk, brings the data back and compares the audit trail. [Decision 33](decisions/0033-a-backup-that-was-used.md) has the details.
 
+**It failed once in 14 runs, and the reason was real.** Such a run is easily called bad luck and started again. We read its log instead. When PostgreSQL begins with an empty disk, it first starts a helper that prepares everything and stops after a moment. Our health check asked on a way that the helper answers too. So for a quarter of a second, Kubernetes believed in a database that was about to close. Now the check asks through the network, where only the real one listens.
+
 The third line looked different at first: **5 of 11 investigations failed.** Section 5 tells that story.
 
 ### How many people can work at once?

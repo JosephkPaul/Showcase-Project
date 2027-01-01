@@ -41,8 +41,10 @@ spec:
             - { name: POSTGRES_USER, value: recall }
             - { name: POSTGRES_PASSWORD, valueFrom: { secretKeyRef: { name: passwords, key: database } } }
             - { name: PGDATA, value: /data/pgdata }
+          # Asked through the network, because a new database first runs a helper that answers only
+          # through the socket, and stops after a moment.
           readinessProbe:
-            exec: { command: [pg_isready, -U, recall, -d, recall_radar] }
+            exec: { command: [pg_isready, -h, 127.0.0.1, -U, recall, -d, recall_radar] }
             periodSeconds: 2
           resources:
             requests: { cpu: 50m, memory: 256Mi }
