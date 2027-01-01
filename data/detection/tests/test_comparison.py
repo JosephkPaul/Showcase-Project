@@ -147,6 +147,19 @@ def test_who_wins_is_less_sure_when_parts_of_one_car_are_recalled_together():
     assert half_widths[1] == pytest.approx(1.96 * (0.25 / 20) ** 0.5, rel=0.15)
 
 
+def test_two_cars_are_too_few_to_say_who_is_better():
+    """One car was always right, and the other one never. Ten warnings each change nothing."""
+    cells = [(f"{car} {n}", car, n) for car in ("GOOD", "BAD") for n in range(10)]
+    complaints = [row for _, car, n in cells for row in steady(car, f"PART {n}")]
+    history = build_history(*tables([*complaints, *steady("OTHER", "BRAKES")]))
+    rows = history.cells.reset_index(names="cell").assign(
+        way=lambda table: np.where(table.model == "OTHER", "count", "model"),
+        success=lambda table: table.model != "BAD",
+    )
+    low, high = interval(rows, history, "model", "count")
+    assert (low, high) == (-1, 0)
+
+
 def five(model, recall, before=5):
     """Five complaints in the month before the recall."""
     return [(model, "BRAKES", recall - 1, before)], (model, "BRAKES", recall)
