@@ -106,6 +106,25 @@ test("gives a person what they need to doubt the draft", async () => {
   );
 });
 
+test("says it when only one driver filled in the miles", async () => {
+  showDraft({ ...DRAFT, read: { ...DRAFT.read!, with_miles: 1, median_miles: 9_320 } });
+  render(<App />);
+
+  const read = (await screen.findByText(/25 complaints: 2 with a crash/)).textContent;
+  expect(read).toMatch(/Only one driver filled in the miles: 9,320\.$/);
+});
+
+test("keeps the decision close when the agents quote very much", async () => {
+  const [quote] = DRAFT.case.evidence;
+  const evidence = Array.from({ length: 8 }, (_, at) => ({ ...quote, words: `word ${at + 1}` }));
+  showDraft({ ...DRAFT, case: { ...DRAFT.case, evidence } });
+  render(<App />);
+
+  const folded = (await screen.findByText("More quotes (2)")).closest("details")!;
+  expect(folded.querySelectorAll("figure")).toHaveLength(2);
+  expect(screen.getAllByText(/^Complaint 11, received/)).toHaveLength(8);
+});
+
 test("leaves the judgement to the person when the agents have no doubt", async () => {
   showDraft({ ...DRAFT, case: { ...DRAFT.case, doubts: [] } });
   render(<App />);
