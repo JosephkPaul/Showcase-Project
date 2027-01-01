@@ -9,9 +9,11 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Every job has a time limit. Without one, GitHub waits six hours for a job that hangs.
 jobs:
   python-services:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       # A problem in one of them must not hide the result of the others.
       fail-fast: false
@@ -33,6 +35,7 @@ jobs:
 
   data:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       # A problem in one of them must not hide the result of the others.
       fail-fast: false
@@ -53,6 +56,7 @@ jobs:
 
   case-service:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults: { run: { working-directory: services/case-service } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,6 +67,7 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults: { run: { working-directory: services/web } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -77,6 +82,7 @@ jobs:
 
   documents:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -98,6 +104,7 @@ jobs:
 
   security:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       SCAN: docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock --volume .:/code:ro anchore/grype:v0.124.0 --only-fixed --fail-on high
     steps:
@@ -122,6 +129,7 @@ jobs:
 
   whole-system:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       COMPOSE_FILE: docker-compose.yml:deploy/monitoring.yml
     steps:
@@ -195,6 +203,7 @@ jobs:
 
   kubernetes:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
