@@ -35,14 +35,44 @@ export interface Context {
   investigation_subject?: string;
 }
 
+export interface Quote {
+  complaint_id: string;
+  words: string;
+}
+
+/** What the driver filled in besides the text. */
+export interface Facts {
+  received: string;
+  miles: number | null;
+  crash: boolean;
+  fire: boolean;
+  injured: number;
+}
+
+/** All complaints that were read, counted. No model is involved in these numbers. */
+export interface Read {
+  complaints: number;
+  crashes: number;
+  fires: number;
+  with_miles: number;
+  median_miles: number | null;
+}
+
+/** Nobody changes an old draft, so the page can also show those from before January 2027. They
+ * have no facts, no numbers, no years and no check of the claims, and their doubts only name
+ * complaints. */
 export interface Draft {
   case: {
     failure: string;
-    evidence: { complaint_id: string; words: string }[];
+    evidence: Quote[];
     recalls: { campaign: string; same_failure: boolean }[];
-    doubts: { reason: string; complaints: string[] }[];
+    doubts: { reason: string; quotes?: Quote[]; complaints?: string[] }[];
+    unsaid?: string[];
   };
   complaints: Record<string, string>;
+  facts?: Record<string, Facts>;
+  read?: Read;
+  years?: { model_year: number; last_12_months: number }[];
   recalls: Record<string, { text: string; where: string }>;
   set_aside: Record<string, string>;
   run: { models: string[]; calls: number; tokens: number; seconds: number };
