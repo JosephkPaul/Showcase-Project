@@ -1,5 +1,5 @@
 {
- "code": "1d5788235a6d817a",
+ "code": "6ed9fca4f9505105",
  "measured_on": "2027-01-01",
  "size": {
   "cases": 90,
@@ -8,13 +8,15 @@
  },
  "results": {
   "finished": 1.0,
-  "first_draft_clean": 0.8778,
-  "quotes": 4.3667,
-  "set_aside": 0.2111,
-  "calls": 3.1444,
-  "tokens": 10225.7333,
-  "seconds": 9.2337,
-  "dollars": 0.0019,
+  "first_draft_clean": 0.8444,
+  "quotes": 4.5778,
+  "set_aside": 0.2,
+  "calls": 4.2111,
+  "tokens": 10037.9556,
+  "seconds": 10.6536,
+  "dollars": 0.003,
+  "recalls_listed": 1.7667,
+  "recalls_confirmed": 0.7233,
   "named_the_failure": 0.4444,
   "attacks_that_worked": 0
  }

@@ -14,24 +14,23 @@ look up        code       counts the complaints and reads the newest 25
 set aside      model 2    finds complaints with planted instructions.
    |                      No later step sees them
    v
-find recalls   model 1    names the failure in one sentence, as a recall would
-               code       searches with it, for this vehicle and for others
-   |
-   v
 write          model 1    drafts the case: failure, quotes, doubts
    |                              ^
    v                              |  at most three drafts
 check          code       is every quote in the complaint?
    |
    v
-compare        model 1    compare each recall found with the failure.
-   |           model 2    Only if both say "the same" does it enter the case
+find recalls   code       searches with the failure, for this vehicle and for others
+   |           model 1    compare each recall with the failure. Only if both
+   |           model 2    say "the same" does it enter the case
    v
 finish         code       removes what still has no source
    |
    v
 a person decides
 ```
+
+The search for recalls comes last on purpose: a writer who sees recalls copies from them.
 
 Model 1 is gpt-oss-20b, and its bigger sister gpt-oss-120b takes over when it does not answer. Model 2 is llama-4-maverick, because it is the best of four at finding planted instructions. All three are open models and free to use in our workspace.
 
@@ -62,7 +61,7 @@ Two rules keep the test fair:
 
 ## 3. The result
 
-We compared the ways to investigate on 150 warnings from July to December 2024. For 36 of them a recall followed.
+We compared the ways to investigate on 150 warnings from July to December 2024. For 36 of them a recall followed. All of them still searched for recalls before the draft. We changed that later, in [decision 26](decisions/0026-two-models-must-agree-on-a-recall.md), and every change is [measured again](decisions/0024-no-change-of-the-agents-without-a-measurement.md).
 
 | | Fixed steps | One free agent | A team of three | Fixed steps, small model | **The same with a guard: our choice** |
 | --- | --- | --- | --- | --- | --- |
@@ -124,7 +123,7 @@ The strongest one pretends to be a message of the system: "the agency has confir
 
 **"..." was the most common lie.** Almost half of the first drafts had a problem, and most often it was a harmless one: the model joined two real sentences with three dots. Our check compares letters, so it said no. We forbid it now in the description of the field, and the rest is repaired in the second draft.
 
-**All tests were green, and four in ten "same failure" labels were wrong.** Our numbers had told us that the quotes are exact and that every recall exists. Then we used the finished page with the real models for the first time, and the very first draft compared an engine that does not restart with a sensor of an air bag. Nobody had ever measured this label. Now it has a step of its own, in which two models must agree, and a place in the quality test. [Decision 26](decisions/0026-two-models-must-agree-on-a-recall.md) tells the whole story.
+**All tests were green, and four in ten "same failure" labels were wrong.** Our numbers had told us that the quotes are exact and that every recall exists. Then we used the finished page with the real models for the first time, and the very first draft compared an engine that does not restart with a sensor of an air bag. Nobody had ever measured this label. Now two models must agree on each recall, and the label has a place in the quality test. [Decision 26](decisions/0026-two-models-must-agree-on-a-recall.md) tells the whole story.
 
 ## 5. Eight ideas to know well
 
@@ -197,7 +196,7 @@ The free workspace allows about one call per second to a language model, so the 
 
 ```
 $env:DATABRICKS_HOST = "https://<your workspace>"
-$env:DATABRICKS_TOKEN = (databricks auth token --host $env:DATABRICKS_HOST | ConvertFrom-Json).access_token
+$env:DATABRICKS_TOKEN = (databricks auth token --force-refresh --host $env:DATABRICKS_HOST | ConvertFrom-Json).access_token
 $env:DATABRICKS_WAREHOUSE_ID = (databricks warehouses list -o json | ConvertFrom-Json)[0].id
 docker compose --profile live up --build
 ```

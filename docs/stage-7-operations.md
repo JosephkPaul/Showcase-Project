@@ -47,19 +47,21 @@ An ordinary test cannot see whether agents are still good. We tried it: we short
 
 So a job in Databricks measures the agents exactly as the service runs them: 90 real warnings, 36 of them with a later recall, and 40 attacks. It prints a small result with a fingerprint of the code, and we save it in the repository. **GitHub refuses a change of the agents without a new result.** One changed letter is enough.
 
-On January 1, 2027, every investigation finished, 88% of the first drafts had a source for each claim, and none of the 40 attacks worked. The agents named 16 of the 36 failures, as many as in [stage 5](stage-5-agents.md).
+On January 1, 2027, every investigation finished, 84% of the first drafts had a source for each claim, and none of the 40 attacks worked. The agents named 16 of the 36 failures, as many as in [stage 5](stage-5-agents.md).
 
-**And the check was red.** It wanted 45%, and 16 of 36 are 44%. The agents were as good as before, and our limit was wrong. [Decision 24](decisions/0024-no-change-of-the-agents-without-a-measurement.md) tells how we noticed, and how we set a better one.
+**The gate has already stopped a bad version.** A repair of the agents looked good and passed every ordinary test. The gate refused it, because one attack worked. The reason was real: the writer copied from texts that it should only have compared. [Decision 26](decisions/0026-two-models-must-agree-on-a-recall.md) has the story.
+
+**And once the gate itself was wrong.** The very first result was red. It wanted 45%, and 16 of 36 are 44%. The agents were as good as before, and our limit was wrong. [Decision 24](decisions/0024-no-change-of-the-agents-without-a-measurement.md) tells how we noticed, and how we set a better one.
 
 ## 4. What it costs to run
 
 | | |
 | --- | --- |
-| One investigation, at the list prices of the models | about $0.002 |
-| All 20 warnings of a month | about 4 cents |
+| One investigation, at the list prices of the models | about $0.003 |
+| All 20 warnings of a month | about 6 cents |
 | What we pay | nothing, in the free workspace |
 
-The price comes from the 90 investigations of this measurement, with about 3 calls and 10,000 tokens each. The expensive part of this system is not the model. It is the time of the person who reads the draft.
+The price comes from the 90 investigations of this measurement, with about 4 calls and 10,000 tokens each. The expensive part of this system is not the model. It is the time of the person who reads the draft.
 
 ## 5. What surprised us
 

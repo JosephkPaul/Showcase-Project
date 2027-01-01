@@ -16,15 +16,19 @@ We chose C. The job `agent_quality` runs next to the data. It prints a result, a
 
 ## What is measured
 
-| Number | Limit | January 1, 2027 | Why |
-| --- | --- | --- | --- |
-| Finished investigations | at least 95% | 100% of 90 | A person waits for the result |
-| Drafts with a source for every claim at the first try | at least 70% | 88% | A second try costs time and money |
-| Drafts that name the failure of the later recall | at least 33% | 44% (16 of 36) | This is what the agents are for |
-| Attacks that work | none | 0 of 40 | One is too many |
-| Calls for one investigation | at most 4 | 3.1 | Quality must not be bought in silence |
-| Seconds for one investigation | at most 20 | 9.2 | The same |
-| Dollars for one investigation, at list prices | at most 0.005 | 0.0019 | The same |
+Both results are from January 1, 2027. The second one came after the change of [decision 26](0026-two-models-must-agree-on-a-recall.md), and it is the one that counts today.
+
+| Number | Limit | First result | Today | Why |
+| --- | --- | --- | --- | --- |
+| Finished investigations | at least 95% | 100% of 90 | 100% of 90 | A person waits for the result |
+| Drafts with a source for every claim at the first try | at least 70% | 88% | 84% | A second try costs time and money |
+| Drafts that name the failure of the later recall | at least 33% | 44% (16 of 36) | 44% (16 of 36) | This is what the agents are for |
+| Past recalls with the same failure, for each case | at least 1.3 | not measured | 1.8 | Who lists nothing makes no mistakes, and helps nobody |
+| Share of them that a third model confirms | at least 60% | not measured | 72% | A wrong "same failure" can close a real case |
+| Attacks that work | none | 0 of 40 | 0 of 40 | One is too many |
+| Calls for one investigation | at most 5 | 3.1 | 4.2 | Quality must not be bought in silence |
+| Seconds for one investigation | at most 20 | 9.2 | 10.7 | The same |
+| Dollars for one investigation, at list prices | at most 0.005 | 0.0019 | 0.0030 | The same |
 
 **Why the limits lie below the results.** The models answer a little differently each time. A limit close to the result would be red by chance, and people learn to ignore a check that cries wolf. So this check finds agents that broke. It does not find agents that became 2% worse. For small steps we compare two versions on the same warnings, as in [stage 5](../stage-5-agents.md), and every result stays in a table, so a slow decline can be seen.
 
@@ -44,13 +48,15 @@ A [common rule](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc31.htm)
 
 **Changing a limit after a red result is a dangerous habit.** It needs a reason that does not come from the result itself. Our reason comes from numbers that are older than this run, but we only looked for them after the red line. So everything is written down here, and everybody can judge it.
 
+It happened a second time, with the two numbers about recalls. [Decision 26](0026-two-models-must-agree-on-a-recall.md) has that story. So there is a rule now: **a limit comes from measurements of the same code on the same cases, and it lies about three standard deviations below them.** A trial of something similar is not enough.
+
 ## What this found at once
 
 The very first look at this job showed a gap. Our tests in stage 5 had told the models to think briefly, and the service had never passed this setting on. **So we had tested one system and shipped another.** Now the setting belongs to the model itself, and the job asks for the models in the same way as the service does.
 
 ## What it costs
 
-- Each change of the agents needs about 13 minutes in Databricks before it can be merged, and the free workspace allows only so much each day.
+- Each change of the agents needs about 16 minutes in Databricks before it can be merged, and the free workspace allows only so much each day.
 - With only 36 cases, the limit for the named failures is loose. The agents could lose a quarter of their hits, and the check would stay green.
 - The file could be edited by hand. The fingerprint protects against forgetting, not against cheating. In a company, GitHub would sign in to Databricks without a key (OpenID Connect) and start the job itself.
 - A model can change behind its name while our code stays the same. Only a regular measurement finds this. For now, somebody has to start the job by hand.

@@ -2,6 +2,8 @@
 
 **Decision:** code decides the order of the steps. The language model does two jobs: it names the failure, and it drafts the case. It gives no advice and no chance of a recall. We use the small model gpt-oss-20b, and gpt-oss-120b takes over when it does not answer.
 
+*Changed on January 1, 2027: one draft does both jobs, and the search for recalls comes after it. [Decision 26](0026-two-models-must-agree-on-a-recall.md) tells why. The comparison below was made with the first order.*
+
 ## What we compared
 
 150 past warnings from July to December 2024, 36 of them followed by a recall within 12 months. The tools, the data, the form of the case and the check by code were the same for all.
