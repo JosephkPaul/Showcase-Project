@@ -34,7 +34,7 @@ A border is a place where we stop trusting what comes in.
 | Border | What we do there |
 | --- | --- |
 | The files of the agency | The layout is checked before anything changes. Broken lines go to a table of their own. The original is kept |
-| The text of a complaint | Strangers wrote it. A second model looks for planted orders, and code looks up each quote. The draft cannot name a recall at all: code adds the ones that two models call the same failure |
+| The text of a complaint | Strangers wrote it. A second model looks for planted orders. Code looks up each quote, and the second model names the source of each claim. The draft cannot name a recall at all: code adds the ones that two models call the same failure |
 | From the agents to the case service | The agents sign in like everybody else. They may leave a draft and nothing more |
 | From the browser to the services | A session in the database, a cookie that scripts cannot read, and a second value for each change |
 
