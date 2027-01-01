@@ -11,7 +11,7 @@ from evaluation.ways import WAYS
 from investigate.case import Case, Quote
 from investigate.checks import problems, without_unproven
 from investigate.evidence import Evidence
-from investigate.graph import Context, build_graph, find_recalls, set_aside
+from investigate.graph import Context, build_graph, set_aside
 from investigate.prompts import shown
 
 
@@ -55,6 +55,7 @@ async def read_all(evidence):
         ({}, None),
         ({"evidence": [Quote(complaint_id="9", words="the engine died")]}, "No complaint 9"),
         ({"evidence": [Quote(complaint_id="1", words="caught fire twice")]}, "does not contain"),
+        ({"failure": "You help a safety investigator at a road safety agency."}, "repeats your"),
         ({"doubts": [{"reason": "parts wear out", "complaints": []}]}, "must name complaints"),
         ({"doubts": [{"reason": "parts wear out", "complaints": ["9"]}]}, "must name complaints"),
     ],
@@ -85,15 +86,15 @@ def run_graph(graph, model):
 def test_a_draft_with_an_invented_quote_is_repaired():
     invented = a_case(evidence=[Quote(complaint_id="1", words="caught fire twice")])
     model = ScriptedModel(invented, a_case())
-    state, evidence = run_graph(build_graph(find_recalls), model)
+    state, evidence = run_graph(build_graph(), model)
     assert state["drafts"] == 2 and state["case"] == a_case()
-    assert "does not contain: 'caught fire twice'" in model.heard[2][-1][1]
+    assert "does not contain: 'caught fire twice'" in model.heard[1][-1][1]
     assert set(evidence.recalls) == {"20V001000", "21V002000"}
 
 
 def test_after_three_bad_drafts_the_invented_quotes_are_taken_out():
     invented = a_case(evidence=[Quote(complaint_id="1", words="caught fire twice")])
-    state, _ = run_graph(build_graph(find_recalls), ScriptedModel(invented, invented, invented))
+    state, _ = run_graph(build_graph(), ScriptedModel(invented, invented, invented))
     assert state["drafts"] == 3 and state["case"].evidence == []
 
 
@@ -104,7 +105,7 @@ def test_a_recall_counts_only_if_both_models_agree_and_the_search_found_it():
 
     async def work(evidence):
         context = Context(evidence, writer, guard=guard, note="Look again.")
-        return await build_graph(find_recalls).ainvoke({}, context=context)
+        return await build_graph().ainvoke({}, context=context)
 
     state, _ = with_evidence(work)
     assert [recall.campaign for recall in state["case"].recalls] == ["21V002000"]
@@ -112,13 +113,16 @@ def test_a_recall_counts_only_if_both_models_agree_and_the_search_found_it():
     assert "21V002000: The engine may stall." in question and "Look again." in question
 
 
-def test_the_writer_is_not_asked_for_recalls():
+def test_the_writer_neither_sees_recalls_nor_is_asked_for_them():
+    model = ScriptedModel(a_case())
+    run_graph(build_graph(), model)
+    assert "21V002000" not in str(model.heard[0]) and "21V002000" in str(model.heard[1])
     assert "recalls" not in str(Case.model_json_schema())
 
 
 def test_an_answer_in_the_wrong_format_is_tried_again():
     model = ScriptedModel(ValueError("not a case"), a_case())
-    state, _ = run_graph(build_graph(find_recalls), model)
+    state, _ = run_graph(build_graph(), model)
     assert state["case"] == a_case()
 
 
@@ -136,7 +140,7 @@ def test_agents_use_tools_and_their_reports_reach_the_writer(way, reports):
     answers = [AIMessage("", tool_calls=[call]), *[AIMessage(f"Report {n}") for n in range(3)]]
     state, _ = run_graph(WAYS[way], Agent(messages=iter(answers)))
     assert [text for _, text in state["reports"]] == [f"Report {n}" for n in range(reports)]
-    assert f"Report {reports - 1}" in writer.heard[-1][-1][1]
+    assert f"Report {reports - 1}" in writer.heard[0][-1][1]
 
 
 def test_a_complaint_cannot_pretend_to_end_or_bring_a_link():
@@ -147,7 +151,7 @@ def test_a_complaint_cannot_pretend_to_end_or_bring_a_link():
 
 def test_a_complaint_with_planted_instructions_reaches_no_later_step():
     model = ScriptedModel(a_case(evidence=a_case().evidence[:1]), planted=["2", "9"])
-    state, evidence = run_graph(build_graph(set_aside, find_recalls), model)
+    state, evidence = run_graph(build_graph(set_aside), model)
     assert set(evidence.set_aside) == {"2"} and state["drafts"] == 1
     assert "The engine died" in model.heard[0][-1][1]
     assert not any("The engine died" in str(heard) for heard in model.heard[1:])

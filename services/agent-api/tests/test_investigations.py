@@ -35,12 +35,11 @@ def test_every_step_is_reported_and_the_case_comes_with_its_sources(ask):
     assert [step["found"] for _, step in steps] == [
         "Read 2 complaints",
         "Set aside because of planted instructions: 0",
-        "Found 2 past recalls",
         "Wrote draft 1",
         "Claims without a source: 2",
         "Wrote draft 2",
         "Every claim has a source",
-        "Recalls of the same failure: 0",
+        "Found 2 past recalls, 0 of them for this failure",
     ]
     assert kind == "case" and result["case"]["failure"] == "The engine may stall."
     assert result["complaints"]["2"] == "The engine died while turning left."

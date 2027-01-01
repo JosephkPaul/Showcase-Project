@@ -6,7 +6,6 @@ from langchain_core.runnables import RunnableLambda
 from mcp.server import MCPServer
 
 from investigate.case import Case, Compared, Comparison, Quote, Warning
-from investigate.graph import Failure
 from investigate.screening import Planted, PlantedText
 
 WARNING = Warning(
@@ -59,7 +58,6 @@ class ScriptedModel:
         self.cases = list(cases)
         self.always = {
             Planted: Planted(texts=[PlantedText(complaint_id=n, words="") for n in planted]),
-            Failure: Failure(failure="The engine may stall."),
             Comparison: Comparison(
                 recalls=[Compared(campaign=c, what_fails="", same_failure=True) for c in same]
             ),

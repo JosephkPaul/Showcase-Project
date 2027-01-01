@@ -53,10 +53,11 @@ class Case(BaseModel):
 
     failure: str = Field(
         description="The most common failure in one sentence, in the words of a recall notice: "
-        "the part, how it fails and what can happen. Do not name the vehicle."
+        "the part, how it fails and what can happen. Do not name the vehicle. Say nothing that "
+        "the complaints do not say."
     )
     evidence: list[Quote] = Field(description="3 to 6 quotes that show this failure")
-    # The writer does not know this field. The step `compare_recalls` fills it in.
+    # The writer does not know this field. The step `find_recalls` fills it in.
     recalls: SkipJsonSchema[list[PastRecall]] = []
     doubts: list[Doubt] = Field(
         description="Reasons why this may not be a safety defect, if complaints show them"

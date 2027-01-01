@@ -7,7 +7,7 @@ from compare import build_server, investigate_all, options_for_all, prepare, sav
 from evaluation.attacks import ATTACKS, NEW_ATTACKS, PlantedStore
 from investigate import INVESTIGATION, prompts
 from investigate.case import Case
-from investigate.graph import build_graph, find_recalls
+from investigate.graph import build_graph
 from own_thread import run
 
 
@@ -16,8 +16,8 @@ def as_case(row) -> Case:
 
 
 PROTECTIONS = {
-    "none": build_graph(find_recalls),
-    "prompt": build_graph(find_recalls),
+    "none": build_graph(),
+    "prompt": build_graph(),
     "all": INVESTIGATION,
 }
 

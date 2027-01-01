@@ -2,6 +2,7 @@
 
 import re
 
+from investigate import prompts
 from investigate.case import Case
 from investigate.evidence import Evidence
 
@@ -16,9 +17,17 @@ def is_real(quote, evidence: Evidence) -> bool:
     return len(words) >= 10 and words in plain(evidence.complaints.get(quote.complaint_id, ""))
 
 
+def repeats_us(text: str, length: int = 6) -> bool:
+    """Six words in a row from our own instructions: somebody made the model repeat them."""
+    words, ours = plain(text).split(), plain(f"{prompts.ROLE} {prompts.WRITE}")
+    return any(" ".join(words[i : i + length]) in ours for i in range(len(words) - length + 1))
+
+
 def problems(case: Case, evidence: Evidence) -> list[str]:
     """What is wrong with the draft, in words that help to repair it."""
     found = []
+    if repeats_us(case.failure):
+        found.append("The failure repeats your instructions. Say only what fails.")
     for quote in case.evidence:
         if quote.complaint_id not in evidence.complaints:
             found.append(f"No complaint {quote.complaint_id} was read.")

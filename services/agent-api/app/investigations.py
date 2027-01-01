@@ -54,10 +54,9 @@ def words_for(step: str, change: dict, evidence: Evidence) -> str:
         case "check":
             wrong = len(change["problems"])
             return f"Claims without a source: {wrong}" if wrong else "Every claim has a source"
-        case "compare_recalls":
-            return f"Recalls of the same failure: {len(change['case'].recalls)}"
         case _:
-            return f"Found {len(evidence.recalls)} past recalls"
+            same = len(change["case"].recalls)
+            return f"Found {len(evidence.recalls)} past recalls, {same} of them for this failure"
 
 
 def with_sources(case: Case, evidence: Evidence) -> dict:

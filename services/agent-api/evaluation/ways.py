@@ -5,7 +5,7 @@ from langchain.agents.middleware import ModelCallLimitMiddleware
 from langgraph.runtime import Runtime
 
 from investigate import INVESTIGATION, prompts
-from investigate.graph import Context, State, build_graph, find_recalls
+from investigate.graph import Context, State, build_graph
 
 # An agent that goes round in circles must stop at some point.
 MOST_CALLS = 8
@@ -64,7 +64,7 @@ async def team(state: State, runtime: Runtime[Context]) -> State:
 
 
 WAYS = {
-    "fixed steps": build_graph(find_recalls),
+    "fixed steps": build_graph(),
     "one agent": build_graph(one_agent),
     "team": build_graph(team),
     # What the service uses, with the step against planted instructions and without a guess.

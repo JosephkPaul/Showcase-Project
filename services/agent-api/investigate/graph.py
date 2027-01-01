@@ -1,4 +1,4 @@
-"""The investigation as a graph of steps: research, write, check, repair if needed, compare."""
+"""The investigation as a graph of steps: read, write, check, repair if needed, find recalls."""
 
 import asyncio
 from dataclasses import dataclass
@@ -7,7 +7,7 @@ from typing import TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 from langgraph.types import RetryPolicy
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from investigate import prompts
 from investigate.case import Case, Comparison, PastRecall
@@ -51,10 +51,6 @@ class State(TypedDict, total=False):
     drafts: int
 
 
-class Failure(BaseModel):
-    failure: str = Field(description="One sentence")
-
-
 async def look_up(state: State, runtime: Runtime[Context]) -> State:
     """The same two questions for every warning, so no language model has to ask them."""
     evidence = runtime.context.evidence
@@ -74,16 +70,6 @@ async def set_aside(state: State, runtime: Runtime[Context]) -> State:
     return {}
 
 
-async def find_recalls(state: State, runtime: Runtime[Context]) -> State:
-    """The language model only names the failure. Code decides what happens with it."""
-    evidence = runtime.context.evidence
-    question = f"{prompts.shown(evidence.complaints)}\n\n{prompts.NAME_FAILURE}"
-    named = await runtime.context.ask(Failure, [("system", prompts.ROLE), ("user", question)])
-    for where in ("other vehicles", "this vehicle"):
-        await evidence.use("find_recalls", failure=named.failure[:500], where=where)
-    return {}
-
-
 async def write(state: State, runtime: Runtime[Context]) -> State:
     evidence = runtime.context.evidence
     found = prompts.findings(evidence, state["counts"], state["reports"])
@@ -94,7 +80,7 @@ async def write(state: State, runtime: Runtime[Context]) -> State:
     if state.get("problems"):
         listed = "\n".join(f"- {problem}" for problem in state["problems"])
         messages += [
-            ("assistant", state["case"].model_dump_json()),
+            ("assistant", state["case"].model_dump_json(exclude={"recalls"})),
             ("user", f"{prompts.REPAIR}\n{listed}"),
         ]
     case = await runtime.context.ask(runtime.context.form, messages)
@@ -106,16 +92,18 @@ def check(state: State, runtime: Runtime[Context]) -> State:
 
 
 def next_step(state: State) -> str:
-    return "write" if state["problems"] and state["drafts"] < MOST_DRAFTS else "compare_recalls"
+    return "write" if state["problems"] and state["drafts"] < MOST_DRAFTS else "find_recalls"
 
 
-async def compare_recalls(state: State, runtime: Runtime[Context]) -> State:
-    """A question of its own, because the writer got it wrong too often. A recall counts only if
-    two models from different makers agree, and code makes the list."""
-    context, recalls = runtime.context, runtime.context.evidence.recalls
-    agreed = []
+async def find_recalls(state: State, runtime: Runtime[Context]) -> State:
+    """Comes after the draft, because a writer who sees recalls copies from them. A recall counts
+    only if two models from different makers say that it is the same failure."""
+    context, failure = runtime.context, state["case"].failure
+    for where in ("other vehicles", "this vehicle"):
+        await context.evidence.use("find_recalls", failure=failure[:500], where=where)
+    recalls, agreed = context.evidence.recalls, []
     if recalls:
-        question = prompts.comparison(state["case"].failure, recalls, context.note)
+        question = prompts.comparison(failure, recalls, context.note)
         asked = [context.ask(Comparison, [("user", question)])]
         if context.guard:
             guard = context.guard.with_structured_output(Comparison)
@@ -132,16 +120,16 @@ def finish(state: State, runtime: Runtime[Context]) -> State:
 
 
 def build_graph(*research):
-    """`research` are the steps between the first look at the data and the draft."""
+    """`research` are the steps between the first look at the complaints and the draft."""
     graph = StateGraph(State, context_schema=Context)
     before = START
     for step in (look_up, *research, write, check):
         graph.add_node(step.__name__, step, retry_policy=TRY_AGAIN)
         graph.add_edge(before, step.__name__)
         before = step.__name__
-    graph.add_node(compare_recalls, retry_policy=TRY_AGAIN)
+    graph.add_node(find_recalls, retry_policy=TRY_AGAIN)
     graph.add_node(finish)
-    graph.add_conditional_edges("check", next_step, ["write", "compare_recalls"])
-    graph.add_edge("compare_recalls", "finish")
+    graph.add_conditional_edges("check", next_step, ["write", "find_recalls"])
+    graph.add_edge("find_recalls", "finish")
     graph.add_edge("finish", END)
     return graph.compile()
