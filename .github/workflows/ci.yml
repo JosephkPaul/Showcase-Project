@@ -75,6 +75,23 @@ jobs:
       - name: Open the public website in Chrome, Firefox and the engine of Safari
         run: npx playwright install --with-deps firefox webkit && npm run demo && npm run demo:e2e
 
+  documents:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      # Only inside the project. A website of somebody else that is away for a minute is no mistake.
+      - name: Every link leads to a page and a heading that exist
+        run: >-
+          docker run --rm --network none --volume .:/code:ro --workdir /code lycheeverse/lychee:0.25.0
+          --offline --include-fragments --no-progress README.md 'docs/**/*.md'
+      - name: The list of decisions is complete
+        working-directory: docs/decisions
+        run: |
+          for file in 0*.md; do
+            grep --quiet "($file)" README.md || { echo "$file is missing"; exit 1; }
+          done
+
   security:
     runs-on: ubuntu-latest
     env:
