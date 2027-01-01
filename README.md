@@ -63,7 +63,7 @@ This needs no account, because eight real investigations are recorded in the pro
 | [`data/search`](data/search) | Databricks AI Search, open embedding models, MLflow | Finds past recalls: a language model rewrites the question, then a search by words and by meaning, tested on real questions |
 | [`data/dashboard`](data/dashboard) | Databricks AI/BI dashboard | Shows the warnings, and complaints before each recall |
 
-The `data` parts run in Databricks Free Edition. The guides of [stage 2](docs/stage-2-data.md), [stage 3](docs/stage-3-detection.md), [stage 4](docs/stage-4-retrieval.md) and [stage 5](docs/stage-5-agents.md) show how to run them.
+The `data` parts run in Databricks Free Edition. The guides of [stage 2](docs/stage-2-data.md), [stage 3](docs/stage-3-detection.md), [stage 4](docs/stage-4-retrieval.md) and [stage 5](docs/stage-5-agents.md) show how to run them. Our workspace is closed to visitors, so the guides have pictures of it: [the pipeline](docs/stage-2-data.md#1-the-path-of-the-data), [the dashboard](docs/stage-3-detection.md#3-the-result), [an experiment](docs/stage-4-retrieval.md#4-what-surprised-us) and [one investigation, step by step](docs/stage-5-agents.md#tracing).
 
 **Six files show how the code is written,** and each has fewer than 200 lines: how [daily files become current tables](data/pipeline/src/transformations/silver.py), how we [go back in time](data/detection/detection/replay.py) without seeing the future, the [steps of the agents](services/agent-api/investigate/graph.py), the [rules for a case](services/case-service/src/main/java/dev/recallradar/cases/Cases.java), the [page that shows a draft](services/web/src/DraftView.tsx), and a program that [breaks the running system on purpose](deploy/rehearse.py).
 

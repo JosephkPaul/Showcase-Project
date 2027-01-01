@@ -32,6 +32,10 @@ gold               ready for dashboards and detection
 
 One job, `recall-radar-refresh`, runs the fetcher and then the pipeline. Its weekly schedule is set up but paused.
 
+This is how Databricks draws the pipeline from our code. Each of the four sources has its own row. A check puts broken lines into a table of their own, and the clean ones go on to the right:
+
+![The pipeline in Databricks. Recalls, investigations, complaints and vehicles are read line by line, checked, and split into rejected and clean rows. The clean rows become tables, and these become the tables for the dashboard and the model.](images/stage-2-pipeline.png)
+
 ## 2. What the real files taught us
 
 The first version was built from NHTSA's description of its files and made-up rows. The real files changed it in six ways.
