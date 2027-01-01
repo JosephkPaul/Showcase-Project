@@ -40,6 +40,19 @@ ORDER BY received DESC, complaint_id
 LIMIT :limit
 """
 
+# The maker may have repaired the same failure in older cars only. The search by meaning cannot
+# ask for a model without its year, so this looks it up, recalls of the same part first.
+OTHER_YEARS = """
+SELECT campaign, reported_date AS reported, parts, text
+FROM {catalog}.gold.recall_documents
+WHERE arrays_overlap(split(vehicles, ' '), split(:others, ' '))
+  AND NOT array_contains(split(vehicles, ' '), :vehicle)
+  AND reported_date < :before
+ORDER BY array_contains(split(parts, '; '), :part) DESC, reported_date DESC
+LIMIT :limit
+"""
+YEARS_APART = 5
+
 
 def vehicle_word(make: str, model: str, model_year: int) -> str:
     """The word that stands for a vehicle in the search index, such as 2013_FORD_FOCUS."""
@@ -109,6 +122,17 @@ class DatabricksStore:
             limit=limit,
         )
         return int(rows[0]["matching"]) if rows else 0, rows
+
+    def other_years(self, make, model, model_year, part, before) -> list[dict]:
+        years = range(model_year - YEARS_APART, model_year + YEARS_APART + 1)
+        return self.query(
+            OTHER_YEARS,
+            others=" ".join(vehicle_word(make, model, year) for year in years),
+            vehicle=vehicle_word(make, model, model_year),
+            part=part,
+            before=before,
+            limit=5,
+        )
 
     def recalls(self, failure, make, model, model_year, before, where) -> list[dict]:
         vehicle = vehicle_word(make, model, model_year)
