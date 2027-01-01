@@ -180,7 +180,7 @@ export function CasePage({ id, onChange }: { id: number; onChange: () => void })
           onDone={() => load().then(onChange)}
         />
       )}
-      {content && <DraftView draft={content} number={about.draft} />}
+      {content && <DraftView draft={content} number={about.draft} warned={about.model_year} />}
       <Similar similar={similar} />
       {about.status === "DRAFTED" && <Decide details={details} onDone={show} />}
       <Trail events={events} />

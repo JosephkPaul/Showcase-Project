@@ -80,6 +80,14 @@ blockquote { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .draft figure { padding: 14px 0; border-top: 1px solid var(--line); }
 figcaption { margin-top: 4px; color: var(--quiet); font-size: 14px; }
 mark { background: var(--marker); color: inherit; padding: 1px 0; }
+u { text-decoration: underline wavy var(--stop) 1px; text-underline-offset: 5px; }
+summary { cursor: pointer; }
+.years { width: 100%; max-width: 420px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.years th { width: 64px; padding: 4px 0; text-align: left; font-weight: 400; color: var(--quiet); }
+.years td { display: flex; align-items: center; gap: 8px; padding: 4px 32px 4px 0; }
+.years i { height: 12px; border-radius: 0 4px 4px 0; background: var(--quiet); }
+.years .warned th { color: var(--ink); font-weight: 600; }
+.years .warned i { background: var(--ink); }
 .aside blockquote { padding: 12px 14px; border: 1px dashed var(--stop); }
 .draft li { padding: 8px 0; border-top: 1px solid var(--line); }
 .recalls p, .similar p { margin: 4px 0; font-size: 15px; }
