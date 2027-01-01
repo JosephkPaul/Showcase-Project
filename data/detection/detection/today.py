@@ -3,10 +3,10 @@
 import numpy as np
 import pandas as pd
 
-from detection.compare import FIRST_MONTH
+from detection.compare import FIRST_MONTH, model_years
 from detection.history import CELL
 from detection.model import HORIZON, examples, features, reasons, risk_model
-from detection.replay import candidates
+from detection.replay import candidates, pick
 from detection.scores import fit_priors
 
 
@@ -24,15 +24,17 @@ def weights(model) -> pd.Series:
 
 
 def warnings(history, model, priors, most=200):
-    """The current month is not finished, so the last full month is used."""
+    """The list after the last full month, because this month is not finished."""
     month = len(history.months) - 2
     rows = features(history, month, priors)
     score = model.predict_proba(rows)[:, 1]
-    best = np.flatnonzero(candidates(history, month))
-    best = best[np.argsort(-score[best])[:most]]
+    picked = pick(history, np.flatnonzero(candidates(history, month)), score, most)
+    best = [cell for cell, _ in picked]
     numbers = rows.loc[best, ["last_3_months", "last_12_months", "crashes", "fires", "injured"]]
     return pd.concat([history.cells.loc[best, CELL], numbers.astype(int)], axis=1).assign(
+        # The numbers and the score are those of the most suspicious model year.
         model_year=history.cells.model_year.loc[best].astype(int),
+        model_years=[model_years(history, covers) for _, covers in picked],
         # High scores promise too much (see `promises`), so people get a place, not a percentage.
         place=range(1, len(best) + 1),
         score=score[best],

@@ -67,10 +67,20 @@
       "displayName": "Current warnings",
       "queryLines": [
         "SELECT place, concat_ws(' ', model_year, make, model) AS vehicle, component_group,\n",
-        "  last_3_months, last_12_months, array_join(reasons, '; ') AS reasons, month\n",
+        "  last_3_months, last_12_months, round(last_12_months * 10000 / built, 2) AS for_10_000_built,\n",
+        "  round(usual, 2) AS usual, investigation, array_join(reasons, '; ') AS reasons, month\n",
         "FROM gold.warnings\n",
         "ORDER BY place\n",
         "LIMIT 50\n"
+      ]
+    },
+    {
+      "name": "scorecard",
+      "displayName": "Published lists",
+      "queryLines": [
+        "SELECT date_format(month, 'MMMM yyyy') AS list, warnings, followed_by_recall, finished_on\n",
+        "FROM gold.scorecard\n",
+        "ORDER BY month DESC\n"
       ]
     },
     {
@@ -305,6 +315,18 @@
                       "expression": "`last_12_months`"
                     },
                     {
+                      "name": "for_10_000_built",
+                      "expression": "`for_10_000_built`"
+                    },
+                    {
+                      "name": "usual",
+                      "expression": "`usual`"
+                    },
+                    {
+                      "name": "investigation",
+                      "expression": "`investigation`"
+                    },
+                    {
                       "name": "reasons",
                       "expression": "`reasons`"
                     }
@@ -344,6 +366,21 @@
                     "type": "integer"
                   },
                   {
+                    "fieldName": "for_10_000_built",
+                    "displayName": "Complaints for 10,000 built",
+                    "type": "float"
+                  },
+                  {
+                    "fieldName": "usual",
+                    "displayName": "Usual for this part and year",
+                    "type": "float"
+                  },
+                  {
+                    "fieldName": "investigation",
+                    "displayName": "The agency investigates",
+                    "type": "string"
+                  },
+                  {
                     "fieldName": "reasons",
                     "displayName": "What raised it most",
                     "type": "string"
@@ -361,6 +398,76 @@
             "y": 11,
             "width": 6,
             "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "scorecard_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "scorecard",
+                  "fields": [
+                    {
+                      "name": "list",
+                      "expression": "`list`"
+                    },
+                    {
+                      "name": "warnings",
+                      "expression": "`warnings`"
+                    },
+                    {
+                      "name": "followed_by_recall",
+                      "expression": "`followed_by_recall`"
+                    },
+                    {
+                      "name": "finished_on",
+                      "expression": "`finished_on`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "list",
+                    "displayName": "List of",
+                    "type": "string"
+                  },
+                  {
+                    "fieldName": "warnings",
+                    "displayName": "Warnings",
+                    "type": "integer"
+                  },
+                  {
+                    "fieldName": "followed_by_recall",
+                    "displayName": "Followed by a recall so far",
+                    "type": "integer"
+                  },
+                  {
+                    "fieldName": "finished_on",
+                    "displayName": "The answer is complete on",
+                    "type": "date"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Did the published lists come true?"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 21,
+            "width": 6,
+            "height": 4
           }
         }
       ]

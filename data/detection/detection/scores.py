@@ -1,8 +1,9 @@
 """How unusual is the number of complaints about one part of one vehicle?
 
-Nobody publishes how many of each vehicle are on the road, so a complaint rate is impossible. Drug
-safety agencies have the same problem and compare reports with each other. If 5% of all complaints
-are about steering, a vehicle with 200 complaints should have about 10 about steering.
+The obvious answer is complaints for every vehicle built. NHTSA publishes how many were built, but
+half a year late and under other names, and in the replay it did not find more recalls (decision
+29). So complaints are compared with each other, as drug safety agencies do it. If 5% of all
+complaints are about steering, a vehicle with 200 complaints should have about 10 about steering.
 """
 
 from dataclasses import dataclass

@@ -7,6 +7,7 @@ import pandas as pd
 
 VEHICLE = ["make", "model", "model_year"]
 CELL = [*VEHICLE, "component_group"]
+MODEL_PART = ["make", "model", "component_group"]
 MEASURES = ["complaints", "crashes", "fires", "injured", "deaths"]
 
 

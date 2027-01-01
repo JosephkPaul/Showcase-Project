@@ -1,12 +1,15 @@
 """Runs in Databricks: replays past years, then trains the model and writes today's warnings."""
 
 import argparse
+from datetime import date
 
 import mlflow
 from databricks.sdk.runtime import spark
 
-from detection.compare import compare, interval, promises, summarize, with_names
+from detection.compare import compare, interval, outcomes, promises, summarize, with_names
+from detection.context import with_open_investigation, with_vehicles_built
 from detection.history import build_history
+from detection.published import COLUMNS, scorecard
 from detection.today import final_model, warnings, weights
 
 MONTHLY = """
@@ -37,10 +40,12 @@ def log_replay(history, alerts, options):
         for way, row in means.iterrows():
             with mlflow.start_run(run_name=way, nested=True):
                 mlflow.log_metrics(row.dropna().to_dict())
-        for other in ("count", "surge", "trees"):
-            low, high = interval(alerts, history, "model", other)
-            print(f"model minus {other}: {low:+.3f} to {high:+.3f}")
-            mlflow.log_metrics({f"better_than_{other}_low": low, f"better_than_{other}_high": high})
+        for measure, rows in outcomes(alerts, history).items():
+            for other in ("count", "surge", "trees"):
+                low, high = interval(rows, history, "model", other)
+                print(f"{measure}, model minus {other}: {low:+.3f} to {high:+.3f}")
+                name = f"{measure}_more_than_{other}"
+                mlflow.log_metrics({f"{name}_low": low, f"{name}_high": high})
     return results
 
 
@@ -65,6 +70,19 @@ def save(table, name, comment, options):
     frame = spark.createDataFrame(table)
     frame.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(path)
     spark.sql(f"COMMENT ON TABLE {path} IS '{comment}'")
+
+
+def publish(current, recalls, options):
+    """Keeps the first places of a month for ever. A list that is there already never changes."""
+    path = f"{options.catalog}.gold.published_warnings"
+    newest = current.head(options.per_month)[COLUMNS].assign(published_on=date.today())
+    spark.createDataFrame(newest).createOrReplaceTempView("newest")
+    spark.sql(f"CREATE TABLE IF NOT EXISTS {path} AS SELECT * FROM newest WHERE false")
+    new = f"month NOT IN (SELECT month FROM {path})"
+    spark.sql(f"INSERT INTO {path} BY NAME SELECT * FROM newest WHERE {new}")
+    lists = scorecard(spark.read.table(path).toPandas(), recalls)
+    print(lists.to_string(index=False))
+    save(lists, "scorecard", "How many warnings of each published list came true", options)
 
 
 def main():
@@ -96,8 +114,13 @@ def main():
     save(named, "replay_alerts", "Every warning of the replay, and when a recall followed", options)
     model, priors = train(history, options)
     current = warnings(history, model, priors)
+    built = spark.read.table(f"{options.catalog}.gold.vehicles_built").toPandas()
+    current = with_vehicles_built(current, history, built)
+    investigations = spark.read.table(f"{options.catalog}.silver.investigations").toPandas()
+    current = with_open_investigation(current, investigations)
     print(current.head(20).to_string(index=False))
     save(current, "warnings", "Vehicle parts where a recall looks most likely", options)
+    publish(current, recalls, options)
 
 
 if __name__ == "__main__":
