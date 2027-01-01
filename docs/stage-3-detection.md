@@ -16,6 +16,12 @@ history            one row per vehicle and part, one column per month
    |  warning model: one weight per number
    v
 gold.warnings      the parts where a recall looks most likely
+   |  for the reader: how many vehicles were built, and does the agency investigate already?
+   v
+gold.published_warnings      the first 20 of each month, never changed again
+   |  later recalls
+   v
+gold.scorecard     how many of them came true
 ```
 
 Two models work here. The **text model** reads a complaint and names the part. The **warning model** looks at the counts and ranks the parts by how likely a recall is within 12 months.
@@ -23,42 +29,48 @@ Two models work here. The **text model** reads a complaint and names the part. T
 | Job in Databricks | What it does | Results |
 | --- | --- | --- |
 | `recall-radar-part-reader` | Trains, measures, approves and serves the text model | `ml.part_reader`, `gold.suggested_parts` |
-| `recall-radar-detection` | Replays past years, then trains the warning model and lists the warnings | `ml.recall_risk`, `gold.replay_results`, `gold.warnings` |
+| `recall-radar-detection` | Replays past years, then trains the warning model and lists the warnings | `ml.recall_risk`, `gold.replay_results`, `gold.warnings`, `gold.scorecard` |
 
 ## 2. How we judge it
 
-We go back to a past month, forget everything that came later, and name the 20 most suspicious parts. Then we look at what really happened in the next 12 months. This is repeated for every month of a year. A part is named only once.
+We go back to a past month, forget everything that came later, and name the 20 most suspicious parts. Then we look at what really happened in the next 12 months. This is repeated for every month of a year.
 
-- **Right** (precision): the share of warnings that were followed by a recall of that part within 12 months.
+One warning covers a part of a model for seven model years: its own, and three before and after it ([decision 27](decisions/0027-one-warning-for-neighbouring-years.md)). A part is named only once.
+
+- **Right** (precision): the share of warnings that were followed by a recall of that part within 12 months, for at least one of these model years.
 - **Caught** (recall): of the recalls that had at least five complaints before them, the share that we had warned about.
 - **Lead time:** the months between a right warning and the recall.
 
 The word "recall" has two meanings here, one from cars and one from statistics. We say "caught" for the second one.
 
-The models were chosen on 2019 to 2022. The years 2024 and 2025 were used once, at the end. See [decision 7](decisions/0007-judge-by-replaying-the-past.md).
+The models were chosen on 2019 to 2022. There were two final tests, each run once: 2024 and 2025 in December 2026, and 2015 to 2018 in January 2027. See [decision 7](decisions/0007-judge-by-replaying-the-past.md) and [decision 28](decisions/0028-a-second-final-test.md).
 
 ## 3. The result
 
-The final test covers 2024 and 2025, with 20 warnings a month, 480 in total. "Right" means that the part was recalled within 12 months.
+| Way of ranking | Right in 2019 to 2022 (used to choose) | Right in 2024 and 2025 (first final test) | Right in 2015 to 2018 (second final test) | Caught in the second final test |
+| --- | --- | --- | --- | --- |
+| Random pick | 3.8% | 5.4% | 3.4% | 4% |
+| More than similar vehicles | 8.0% | 9.0% | 5.8% | 7% |
+| Most complaints | 8.2% | 11.5% | 7.9% | 9% |
+| Fastest growth | 10.1% | 12.5% | 10.9% | 13% |
+| Decision trees | 13.1% | 16.9% | 11.0% | 10% |
+| Jump against its own past | 11.2% | 14.8% | 11.5% | 15% |
+| **Recall Radar model** | **13.5%** | **16.7%** | **12.5%** | **15%** |
 
-| Way of ranking | Right in 2019 to 2022 (used to choose) | Right in 2024 and 2025 (final test) | Caught in the final test |
-| --- | --- | --- | --- |
-| Random pick | 3.2% | 2.9% | 2% |
-| Most complaints | 5.4% | 10.0% | 8% |
-| More than similar vehicles | 7.4% | 10.2% | 8% |
-| Decision trees | 11.2% | 13.3% | 10% |
-| Fastest growth | 9.0% | 14.0% | 14% |
-| Jump against its own past | 9.8% | 16.0% | 15% |
-| **Recall Radar model** | **14.6%** | **17.5%** | **13%** |
+There are 20 warnings a month, so each way had 480 warnings in the first test and 960 in the second.
 
 What we can say:
 
-- **It beats counting.** The lead in the final test is 7.5 points. The 95% range is 3.5 to 11.4 points, so luck does not explain it.
-- **It is six times better than a random pick.** About one warning in six was followed by a recall. The typical right warning came 7 months ahead in 2024 and 2 months ahead in 2025.
-- **It does not clearly beat the simple jump score.** The range there is from 2.1 points worse to 4.8 points better. In 2025 alone, the jump was right more often, 20.0% against 16.2%.
-- **It misses most recalls.** With 20 warnings a month it caught 13% of the 372 recalls that drivers could have noticed.
+- **It beats counting.** In the second test, the lead is 4.6 points, and the 95% range is 2.0 to 7.3. In the first test it was 1.5 to 9.2. Luck does not explain it.
+- **It is almost four times as good as a random pick.** One warning in eight was followed by a recall. The typical right warning came 3 or 4 months ahead.
+- **It does not clearly beat the simple jump score.** That was already open after the first test. The second one was planned to answer it, with twice as many warnings, and the answer is no: 1.0 point better, with a range from 1.3 points worse to 3.4 better.
+- **It misses most recalls.** With 20 warnings a month it caught 15% of the 531 recalls that drivers could have noticed. The jump score caught the same share.
 
-We kept the model, because the choice was made before the test. Picking the winner after seeing the test would turn the test into part of the choice, and there would be no fair number left. If the jump score stays this close in the next two years, the simpler score should replace the model.
+**Why do we keep the model, if one line of code is about as good?** Because the plan said that nothing changes after the test, and because the jump score is easy to fool. Ten false complaints put a healthy car on its list in 82% of our tries, and on the list of the model in 22%. With twenty, the model is fooled in more than half of the tries too. [Decision 28](decisions/0028-a-second-final-test.md) has the whole table.
+
+**Everybody can repeat these numbers.** `data/repeat.py` loads the public files and prints this table in about six minutes, without an account. Databricks gives slightly different numbers, because it also uses the parts that the text model suggested, and only complaints since 2015.
+
+**The next test has already begun.** The list of November 2026 was published on January 1, 2027. Nobody can know today which of its 20 warnings are right. At the end of November 2027, the scorecard will tell.
 
 ## 4. Reading what the driver wrote
 
@@ -79,7 +91,11 @@ It is a word model, not a neural network. We tried both, and [decision 9](decisi
 
 **A sudden change says more than a high number.** Many cars have a known weak part for years, and nobody recalls it. The method of the drug safety agencies, which compares a car with similar cars, was only slightly better than counting. The jump against the car's own past was much better.
 
-**Simple beat complex, twice.** Logistic regression beat decision trees, and counting words beat the neural networks that we could afford to train. More data closes the gap: the small network was 15 points behind with 5,000 examples and only 2 with 50,000.
+**Complex was never better.** Decision trees did not beat logistic regression, and a formula with one line nearly did as well as both. Counting words beat the neural networks that we could afford to train. More data closes that gap: the small network was 15 points behind with 5,000 examples and only 2 with 50,000.
+
+**More signals did not help.** We tried investigations, service letters, damage claims, alarming words and the number of vehicles built. [Decision 29](decisions/0029-signals-that-did-not-help.md) shows what each of them did. Nothing was clearly better, so the model stays as it is.
+
+**We had been wrong about a fact.** Our code said that nobody publishes how many vehicles of each model were built. NHTSA does. It took another search with other words to find it. The number did not make the ranking better, but it tells a reader at once whether 48 complaints are many.
 
 **The model promises too much at the top.** Where it said "14% chance" on 2019 to 2022, 13% were recalled, which is honest. Where it said 38%, only 19% were, and where it said 62%, only 27%. So the dashboard shows the place on the list and no percentage. Checking whether stated chances hold is called calibration.
 
@@ -87,7 +103,7 @@ It is a word model, not a neural network. We tried both, and [decision 9](decisi
 
 **Filling in missing parts hardly helped the warnings.** With it, 14.6% were right on 2019 to 2022, without it 14.4%. That difference is within luck. We kept it, because it does no harm and an investigator can use the suggestion.
 
-**The two test years look very different.** The model was right 18.8% of the time in 2024 and 16.2% in 2025, while the jump score went from 12.1% to 20.0%. One good year proves little. This is why the ranges matter more than the averages.
+**No two years look alike.** The model was right 7.5% of the time in 2016 and 18.8% in 2025. It was ahead of the jump score in eight of ten years, and behind it in two. One good year proves little. This is why the ranges matter more than the averages.
 
 ## 6. Four ideas to know well
 
@@ -122,11 +138,27 @@ MLflow keeps every run with its data size, settings and results. Unity Catalog k
 | Which numbers does the warning model see? | `data/detection/detection/model.py` |
 | How is the list of warnings made? | `data/detection/detection/today.py` |
 | How are the ways of ranking compared? | `data/detection/detection/compare.py` |
+| What does the reader learn besides the place on the list? | `data/detection/detection/context.py` |
+| Did the published lists come true? | `data/detection/detection/published.py` |
+| How easy is it to fool? | `data/detection/detection/flood.py` |
 | How are training and test separated for texts? | `data/part_reader/part_reader/examples.py` |
 | When is a new text model approved? | `data/part_reader/main.py` |
 | What does the neural network look like? | `data/part_reader/part_reader/cnn.py` |
 
 ## 8. Run it yourself
+
+### Without any account
+
+You need Java 17 or newer, and about 2 GB of free space:
+
+```
+cd data
+uv run --project detection --with pyspark --with pyarrow --with httpx --with fsspec python repeat.py --years 2015 2016 2017 2018
+```
+
+It downloads the files of the agency, cleans them with the code of stage 2, and replays the years. In a fork on GitHub, the workflow **Replay** does the same with one click.
+
+### In Databricks
 
 Open the **Web Terminal** as in [stage 2](stage-2-data.md), then:
 

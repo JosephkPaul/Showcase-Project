@@ -1,0 +1,27 @@
+# Repeats our numbers from the public files of the agency. Everybody can start it in a fork.
+name: Replay
+
+on:
+  workflow_dispatch:
+    inputs:
+      arguments:
+        description: What to repeat, see data/repeat.py
+        default: --years 2015 2016 2017 2018
+
+permissions:
+  contents: read
+
+jobs:
+  repeat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Load the files, clean them like Databricks does, and replay the past
+        working-directory: data
+        env: { ARGUMENTS: "${{ inputs.arguments }}" }
+        run: |
+          uv run --project detection --with pyspark --with pyarrow --with httpx --with fsspec \
+            python repeat.py $ARGUMENTS | tee /tmp/results
+          (echo '```'; cat /tmp/results; echo '```') >> "$GITHUB_STEP_SUMMARY"

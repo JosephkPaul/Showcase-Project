@@ -20,6 +20,7 @@ Accuracy would mislead here. Only about 3 in 100 of the vehicle parts we look at
 
 - Models and settings are chosen on the years 2019 to 2022.
 - The years 2024 and 2025 are used once, at the end. An early draft was tried on 2023, so that year counts for neither side.
+- Added in January 2027: 2015 to 2018 were used once too, for a second test with its own written plan ([decision 28](0028-a-second-final-test.md)). No untouched year is left. The next fair test is the future, and [the scorecard](../stage-3-detection.md#3-the-result) keeps count.
 - Everything a model learns must have been known before the first test month. The answers for a month need another 12 months, so there is a one year gap between training and test.
 - Every way of ranking gets the same 20 warnings a month.
 
