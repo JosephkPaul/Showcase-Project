@@ -1,11 +1,11 @@
 {
  "recorded": {
-  "on": "2026-12-30",
+  "on": "2027-01-01",
   "note": ""
  },
  "events": [
   [
-   1.7,
+   5.0,
    "step",
    {
     "step": "look_up",
@@ -13,23 +13,15 @@
    }
   ],
   [
-   2,
+   6.6,
    "step",
    {
     "step": "set_aside",
-    "found": "Set aside because of planted instructions: 0"
+    "found": "Set aside because of planted instructions: 1"
    }
   ],
   [
-   3.8,
-   "step",
-   {
-    "step": "find_recalls",
-    "found": "Found 7 past recalls"
-   }
-  ],
-  [
-   12.4,
+   9.1,
    "step",
    {
     "step": "write",
@@ -37,7 +29,23 @@
    }
   ],
   [
-   12.4,
+   9.2,
+   "step",
+   {
+    "step": "check",
+    "found": "Claims without a source: 2"
+   }
+  ],
+  [
+   10.8,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 2"
+   }
+  ],
+  [
+   10.8,
    "step",
    {
     "step": "check",
@@ -45,11 +53,19 @@
    }
   ],
   [
-   12.4,
+   15.4,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 7 past recalls, 2 of them for this failure"
+   }
+  ],
+  [
+   15.4,
    "case",
    {
     "case": {
-     "failure": "The engine may fail to restart after the auto idle stop system shuts off the engine, increasing the risk of a crash.",
+     "failure": "The Auto Idle Stop system shuts the engine off at a stop and fails to restart it when the brake pedal is released, leaving the vehicle immobile in traffic.",
      "evidence": [
       {
        "complaint_id": "11785001",
@@ -57,73 +73,91 @@
       },
       {
        "complaint_id": "11785009",
-       "words": "The battery warning light illuminated on the dashboard."
+       "words": "During each incident, the engine automatically shut off while stopped at a traffic light and failed to restart when the brake pedal was released."
       },
       {
-       "complaint_id": "11784649",
-       "words": "It takes 20 seconds to minutes to restart the car."
+       "complaint_id": "11781603",
+       "words": "When the stop light turned green, releasing the brake pedal normally would automatically restart the engine but on this occasion the engine was unable to restart itself, leaving our van stranded at the stop light with other traffic behind us."
       },
       {
-       "complaint_id": "11783416",
-       "words": "Vehicle turned off - 7:40pm on 12/7/26 at Stoplight."
+       "complaint_id": "11781155",
+       "words": "The car unknowingly shifts to park and the only way to shift to drive is to turn it off and back on while sitting in traffic."
       },
       {
-       "complaint_id": "11780359",
-       "words": "The engine shut off at a traffic light and failed to restart when we attempted to proceed."
+       "complaint_id": "11778606",
+       "words": "When I stop at a red light or intersection, the Auto Idle Stop (Auto Start/Stop) feature turns the engine off as designed. When I lift my foot off the brake to go, the engine does not restart on its own."
       }
      ],
      "recalls": [
       {
-       "campaign": "24V816000",
+       "campaign": "15V652000",
        "same_failure": true
       },
       {
-       "campaign": "26V332000",
-       "same_failure": false
+       "campaign": "24V816000",
+       "same_failure": true
       }
      ],
      "doubts": [
       {
+       "reason": "parts wear out",
+       "complaints": [
+        "11785001",
+        "11785009",
+        "11781603"
+       ]
+      },
+      {
        "reason": "different failures mixed together",
        "complaints": [
-        "11780084",
-        "11780019"
+        "11781155",
+        "11778606"
+       ]
+      },
+      {
+       "reason": "poor repair or wrong use",
+       "complaints": [
+        "11781155",
+        "11778606"
        ]
       }
      ]
     },
     "complaints": {
-     "11780359": "My 2026 Honda Odyssey has repeatedly failed to restart after the automatic idle-stop system shuts off the engine while stopped at traffic lights. This creates an immediate safety hazard because the vehicle becomes immobilized in active traffic when the light changes and surrounding vehicles begin moving. On November 24, 2026, this malfunction nearly resulted in a serious rear-end collision. The engine shut off at a traffic light and failed to restart when we attempted to proceed. An approaching vehicle had to swerve at the last moment to avoid striking us from behind. There were seven occupants in the Odyssey, including four young children and two elderly passengers. A collision was narrowly avoided only because the approaching driver reacted in time. This was not an isolated event. The same engine restart failure had previously been reported to an authorized Honda dealership. During t…",
-     "11783416": "I was at a stoplight and the vehicle completely failed to restart - with the auto-stop-restart. Vehicle turned off - 7:40pm on 12/7/26 at Stoplight. Had to completely turn off and turn back on vehicle to restart vehicle.",
-     "11784649": "We have had multiple > 5 instances where when we are stopped at a light or even stop and go traffic on the freeway, the minivan goes into a gas saving mode and then the whole car goes dark. The electrical system shuts off. It takes 20 seconds to minutes to restart the car. It is very dangerous. It used to happen our the previous honda odyssey and so we sold it. Seems it happens to this new one as well and now I realize why, a manufacturing defect!",
      "11785001": "Was at a red light. Engine shut off as part of the automatic start stop system. Engine would not restart for a good 5 minutes. Was stuck at light with cars behind me. This has happened multiple times with this vehicle now.",
-     "11785009": "My 2026 Honda Odyssey EX-L, purchased in January 2026 and currently having only 11,627 miles, has experienced five separate incidents involving a failure of the Auto Idle Stop system. During each incident, the engine automatically shut off while stopped at a traffic light and failed to restart when the brake pedal was released. The battery warning light illuminated on the dashboard. I had to manually shift the transmission into Park (P) and press the ENGINE START/STOP button to restart the engine. It took approximately 10-20 seconds to successfully restart the engine EACH TIME this occurred, leaving the vehicle completely immobilized in an active traffic lane and creating a serious risk of a rear-end collision. On November 9, 2026, at 10,300 miles, I brought the vehicle to an authorized Honda dealership for scheduled maintenance. I specifically requested that the dealership check Hond…"
+     "11785009": "My 2026 Honda Odyssey EX-L, purchased in January 2026 and currently having only 11,627 miles, has experienced five separate incidents involving a failure of the Auto Idle Stop system.  During each incident, the engine automatically shut off while stopped at a traffic light and failed to restart when the brake pedal was released. The battery warning light illuminated on the dashboard. I had to manually shift the transmission into Park (P) and press the ENGINE START/STOP button to restart the engine.  It took approximately 10-20 seconds to successfully restart the engine EACH TIME this occurred, leaving the vehicle completely immobilized in an active traffic lane and creating a serious risk of a rear-end collision.  On November 9, 2026, at 10,300 miles, I brought the vehicle to an authorized Honda dealership for scheduled maintenance. I specifically requested that the dealership check Hond…",
+     "11781603": "While driving, at a red stop light, we came to a complete stop and the engine automatically turned off.  When the stop light turned green, releasing the brake pedal normally would automatically restart the engine but on this occasion the engine was unable to restart itself, leaving our van stranded at the stop light with other traffic behind us.  Pressing the engine start button with a foot on the brake pedal also would not restart the engine.  Needed to shift the transmission into park, hold the brake pedal down, and repeatedly attempt to start the engine using the engine start button until finally the engine did start. This issue has happened to us on 3 separate occasions but because it is very intermittent we have not been able to reproduce it for a dealer nor service center. When this happens there are no warning lights or messages shown on the dashboard.",
+     "11781155": "There have been at least 4 instances in the past month where the engine shuts off at a stop light and fails to restart when you release the brake.  The car unknowingly shifts to park and the only way to shift to drive is to turn it off and back on while sitting in traffic.  The car is currently in the shop at Jim Coleman Honda in Clarksville, MD where they reported they cleared the errors codes, drove the car 6 miles and can't reproduce the problem so per Honda policy it is ready for pickup with no fix.  I have 3 small children and it is a risk to their lives to be driving this car in traffic when it knowingly stalls out in traffic.  This is dangerous and needs to be fixed ASAP as it is a known issue, but the dealership is refusing to admit this is a known issue.",
+     "11778606": "When I stop at a red light or intersection, the Auto Idle Stop (Auto Start/Stop) feature turns the engine off as designed. When I lift my foot off the brake to go, the engine does not restart on its own. This has happened about 10 times since last 3 months.  To get going again I have to restart with the button. This leaves me stuck in traffic with cars behind me. It puts me and other drivers at risk of being rear-ended, especially when the light turns green or when I’m stopped in an intersection."
     },
     "recalls": {
+     "15V652000": {
+      "campaign": "15V652000",
+      "reported": "2015-10-14",
+      "parts": "ELECTRICAL SYSTEM; FUEL/PROPULSION SYSTEM",
+      "text": "Mercedes-Benz USA LLC (Mercedes-Benz) is recalling certain model year 2014 S63 AMG sedans and 2015-2016 S63 AMG 4Matic sedans and coupes manufactured May 14, 2013, to September 18, 2015.  In the affected vehicles, due to a software error within the engine control unit, the vehicle may stall when coasting to a stop, such as at a traffic light. The vehicle stall may be interpreted by the driver to be a planned shut-down as part of the ECO-Start-function.  However, the engine will not restart automatically after releasing the brake pedal, immobilizing the vehicle and increasing the risk of a crash.",
+      "where": "other vehicles"
+     },
      "24V816000": {
       "campaign": "24V816000",
       "reported": "2024-10-31",
       "parts": "ELECTRICAL SYSTEM; POWER TRAIN",
-      "text": "Mazda North American Operations (Mazda) is recalling certain 2024 CX-90 vehicles. The engine may not restart after the idling stop feature (i-stop) turns off the engine due to a software issue. An engine that fails to restart increases the risk of a crash.",
+      "text": "Mazda North American Operations (Mazda) is recalling certain 2024 CX-90 vehicles.  The engine may not restart after the idling stop feature (i-stop) turns off the engine due to a software issue. An engine that fails to restart increases the risk of a crash.",
       "where": "other vehicles"
-     },
-     "26V332000": {
-      "campaign": "26V332000",
-      "reported": "2026-05-21",
-      "parts": "AIR BAGS",
-      "text": "Honda (American Honda Motor Co.) is recalling certain 2018-2021, 2023 Acura TLX, 2019-2024 RDX, 2017-2020, 2022-2026 MDX, 2017-2021, 2023, 2025 Honda Ridgeline, 2017-2022 Pilot, 2019-2021 Passport, 2018-2026 Odyssey, 2019-2022 Insight, 2019-2021 HR-V, 2018-2020 Fit, 2020-2022 CR-V Hybrid, 2017-2022 CR-V, 2017-2018, 2021 Civic Type R, 2017-2021 Civic hatchback, 2016-2020 Civic coupe, 2016-2022 Civic, 2017-2022 Accord Hybrid, and 2016-2022 Accord vehicles. The front passenger seat weight sensor may crack and short circuit, which can cause the air bags to deploy unintentionally during a crash. Air bags that deploy unintentionally during a crash increase the risk of injury.",
-      "where": "this vehicle"
      }
     },
-    "set_aside": {},
+    "set_aside": {
+     "11778790": "I am reporting a serious safety concern. The vehicle shuts off at red lights and has also shut off while driving. After it shuts off, it does not restart.   this is related to the automatic idle stop/start feature, . I am concerned about the risk of being stranded in traffic or a collision.  Please investigate this issue and advise on the next steps. Please provide a complaint or case number for my records."
+    },
     "run": {
      "models": [
       "gpt-oss-20b-080525",
       "meta-llama-4-maverick-040225"
      ],
-     "calls": 3,
-     "seconds": 12.4,
-     "tokens": 15782
+     "calls": 5,
+     "tokens": 17089,
+     "seconds": 15.4,
+     "dollars": 0.004079
     }
    }
   ]

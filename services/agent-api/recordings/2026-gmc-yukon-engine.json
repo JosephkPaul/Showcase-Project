@@ -1,11 +1,11 @@
 {
  "recorded": {
-  "on": "2026-12-30",
+  "on": "2027-01-01",
   "note": ""
  },
  "events": [
   [
-   1.7,
+   4.9,
    "step",
    {
     "step": "look_up",
@@ -13,7 +13,7 @@
    }
   ],
   [
-   1.9,
+   5.9,
    "step",
    {
     "step": "set_aside",
@@ -21,15 +21,7 @@
    }
   ],
   [
-   3.6,
-   "step",
-   {
-    "step": "find_recalls",
-    "found": "Found 8 past recalls"
-   }
-  ],
-  [
-   15.4,
+   8.3,
    "step",
    {
     "step": "write",
@@ -37,7 +29,7 @@
    }
   ],
   [
-   15.4,
+   8.3,
    "step",
    {
     "step": "check",
@@ -45,64 +37,77 @@
    }
   ],
   [
-   15.4,
+   11.8,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 8 past recalls, 0 of them for this failure"
+   }
+  ],
+  [
+   11.8,
    "case",
    {
     "case": {
-     "failure": "Engine connecting rod bearings may seize, which can result in engine failure and loss of drive power.",
+     "failure": "The engine may experience catastrophic internal failure resulting in loss of motive power, loss of power steering assist, and loss of power braking assist, which can cause the vehicle to stall or seize while driving.",
      "evidence": [
       {
-       "complaint_id": "11777385",
-       "words": "The vehicle engine has failed with 5,525 miles and it will require a full engine replacement."
+       "complaint_id": "11788218",
+       "words": "My 2026 GMC Yukon with the 6.2L V8 engine developed a ticking noise that quickly progressed to a loud metallic banging at approximately 3,000 miles, rendering the vehicle unsafe to drive."
       },
       {
-       "complaint_id": "11775120",
-       "words": "Has 3600 miles and engine suddenly lost power and had back knocking/squealing noise and check engine light started flashing."
+       "complaint_id": "11787378",
+       "words": "The contact stated that while driving, the vehicle stopped unexpectedly and lost power. The contact stated that the engine was knocking prior to the failure."
       },
       {
-       "complaint_id": "11775241",
-       "words": "Car with $13000 miles had sudden engine failure. Have heard numerous other new Yukons have had this issue."
+       "complaint_id": "11785514",
+       "words": "the 6.2L engine completely failed, I believe due to the crankshaft issue this engine is known for and is requiring a new engine."
       },
       {
-       "complaint_id": "11771549",
-       "words": "Was operating Yukon on st route 5 doing 55mph when the Yukons engine blew up and the vehicle shut down on me in the middle of the road."
+       "complaint_id": "11781640",
+       "words": "I was driving down the interstate and the motor shut off. The dash said to shift to neutral and press start button but it would never start."
       },
       {
-       "complaint_id": "11767887",
-       "words": "Engine failed . Stalled in the middle of the road . Engine ran bad . Shaking knocking and trebling. No engine lights on ."
+       "complaint_id": "11776887",
+       "words": "The dealership told me it was likely a rod or rod bearing failure and found metal in the oil. The entire engine has to be replaced."
       },
       {
-       "complaint_id": "11764153",
-       "words": "Engine stopped. Would not restart. I had it towed to dealership. They told me the engine is blown. There is only 7700 miles on the truck."
+       "complaint_id": "11761517",
+       "words": "While traveling at highway speeds of approximately 82 mph in a 2026 GMC Yukon Denali (6.2L V8 L87 engine), the engine experienced a sudden, catastrophic internal failure and completely seized without warning."
       }
      ],
      "recalls": [],
      "doubts": [
       {
-       "reason": "different failures mixed together",
+       "reason": "parts wear out",
        "complaints": [
         "11788218",
         "11787378",
-        "11781640"
+        "11785514"
        ]
       },
       {
-       "reason": "parts wear out",
+       "reason": "different failures mixed together",
        "complaints": [
-        "11777385",
-        "11775120",
-        "11775241"
+        "11760884",
+        "11760797"
+       ]
+      },
+      {
+       "reason": "poor repair or wrong use",
+       "complaints": [
+        "11760884"
        ]
       }
      ]
     },
     "complaints": {
-     "11764153": "Engine stopped. Would not restart. I had it towed to dealership. They told me the engine is blown. There is only 7700 miles on the truck.",
-     "11767887": "Engine failed . Stalled in the middle of the road . Engine ran bad . Shaking knocking and trebling. No engine lights on .",
-     "11771549": "Was operating Yukon on st route 5 doing 55mph when the Yukons engine blew up and the vehicle shut down on me in the middle of the road.",
-     "11775120": "Has 3600 miles and engine suddenly lost power and had back knocking/squealing noise and check engine light started flashing.",
-     "11775241": "Car with $13000 miles had sudden engine failure. Have heard numerous other new Yukons have had this issue.",
-     "11777385": "The vehicle engine has failed with 5,525 miles and it will require a full engine replacement."
+     "11788218": "My 2026 GMC Yukon with the 6.2L V8 engine developed a ticking noise that quickly progressed to a loud metallic banging at approximately 3,000 miles, rendering the vehicle unsafe to drive. Prior to this incident, the vehicle also experienced abnormal transmission shifting and a Service Safety Restraint warning. The vehicle is just over a month old, and I am extremely concerned about its safety and reliability due to a suspected major engine failure.",
+     "11787378": "The contact owns a 2026 GMC Yukon. The contact stated that while driving, the vehicle stopped unexpectedly and lost power. The contact stated that the engine was knocking prior to the failure. The vehicle was towed to the dealer to be diagnosed, and the contact was informed that the engine needed to be replaced. The failure mileage was 31,000.",
+     "11785514": "the 6.2L engine completely failed, I believe due to the crankshaft issue this engine is known for and is requiring a new engine. One year old, approx. 30K miles",
+     "11781640": "I was driving down the interstate and the motor shut off. The dash said to shift to neutral and press start button but it would never start. No other notice was given until the truck started to lose power. I was coming in from out of town and I couldn't even make it all the way off of the interstate onto the side of the road making the situation even more dangerous because I could've been hit. The dealership has stated that the engine needs to be replaced and it is unknown at this time how long I will be without my vehicle because the engine is on back order. This makes absolutely no sense at all. I purchased a brand new vehicle expecting not to have these issues and there I was stranded on the side of the road at 10 o clock at night.",
+     "11776887": "My 2026 GMC Yukon Denali Ultimate with the 6.2L V8 had a major engine failure on November 2, 2026, while driving with only 3,668 miles on it. I bought it brand new in July.  The dealership told me it was likely a rod or rod bearing failure and found metal in the oil. The entire engine has to be replaced. This is a serious safety concern, especially if the engine fails while driving at highway speeds. A brand-new vehicle should not have a catastrophic engine failure with less than 4,000 miles. I’m concerned other 2026 Yukons with the 6.2L engine could have the same issue.",
+     "11761517": "While traveling at highway speeds of approximately 82 mph in a 2026 GMC Yukon Denali (6.2L V8 L87 engine), the engine experienced a sudden, catastrophic internal failure and completely seized without warning. This resulted in an immediate, total loss of motive power, power steering assist, and power braking assist while surrounded by high-speed traffic. The sudden deceleration and lack of vehicle control created an extreme, life-threatening safety hazard, forcing an emergency maneuver across multiple lanes to reach the shoulder. Stranded on shoulder at night(pitch black) with lots of 18 wheelers passing."
     },
     "recalls": {},
     "set_aside": {},
@@ -111,9 +116,10 @@
       "gpt-oss-20b-080525",
       "meta-llama-4-maverick-040225"
      ],
-     "calls": 3,
-     "seconds": 15.4,
-     "tokens": 14527
+     "calls": 4,
+     "tokens": 10125,
+     "seconds": 11.8,
+     "dollars": 0.003076
     }
    }
   ]
