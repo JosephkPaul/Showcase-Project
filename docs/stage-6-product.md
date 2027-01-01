@@ -37,6 +37,7 @@ The same part of the same model is one case for neighbouring model years, no mat
 - **Doubts stand next to the evidence.** The page asks for a decision, and it does not push towards one.
 - **Texts that were set aside are shown.** If the guard made a mistake, only a person can notice it.
 - **There is no percentage.** We tested the model's "chance of a recall", and it was no better than a coin toss ([decision 17](decisions/0017-fixed-steps-and-no-verdict.md)).
+- **A program looks for barriers.** On every push, the tool axe checks the sign-in page, a draft and a closed case for weak colours, missing names and headings in the wrong order. It finds only a part of such mistakes. A test by a person with a screen reader is still missing.
 - **A recording says that it is one.** The mark is stored in the draft, so it can never be mistaken for a live result.
 
 ## 3. The demonstration needs no account
