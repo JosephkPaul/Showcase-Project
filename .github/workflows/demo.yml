@@ -4,7 +4,7 @@ name: Demo
 on:
   push:
     branches: [main]
-    paths: [services/web/**, services/agent-api/recordings/**, services/case-service/src/main/resources/db/demo/**, .github/workflows/demo.yml]
+    paths: [services/web/**, services/agent-api/recordings/**, services/case-service/src/main/resources/db/demo/**, data/published/**, data/scorecard.py, .github/workflows/demo.yml]
   workflow_dispatch:
 
 permissions: {}
@@ -24,6 +24,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Count how many published warnings came true
+        run: uv run --project detection --with httpx python scorecard.py
+        working-directory: data
+        # When the agency does not answer, the website keeps the last count.
+        continue-on-error: true
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: "22", cache: npm, cache-dependency-path: services/web/package-lock.json }
       - run: npm ci && npm run demo

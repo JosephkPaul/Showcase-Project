@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from recall_radar import cleaning, layouts, summaries
+from recall_radar import cleaning, layouts, summaries, without_spark
 
 COMPLAINT = {
     "CMPLID": "1",
@@ -171,6 +171,31 @@ def test_first_recall_uses_the_earliest_date(lines):
     [first] = summaries.first_recalls(recalls).collect()
 
     assert (first.first_recall_date, first.campaigns) == (date(2024, 3, 1), 2)
+
+
+def test_the_website_finds_the_same_first_recalls_without_spark(lines):
+    rows = lines(
+        layouts.RECALLS,
+        RECALL,
+        RECALL | {"CAMPNO": "24V002000", "RCDATE": "20240301", "MODELTXT": " Roadster "},
+        RECALL | {"CAMPNO": "24V003000", "COMPNAME": "ENGINE AND ENGINE COOLING:ENGINE"},
+        RECALL | {"CAMPNO": "24V004000", "YEARTXT": "9999"},
+        RECALL | {"CAMPNO": "24T005000", "RCLTYPECD": "T", "MODELTXT": "TIRE"},
+        RECALL | {"CAMPNO": "24V006000", "RCDATE": "20240231", "MODELTXT": "NO SUCH DAY"},
+        RECALL | {"CAMPNO": "", "MODELTXT": "NO NUMBER"},
+        RECALL | {"COMPNAME": "", "MODELTXT": "NO PART"},
+    )
+    recalls = cleaning.clean_recalls(cleaning.check_recalls(rows))
+    with_spark = {
+        (row.make, row.model, row.model_year, row.component_group, row.first_recall_date)
+        for row in summaries.first_recalls(recalls).collect()
+    }
+
+    found = without_spark.first_recalls(row.value for row in rows.collect())
+
+    assert {tuple(one.values())[:5] for one in found} == with_spark
+    assert len(found) == 3
+    assert found[0]["campaign"] == "24V002000"
 
 
 def test_warning_counts_only_complaints_before_the_recall_month(complaints, lines):

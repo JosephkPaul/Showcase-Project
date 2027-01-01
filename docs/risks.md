@@ -27,7 +27,7 @@ The first part follows the [OWASP list for language models, edition 2026](https:
 | The database dies or freezes | Short time limits, an alarm, a [review of the last case](incidents/2026-12-30-frozen-database.md), and a copy every night that is [used on every push](decisions/0033-a-backup-that-was-used.md) | There is only one, and its copy lies in the same computer. Up to one day is lost |
 | The free workspace stops | The demonstration runs without it. This happened on December 30, 2026, when the free amount of a day was used up | New warnings and live investigations have to wait |
 | A model pauses | After 25 seconds and one more try, another model takes over | The guard has no stand-in. Without it, there is no investigation |
-| The world changes | New complaints can be loaded every week. The schedule is paused in this demonstration. Each published list is kept, and a [scorecard](stage-3-detection.md#3-the-result) counts how many warnings came true | It takes 12 months until a list can be judged |
+| The world changes | New complaints can be loaded every week. The schedule is paused in this demonstration. Each published list is kept, and the website counts how many warnings came true ([decision 34](decisions/0034-a-test-that-everybody-can-watch.md)) | It takes 12 months until a list can be judged |
 
 ## Risks for people
 

@@ -70,7 +70,7 @@ What we can say:
 
 **Everybody can repeat these numbers.** `data/repeat.py` loads the public files and prints this table in about six minutes, without an account. Databricks gives slightly different numbers, because it also uses the parts that the text model suggested, and only complaints since 2015.
 
-**The next test has already begun.** The list of November 2026 was published on January 1, 2027. Nobody can know today which of its 20 warnings are right. At the end of November 2027, the scorecard will tell.
+**The next test has already begun, and everybody can watch it.** The list of November 2026 was published on January 1, 2027, and it does not change any more. Nobody can know today which of its 20 warnings are right. [Our website](https://josephkpaul.github.io/Showcase-Project/) counts the recalls that come until the end of November 2027. We expect two or three ([decision 34](decisions/0034-a-test-that-everybody-can-watch.md)).
 
 ## 4. Reading what the driver wrote
 
@@ -157,6 +157,13 @@ uv run --project detection --with pyspark --with pyarrow --with httpx --with fss
 ```
 
 It downloads the files of the agency, cleans them with the code of stage 2, and replays the years. In a fork on GitHub, the workflow **Replay** does the same with one click.
+
+To count how many published warnings have come true so far, you need no Java, and a minute is enough:
+
+```
+cd data
+uv run --project detection --with httpx python scorecard.py
+```
 
 ### In Databricks
 
