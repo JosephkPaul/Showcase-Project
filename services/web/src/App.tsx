@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { allCases, type Case, Problem, signIn, signOut, whoAmI } from "./api";
 import { CaseList } from "./CaseList";
 import { CasePage } from "./CasePage";
@@ -40,7 +40,13 @@ function SignIn({ onDone }: { onDone: () => void }) {
 
 const chosen = () => Number(location.hash.slice(1)) || null;
 
-function Workspace({ person, onSignOut }: { person: string; onSignOut: () => void }) {
+interface Props {
+  person: string;
+  intro: ReactNode;
+  onSignOut: () => void;
+}
+
+function Workspace({ person, intro, onSignOut }: Props) {
   const [cases, setCases] = useState<Case[]>([]);
   const [open, setOpen] = useState(chosen);
   const [problem, setProblem] = useState("");
@@ -58,7 +64,7 @@ function Workspace({ person, onSignOut }: { person: string; onSignOut: () => voi
       <header>
         <a href="#">Recall Radar</a>
         <span>{person}</span>
-        <button onClick={() => signOut().finally(onSignOut)}>Sign out</button>
+        {!intro && <button onClick={() => signOut().finally(onSignOut)}>Sign out</button>}
       </header>
       <div className={open ? "workspace open" : "workspace"}>
         <nav aria-label="Cases">
@@ -69,10 +75,12 @@ function Workspace({ person, onSignOut }: { person: string; onSignOut: () => voi
           {open ? (
             <CasePage key={open} id={open} onChange={reload} />
           ) : (
-            <p className="hint">
-              Choose a case. Drivers’ complaints are not verified, so a place on this list says
-              “worth a look” and never “this vehicle is defective”.
-            </p>
+            (intro ?? (
+              <p className="hint">
+                Choose a case. Drivers’ complaints are not verified, so a place on this list says
+                “worth a look” and never “this vehicle is defective”.
+              </p>
+            ))
           )}
         </main>
       </div>
@@ -80,7 +88,8 @@ function Workspace({ person, onSignOut }: { person: string; onSignOut: () => voi
   );
 }
 
-export function App() {
+/** The public demonstration has an introduction. It knows no people, so nobody signs in or out. */
+export function App({ intro }: { intro?: ReactNode }) {
   const [person, setPerson] = useState<string | null>();
   const check = () => whoAmI().then(({ name }) => setPerson(name), () => setPerson(null));
 
@@ -88,5 +97,5 @@ export function App() {
 
   if (person === undefined) return null;
   if (person === null) return <SignIn onDone={check} />;
-  return <Workspace person={person} onSignOut={check} />;
+  return <Workspace person={person} intro={intro} onSignOut={check} />;
 }
