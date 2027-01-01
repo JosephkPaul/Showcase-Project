@@ -7,6 +7,8 @@ COPY src ./src
 RUN mvn -q -B package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
+# Holes in the operating system are repaired every day, but this image is built less often.
+RUN apk upgrade --no-cache
 WORKDIR /srv
 COPY --from=build /src/target/case-service.jar app.jar
 USER nobody

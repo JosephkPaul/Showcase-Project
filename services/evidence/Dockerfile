@@ -9,6 +9,8 @@ ENV FASTEMBED_CACHE_PATH=/srv/model
 RUN .venv/bin/python -c "from evidence.embed import question_embedder; question_embedder()"
 
 FROM python:3.13-slim
+# Holes in the operating system are repaired every day, but this image is built less often.
+RUN apt-get update && apt-get upgrade --yes && rm -rf /var/lib/apt/lists/*
 WORKDIR /srv
 COPY --from=build /srv/.venv ./.venv
 COPY --from=build /srv/model ./model

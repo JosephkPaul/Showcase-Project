@@ -17,8 +17,9 @@ jobs:
         service: [agent-api, evidence]
     defaults: { run: { working-directory: "services/${{ matrix.service }}" } }
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
@@ -31,11 +32,12 @@ jobs:
         project: [fetcher, pipeline, detection, part_reader, search]
     defaults: { run: { working-directory: "data/${{ matrix.project }}" } }
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         if: matrix.project == 'pipeline'
         with: { distribution: temurin, java-version: "21" }
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
@@ -45,8 +47,9 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: services/case-service } }
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: "21", cache: maven }
       - run: mvn -B -ntp verify
 
@@ -54,19 +57,45 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: services/web } }
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: "22", cache: npm, cache-dependency-path: services/web/package-lock.json }
       - run: npm ci
       - run: npm test
       - run: npm run build
+
+  security:
+    runs-on: ubuntu-latest
+    env:
+      SCAN: docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock --volume .:/code:ro anchore/grype:v0.124.0 --only-fixed --fail-on high
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: These workflows cannot be taken over
+        run: uvx zizmor@1.34.0 .github
+      # Only holes that have a repair, so a red check always has something to do.
+      - name: No package with a known hole, in the lock files of all parts
+        if: ${{ !cancelled() }}
+        run: $SCAN dir:/code
+      - name: No known hole in the images, which also bring an operating system
+        if: ${{ !cancelled() }}
+        run: |
+          docker compose --profile live build --quiet
+          bad=0
+          for part in web case-service agent-api evidence; do
+            $SCAN "docker:recall-radar-$part:dev" || bad=1
+          done
+          exit $bad
 
   whole-system:
     runs-on: ubuntu-latest
     env:
       COMPOSE_FILE: docker-compose.yml:deploy/monitoring.yml
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
       # The evidence server starts here without a real sign-in, so it runs but cannot read data.
       - run: docker compose --profile live up --build --detach --wait --wait-timeout 300
         env:
@@ -89,7 +118,7 @@ jobs:
 
           assert asyncio.run(names()) == ["count_complaints", "read_complaints", "find_recalls"]
           EOF
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: "22", cache: npm, cache-dependency-path: services/web/package-lock.json }
       - name: A real browser goes the whole way from a warning to a decision
         working-directory: services/web
@@ -126,7 +155,8 @@ jobs:
   kubernetes:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
       - name: Build two versions, and start a cluster inside Docker
         run: |
           kind create cluster --config deploy/kind.yaml --quiet &
@@ -145,7 +175,7 @@ jobs:
             "import socket; socket.create_connection(('$1', $2), 5)"; }
           try case-service 8080
           if try postgres 5432; then echo "They can!" && exit 1; fi
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: "22", cache: npm, cache-dependency-path: services/web/package-lock.json }
       - name: A real browser goes the whole way, now on Kubernetes
         working-directory: services/web
