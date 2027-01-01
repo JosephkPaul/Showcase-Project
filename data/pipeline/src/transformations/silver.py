@@ -15,6 +15,16 @@ def checked_recalls():
 
 
 @dp.temporary_view()
+def checked_investigations():
+    return cleaning.check_investigations(spark.readStream.table("bronze.investigation_lines"))  # noqa: F821
+
+
+@dp.temporary_view()
+def checked_vehicles_built():
+    return cleaning.check_vehicles_built(spark.readStream.table("bronze.vehicle_lines"))  # noqa: F821
+
+
+@dp.temporary_view()
 @dp.expect("received after the incident", "incident_date IS NULL OR incident_date <= received_date")
 @dp.expect("known model year", "model_year IS NOT NULL")
 def clean_complaints():
@@ -26,12 +36,22 @@ def clean_recalls():
     return cleaning.clean_recalls(spark.readStream.table("checked_recalls"))  # noqa: F821
 
 
-# Every daily file repeats earlier records. Each record is kept once, in its newest version.
-for table, view in {"complaints": "clean_complaints", "recalls": "clean_recalls"}.items():
+@dp.temporary_view()
+def clean_investigations():
+    return cleaning.clean_investigations(spark.readStream.table("checked_investigations"))  # noqa: F821
+
+
+@dp.temporary_view()
+def clean_vehicles_built():
+    return cleaning.clean_vehicles_built(spark.readStream.table("checked_vehicles_built"))  # noqa: F821
+
+
+# Every file repeats earlier records. Each record is kept once, in its newest version.
+for table in ("complaints", "recalls", "investigations", "vehicles_built"):
     dp.create_streaming_table(f"silver.{table}")
     dp.create_auto_cdc_flow(
         target=f"silver.{table}",
-        source=view,
+        source=f"clean_{table}",
         keys=["record_key"],
         sequence_by=F.struct("snapshot", "source_row_id"),
         stored_as_scd_type=1,
@@ -55,3 +75,13 @@ def rejected_complaints():
 @dp.table(name="bronze.rejected_recalls", comment="Recall lines that broke a rule, and why")
 def rejected_recalls():
     return rejected("checked_recalls")
+
+
+@dp.table(name="bronze.rejected_investigations", comment="The same for investigations")
+def rejected_investigations():
+    return rejected("checked_investigations")
+
+
+@dp.table(name="bronze.rejected_vehicles_built", comment="The same for vehicles built")
+def rejected_vehicles_built():
+    return rejected("checked_vehicles_built")

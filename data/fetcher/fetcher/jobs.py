@@ -28,26 +28,37 @@ def current_url(source: Source, http: httpx.Client) -> str:
     return source.urls[-1]
 
 
+def download(http: httpx.Client, url: str, known: str | None, target: Path) -> httpx.Response:
+    """Saves the file, unless the server says that we have this version already."""
+    headers = {"If-None-Match": known} if known else {}
+    with http.stream("GET", url, headers=headers) as response:
+        if response.status_code != httpx.codes.NOT_MODIFIED:
+            response.raise_for_status()
+            with target.open("wb") as out:
+                for chunk in response.iter_bytes():
+                    out.write(chunk)
+    return response
+
+
 def fetch(source: Source, archive: Archive, http: httpx.Client, now: datetime) -> str:
     url = current_url(source, http)
-    previous = archive.latest(source.name)
-    known = previous and previous["url"] == url and previous["etag"]
-    headers = {"If-None-Match": previous["etag"]} if known else {}
+    previous = archive.latest(source.name) or {}
 
     with tempfile.TemporaryDirectory() as folder:
         zip_path = Path(folder) / "original.zip"
-        digest = hashlib.sha256()
-        with http.stream("GET", url, headers=headers) as response:
+        headers = {}
+        if source.collect:
+            source.collect(http, url, zip_path)
+        else:
+            known = previous["etag"] if previous.get("url") == url else None
+            response = download(http, url, known, zip_path)
+            headers = response.headers
             if response.status_code == httpx.codes.NOT_MODIFIED:
                 return "unchanged"
-            response.raise_for_status()
-            with zip_path.open("wb") as out:
-                for chunk in response.iter_bytes():
-                    digest.update(chunk)
-                    out.write(chunk)
 
-        sha256 = digest.hexdigest()
-        if previous and previous["sha256"] == sha256:
+        with zip_path.open("rb") as file:
+            sha256 = hashlib.file_digest(file, "sha256").hexdigest()
+        if previous.get("sha256") == sha256:
             return "unchanged"
 
         archive.save(
@@ -60,8 +71,8 @@ def fetch(source: Source, archive: Archive, http: httpx.Client, now: datetime) -
                 "sha256": sha256,
                 "bytes": zip_path.stat().st_size,
                 **describe(zip_path, source.min_columns, source.added_column),
-                "etag": response.headers.get("etag"),
-                "last_modified": response.headers.get("last-modified"),
+                "etag": headers.get("etag"),
+                "last_modified": headers.get("last-modified"),
             },
         )
     return "saved"

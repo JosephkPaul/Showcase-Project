@@ -34,6 +34,26 @@ RECALL = {
     "RCDATE": "20240601",
 }
 
+INVESTIGATION = {
+    "ACTION": "EA26001",
+    "MAKETXT": "Acme",
+    "MODELTXT": "Roadster",
+    "YEARTXT": "2020",
+    "COMPNAME": "ENGINE AND ENGINE COOLING",
+    "ODATE": "20260201",
+    "SUBJECT": "Engine does not start again",
+}
+VEHICLE = {
+    "MANUFACTURER": "Acme Motors",
+    "YEAR": "2026",
+    "QUARTER": "2",
+    "MAKE": "ACME",
+    "MODEL": "ROADSTER",
+    "MODEL_YEAR": "2020",
+    "FUEL": "SIF",
+    "BUILT": "1000",
+}
+
 
 @pytest.fixture
 def lines(spark):
@@ -176,3 +196,101 @@ def test_warning_counts_only_complaints_before_the_recall_month(complaints, line
     roadster, quiet = rows["ROADSTER"], rows["QUIET"]
     assert (roadster.complaints_before, roadster.months_of_warning) == (2, 17)
     assert (quiet.complaints_before, quiet.months_of_warning) == (0, None)
+
+
+def test_an_investigation_is_open_until_it_has_a_closing_date(lines):
+    rows = lines(
+        layouts.INVESTIGATIONS, INVESTIGATION, INVESTIGATION | {"CDATE": "20260301"}, {"CDATE": ""}
+    )
+    checked = cleaning.check_investigations(rows)
+    still_open, closed = cleaning.clean_investigations(checked).collect()
+
+    assert (still_open.number, still_open.make, still_open.model_year) == ("EA26001", "ACME", 2020)
+    assert still_open.component_group == "ENGINE"
+    assert (still_open.opened_date, still_open.closed_date) == (date(2026, 2, 1), None)
+    assert closed.closed_date == date(2026, 3, 1)
+    # It is the same record in a newer version.
+    assert closed.record_key == still_open.record_key
+    assert checked.where("problem IS NOT NULL").first().problem == "no investigation number"
+
+
+@pytest.fixture
+def built(lines, complaints):
+    """What the makers report, and the names that drivers use: in, and out."""
+
+    def count(reports, *drivers):
+        rows = lines(layouts.VEHICLES_BUILT, *(VEHICLE | change for change in reports))
+        reports = cleaning.clean_vehicles_built(cleaning.check_vehicles_built(rows))
+        names = complaints(*({"MAKETXT": make, "MODELTXT": model} for make, model in drivers))
+        found = summaries.vehicles_built(reports, names).collect()
+        count.year_total = {row.model_year: row.year_total for row in found}
+        return {(row.make, row.model): (row.built, str(row.built_until)) for row in found}
+
+    return count
+
+
+def test_the_longest_name_that_drivers_know_gets_the_vehicles(built):
+    found = built(
+        [
+            {"MODEL": "GRAND TOUR 4X4", "BUILT": "10"},
+            {"MODEL": "GRAND TOUR", "BUILT": "5"},
+            {"MODEL": "GRAND TOUR L 4X4", "BUILT": "200"},
+            {"MODEL": "GRANDEUR", "BUILT": "9999"},
+            {"MODEL": "", "BUILT": "1"},
+        ],
+        ("ACME", "GRAND TOUR"),
+        ("ACME", "GRAND TOUR L"),
+    )
+    assert found == {
+        ("ACME", "GRAND TOUR"): (15, "2026-06-30"),
+        ("ACME", "GRAND TOUR L"): (200, "2026-06-30"),
+    }
+    # Nobody has complained about a GRANDEUR yet, but it was built in the same model year.
+    assert list(built.year_total.values()) == [10 + 5 + 200 + 9999]
+
+
+def test_makers_and_drivers_spell_differently(built):
+    found = built(
+        [
+            {"MAKE": "KIA MOTOR", "MODEL": "C-X & Y"},
+            {"MAKE": "MERCEDES BENZ", "MODEL": "NEW GLK"},
+            {"MODEL": "CRV AWD", "FUEL": "HEV", "BUILT": "70"},
+            {"MODEL": "CRV AWD", "FUEL": "SIF", "BUILT": "30"},
+        ],
+        ("KIA", "CX AND Y"),
+        ("MERCEDES-BENZ", "GLK"),
+        ("ACME", "CR-V"),
+        ("ACME", "CR-V HYBRID"),
+    )
+    assert {name: count for name, (count, _) in found.items()} == {
+        ("KIA", "CX AND Y"): 1000,
+        ("MERCEDES-BENZ", "GLK"): 1000,
+        # Most drivers of a hybrid leave this word out.
+        ("ACME", "CR-V"): 100,
+        ("ACME", "CR-V HYBRID"): 70,
+    }
+    assert list(built.year_total.values()) == [1000 + 1000 + 100]
+
+
+def test_the_most_complete_report_counts_and_not_the_newest(built):
+    found = built(
+        [
+            {"PLATFORM": "X1", "QUARTER": "1", "BUILT": "500"},
+            {"PLATFORM": "X2", "QUARTER": "1", "BUILT": "300"},
+            {"PLATFORM": "X1", "QUARTER": "2", "BUILT": "520"},
+        ],
+        ("ACME", "ROADSTER"),
+    )
+    assert found == {("ACME", "ROADSTER"): (800, "2026-03-31")}
+
+
+def test_an_old_report_does_not_count_the_same_vehicles_again(built):
+    found = built(
+        [
+            {"MANUFACTURER": "Old Acme", "YEAR": "2021", "QUARTER": "4", "BUILT": "900"},
+            {"MANUFACTURER": "New Acme", "BUILT": "1000"},
+            {"MANUFACTURER": "New Acme", "PLATFORM": "X2", "BUILT": "50"},
+        ],
+        ("ACME", "ROADSTER"),
+    )
+    assert found == {("ACME", "ROADSTER"): (1050, "2026-06-30")}

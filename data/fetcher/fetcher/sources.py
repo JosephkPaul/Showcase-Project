@@ -1,7 +1,13 @@
-"""The public files we download. Layouts: CMPL.txt and RCL.txt on the NHTSA site."""
+"""The public data we download. Layouts: CMPL.txt, RCL.txt and INV.txt on the NHTSA site."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
+from pathlib import Path
+
+import httpx
+
+from fetcher import vehicles
 
 BASE_URL = "https://static.nhtsa.gov/odi/ffdd"
 
@@ -16,6 +22,8 @@ class Source:
     min_columns: int
     # The column that says when a row was added, counted from 0. Only for files that still grow.
     added_column: int | None = None
+    # Makes the zip file from the answers of an API, when there is no file to download.
+    collect: Callable[[httpx.Client, str, Path], None] | None = None
 
 
 def five_years(first: int, today: date) -> tuple[str, ...]:
@@ -38,4 +46,12 @@ def sources(today: date) -> list[Source]:
         ),
         Source(f"complaints_from_{newest}", "complaints", five_years(newest, today), 51, 15),
         Source("recalls_post_2010", "recalls", (f"{BASE_URL}/rcl/FLAT_RCL_POST_2010.zip",), 29, 16),
+        Source("investigations", "investigations", (f"{BASE_URL}/inv/FLAT_INV.zip",), 11),
+        Source(
+            "vehicles_built",
+            "vehicles_built",
+            (vehicles.API,),
+            len(vehicles.COLUMNS),
+            collect=vehicles.collect,
+        ),
     ]

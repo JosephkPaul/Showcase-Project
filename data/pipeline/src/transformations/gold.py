@@ -28,3 +28,14 @@ def warning_before_recall():
         spark.read.table("gold.monthly_complaints"),  # noqa: F821
         spark.read.table("gold.first_recalls"),  # noqa: F821
     )
+
+
+@dp.materialized_view(
+    name="gold.vehicles_built",
+    comment="Vehicles built so far, from the reports of the makers, under the names of drivers",
+)
+def vehicles_built():
+    return summaries.vehicles_built(
+        spark.read.table("silver.vehicles_built"),  # noqa: F821
+        spark.read.table("silver.complaints"),  # noqa: F821
+    )

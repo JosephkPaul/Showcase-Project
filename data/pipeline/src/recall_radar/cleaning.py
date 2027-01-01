@@ -137,3 +137,75 @@ def clean_recalls(checked: DataFrame) -> DataFrame:
         F.col("CORRECTIVE_ACTION").alias("remedy"),
         F.col("snapshot"),
     )
+
+
+def check_investigations(lines: DataFrame) -> DataFrame:
+    rows = split_columns(lines, layouts.INVESTIGATIONS)
+    return rows.withColumn(
+        "problem",
+        first_problem(
+            {
+                "too few columns": F.col("column_count") >= len(layouts.INVESTIGATIONS),
+                "no investigation number": F.col("ACTION").isNotNull(),
+                "no valid opening date": to_date("ODATE").isNotNull(),
+                "no component": F.col("COMPNAME").isNotNull(),
+            }
+        ),
+    )
+
+
+def clean_investigations(checked: DataFrame) -> DataFrame:
+    """One row for each investigation of the agency, product and component."""
+    return checked.where("problem IS NULL").select(
+        key("ACTION", "MAKETXT", "MODELTXT", "YEARTXT", "COMPNAME").alias("record_key"),
+        F.col("ACTION").alias("number"),
+        # These rows have no number of their own.
+        F.sha2("value", 256).alias("source_row_id"),
+        F.upper("MAKETXT").alias("make"),
+        F.upper("MODELTXT").alias("model"),
+        model_year().alias("model_year"),
+        F.upper("COMPNAME").alias("component"),
+        component_group("COMPNAME").alias("component_group"),
+        to_date("ODATE").alias("opened_date"),
+        # Empty while the agency is still working on it.
+        to_date("CDATE").alias("closed_date"),
+        F.col("CAMPNO").alias("campaign"),
+        F.col("SUBJECT").alias("subject"),
+        F.col("SUMMARY").alias("summary"),
+        F.col("snapshot"),
+    )
+
+
+def check_vehicles_built(lines: DataFrame) -> DataFrame:
+    rows = split_columns(lines, layouts.VEHICLES_BUILT)
+    return rows.withColumn(
+        "problem",
+        first_problem(
+            {
+                "too few columns": F.col("column_count") >= len(layouts.VEHICLES_BUILT),
+                "no make or model": F.col("MAKE").isNotNull() & F.col("MODEL").isNotNull(),
+                "no model year": to_int("MODEL_YEAR").isNotNull(),
+                "no number": to_int("BUILT").isNotNull(),
+            }
+        ),
+    )
+
+
+def clean_vehicles_built(checked: DataFrame) -> DataFrame:
+    """One row for each line in the reports of the makers."""
+    makes = F.create_map(*(F.lit(x) for pair in layouts.SHARED_MAKE.items() for x in pair))
+    return checked.where("problem IS NULL").select(
+        key(*(name for name in layouts.VEHICLES_BUILT if name != "BUILT")).alias("record_key"),
+        F.sha2("value", 256).alias("source_row_id"),
+        F.col("MANUFACTURER").alias("manufacturer"),
+        F.coalesce(makes[F.upper("MAKE")], F.upper("MAKE")).alias("make"),
+        F.upper("MODEL").alias("model"),
+        to_int("MODEL_YEAR").alias("model_year"),
+        (F.upper("FUEL").isin("HEV", "PHV") | F.upper("MODEL").contains("HYBRID")).alias("hybrid"),
+        to_int("BUILT").alias("built"),
+        # The report counts everything until the last day of its quarter.
+        F.last_day(F.make_date(to_int("YEAR"), to_int("QUARTER") * 3, F.lit(1))).alias(
+            "built_until"
+        ),
+        F.col("snapshot"),
+    )
