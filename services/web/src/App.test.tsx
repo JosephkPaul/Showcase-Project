@@ -82,7 +82,8 @@ test("tells somebody who types too fast from somebody with a wrong password", as
 test("begins each case at its title, also for a screen reader", async () => {
   document.documentElement.scrollTop = 900;
   render(<App />);
-  expect(document.activeElement).toBe(await screen.findByRole("heading", { level: 1 }));
+  const title = await screen.findByRole("heading", { level: 1 });
+  expect(document.activeElement).toBe(title);
   expect(document.documentElement.scrollTop).toBe(0);
 });
 
