@@ -19,7 +19,7 @@
 | Named the failure that was recalled later | 39% (14 of 36) | 44% (16) | 47% (17) | 44% (16) |
 | The same for a recall of another maker (luck) | 19% (7) | 22% (8) | 28% (10) | 22% (8) |
 | Names a past recall | 41% | 9% | 19% | 28% |
-| First draft without a wrong claim | 55% | 61% | 63% | 83% |
+| First draft without a wrong quote or recall number | 55% | 61% | 63% | 83% |
 | Calls to the model | 2.6 | 3.1 | 5.4 | 2.2 |
 | Tokens | 10,300 | 12,700 | 19,600 | 8,100 |
 | Order of the stated chances (0.50 is a coin toss) | 0.47 | 0.51 | 0.51 | 0.42 |
@@ -30,7 +30,7 @@
 
 - **An agent that may choose sometimes chooses to do nothing.** The task of the single agent said: look for recalls of this vehicle and of other vehicles. In at least 59 of 150 investigations, it wrote its report without using any tool. Only 9% of its cases name a past recall, against 41% with fixed steps. What must happen every time belongs in code.
 - **More freedom found nothing more.** The difference between 14 and 17 of 36 can easily be chance, and the ways with more hits also had more hits by luck. Without the luck, all four are between 7 and 8 hits. The team made twice as many calls for that. Published comparisons agree: with the same number of tokens, a single agent usually keeps up with several.
-- **The small model is good enough, and more careful.** It names the failure as often as its bigger sister, and 83% of its first drafts contain no wrong claim. It also answers when the big one pauses, which happens now and then in the free service.
+- **The small model is good enough, and more careful.** It names the failure as often as its bigger sister, and 83% of its first drafts contain no wrong quote. It also answers when the big one pauses, which happens now and then in the free service.
 - **The answer costs less and is easier to explain.** Every investigation takes the same path, so two cases can be compared, and an auditor can follow each step.
 - **The model is no judge of danger.** At first, each case also had an advice and the chance of a recall in percent. A warning with a later recall should get a higher chance than one without. That was true for 42% to 51% of the pairs, and a coin gives 50%. With fixed steps, the advice was "investigate" for 140 of 150 warnings. A number that looks exact and knows nothing does harm, so we removed both. The order of the warnings comes from the model of [decision 8](0008-simple-model-for-warnings.md), which was tested for it.
 
