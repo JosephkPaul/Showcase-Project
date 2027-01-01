@@ -14,6 +14,7 @@ permissions:
 jobs:
   repeat:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # With bash, a program that fails in front of a pipe makes the step fail too.
     defaults: { run: { shell: bash, working-directory: data } }
     steps:

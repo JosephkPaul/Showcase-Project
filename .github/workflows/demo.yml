@@ -16,6 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       pages: read
@@ -28,8 +29,9 @@ jobs:
       - name: Count how many published warnings came true
         run: uv run --project detection --with httpx python scorecard.py
         working-directory: data
-        # When the agency does not answer, the website keeps the last count.
+        # When the agency does not answer in time, the website keeps the last count.
         continue-on-error: true
+        timeout-minutes: 5
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: "22", cache: npm, cache-dependency-path: services/web/package-lock.json }
       - run: npm ci && npm run demo
@@ -51,6 +53,7 @@ jobs:
     needs: build
     if: needs.build.outputs.switched_on == 'yes'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       pages: write
       id-token: write
