@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { Case } from "../src/api";
 import { App } from "../src/App";
-import { About } from "./About";
+import { About, NextTest } from "./About";
 import { answer } from "./server";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -32,4 +32,16 @@ test("a visitor investigates and decides without any server", async () => {
   fireEvent.click(screen.getByText("Open an investigation"));
   await vi.waitFor(() => screen.getByText(/It can stop in traffic/));
   expect(screen.getByText("visitor", { selector: "strong" })).toBeTruthy();
+});
+
+test("counts how many published warnings came true", () => {
+  const recalled = {
+    place: 12, make: "JEEP", model: "GRAND CHEROKEE", model_year: 2025, part: "ENGINE",
+    campaign: "27V001000", reported: "2027-01-14",
+  };
+  const list = { month: "2026-11-01", published_on: "2027-01-01", finished_on: "2027-12-01", warnings: 20 };
+  render(<NextTest newest_recall="2027-01-20" lists={[{ ...list, recalled: [recalled] }]} />);
+  expect(screen.getByText("So far: 1 of 20")).toBeTruthy();
+  expect(screen.getByText(/2025 Jeep Grand Cherokee, engine/).textContent).toMatch("recall 27V001000 of January 14, 2027");
+  expect(screen.getByRole("link", { name: "the 20 warnings of November 2026" })).toBeTruthy();
 });

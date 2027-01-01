@@ -5,7 +5,8 @@
 .way li { counter-increment: step; display: block; padding: 12px 0 12px 40px; border-top: 1px solid var(--line); }
 .way li::before { content: counter(step); float: left; margin-left: -40px; color: var(--quiet); }
 .about h2 { margin-top: 40px; }
-.about dl + p { margin: 16px 0 40px; }
+.about dl + p { margin-top: 16px; }
+.about .quiet { margin-top: 40px; }
 
 /* On a phone, the introduction stands above the list. */
 @media (max-width: 900px) {

@@ -1,4 +1,57 @@
+import type { Case } from "../src/api";
+import { day, month, part, vehicle } from "../src/words";
+import counted from "./scorecard.json";
+
 const CODE = "https://github.com/JosephkPaul/Showcase-Project";
+
+interface Counted {
+  newest_recall: string;
+  lists: {
+    month: string;
+    published_on: string;
+    finished_on: string;
+    warnings: number;
+    recalled: (Pick<Case, "place" | "make" | "model" | "model_year" | "part"> & {
+      campaign: string;
+      reported: string;
+    })[];
+  }[];
+}
+
+/** The only test that nobody can look into: the recalls that come after a list. The workflow
+ * "Demo" counts them with data/scorecard.py whenever it builds this website. */
+export function NextTest({ newest_recall, lists }: Counted) {
+  return (
+    <>
+      <h2>The next test is running</h2>
+      {lists.map((list) => (
+        <div key={list.month}>
+          <p>
+            On {day(list.published_on)}, we published{" "}
+            <a href={`${CODE}/blob/main/data/published/${list.month.slice(0, 7)}.json`}>
+              the {list.warnings} warnings of {month(list.month)}
+            </a>
+            . They know nothing of what came after that month, and nobody changes them any more. We
+            count how many of these parts are recalled before {day(list.finished_on)}.{" "}
+            <strong>
+              So far: {list.recalled.length} of {list.warnings}
+            </strong>
+            , with all recalls until {day(newest_recall)}.
+          </p>
+          {list.recalled.map((one) => (
+            <p key={one.place}>
+              {vehicle(one)}, {part(one.part).toLowerCase()}:{" "}
+              <a href={`https://www.nhtsa.gov/recalls?nhtsaId=${one.campaign}`}>
+                recall {one.campaign}
+              </a>{" "}
+              of {day(one.reported)}
+            </p>
+          ))}
+        </div>
+      ))}
+    </>
+  );
+}
 
 /** What a visitor sees first. */
 export function About() {
@@ -44,6 +97,7 @@ export function About() {
         as our model. For the attacks, we hid orders to the agents{" "}
         <a href={`${CODE}/blob/main/docs/decisions/0018-assume-the-model-obeys-the-wrong-person.md`}>in complaints</a>.
       </p>
+      <NextTest {...counted} />
       <p className="quiet">
         This demonstration runs in your browser. Nothing you write leaves it. The whole system has
         four services, a database and a Databricks workspace:{" "}
