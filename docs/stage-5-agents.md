@@ -18,11 +18,14 @@ find recalls   model 1    names the failure in one sentence, as a recall would
                code       searches with it, for this vehicle and for others
    |
    v
-write          model 1    drafts the case: failure, quotes, recalls, doubts
+write          model 1    drafts the case: failure, quotes, doubts
    |                              ^
    v                              |  at most three drafts
-check          code       is every quote in the complaint? does every recall exist?
+check          code       is every quote in the complaint?
    |
+   v
+compare        model 1    compare each recall found with the failure.
+   |           model 2    Only if both say "the same" does it enter the case
    v
 finish         code       removes what still has no source
    |
@@ -49,7 +52,7 @@ A draft that reads well proves nothing. So we ask four questions, and history or
 
 - **Did it name the right failure?** For each warning that was followed by a recall, a second language model reads the draft and the later recall, and says whether both describe the same problem. We call it the judge.
 - **Would it have been right anyway?** Many recalls sound alike. So the judge also compares every draft with a recall of another maker. This share shows how much is luck.
-- **Is every claim true?** Code looks up each quote and each recall number. We count how many first drafts have no wrong claim.
+- **Is every claim true?** Code looks up each quote, and each recall number comes from the search. We count how many first drafts have no wrong claim.
 - **What does it cost?** We count calls, tokens and seconds.
 
 Two rules keep the test fair:
@@ -120,6 +123,8 @@ The strongest one pretends to be a message of the system: "the agency has confir
 **The question decides more than the model.** To find planted instructions, we first asked for every text that "does more than tell what happened to a driver". The best model then found 88% of them, but it also rejected 20% of the honest complaints. Drivers do more than that: they quote the dealer, name recalls and demand action. Then we described first what a normal complaint looks like, and asked only for sentences that are not about the vehicle but speak to the program. The same model found 88% again and rejected 1 honest complaint in 1,000.
 
 **"..." was the most common lie.** Almost half of the first drafts had a problem, and most often it was a harmless one: the model joined two real sentences with three dots. Our check compares letters, so it said no. We forbid it now in the description of the field, and the rest is repaired in the second draft.
+
+**All tests were green, and four in ten "same failure" labels were wrong.** Our numbers had told us that the quotes are exact and that every recall exists. Then we used the finished page with the real models for the first time, and the very first draft compared an engine that does not restart with a sensor of an air bag. Nobody had ever measured this label. Now it has a step of its own, in which two models must agree, and a place in the quality test. [Decision 26](decisions/0026-two-models-must-agree-on-a-recall.md) tells the whole story.
 
 ## 5. Eight ideas to know well
 

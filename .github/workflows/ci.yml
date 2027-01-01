@@ -112,6 +112,14 @@ jobs:
             grep -q started /tmp/start
             if grep -i error /tmp/start; then exit 1; fi
           done
+          # The case service would only complain after a minute, when it sends its first numbers.
+          docker compose --file docker-compose.yml run --detach --no-deps --name quiet \
+            --env MANAGEMENT_OTLP_METRICS_EXPORT_STEP=2s case-service
+          sleep 30
+          docker logs quiet 2>&1 | tee /tmp/start
+          docker rm --force quiet
+          grep -q "Started " /tmp/start
+          if grep -E "ERROR|WARN.*export|Failed to export" /tmp/start; then exit 1; fi
       - if: failure()
         run: docker compose --profile live logs
 

@@ -35,6 +35,12 @@ recall-radar:
   agent-password: ${AGENT_PASSWORD}
 
 management:
+  otlp:
+    metrics:
+      export:
+        # The library for metrics does not know the general switch OTEL_SDK_DISABLED.
+        # deploy/monitoring.yml turns it on.
+        enabled: false
   endpoints:
     web:
       exposure:

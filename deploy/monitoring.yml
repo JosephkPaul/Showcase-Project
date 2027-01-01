@@ -27,7 +27,10 @@ services:
       - ./deploy/monitoring/alarms.yaml:/otel-lgtm/grafana/conf/provisioning/alerting/recall-radar.yaml:ro
 
   case-service:
-    environment: { <<: *report, OTEL_SERVICE_NAME: case-service }
+    environment:
+      <<: *report
+      OTEL_SERVICE_NAME: case-service
+      MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED: "true"
   agent-api:
     environment: { <<: *report, OTEL_SERVICE_NAME: agent-api }
   evidence:

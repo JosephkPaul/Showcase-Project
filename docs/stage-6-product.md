@@ -137,7 +137,11 @@ $env:RECORDINGS = "off"
 docker compose --profile live up --build
 ```
 
-Now every case can be investigated. We tested the two halves separately: the investigations with the real models inside Databricks, and the page with recordings. For a demonstration, use the recordings. They need no network, and they are real results.
+Now every case can be investigated. The sign-in lasts one hour, and after that the system needs a new start with a new key.
+
+We went this whole way on January 1, 2027, on a normal laptop with Windows: from the click to the draft, a comment that sent the draft back, a second draft that followed the comment, and the decision in the audit trail. It worked at the first try, and it still taught us something: the page showed a mistake that all tests had missed. [Decision 26](decisions/0026-two-models-must-agree-on-a-recall.md) has the story.
+
+For a demonstration, use the recordings. They need no network, and they are real results.
 
 ### With PostgreSQL inside Databricks
 
