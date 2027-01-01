@@ -46,7 +46,7 @@ The first version was built from NHTSA's description of its files and made-up ro
 
 **The same car has another name in every file.** A driver writes `GRAND CHEROKEE L`, and the maker reports `GRAND CHEROKEE L 4X4`. We take the longest beginning of the maker's name that drivers also use. On the real list this gives a number to 19 of the first 20 warnings. A wrong match would be worse than a missing one, so a name without a partner stays empty.
 
-**The newest report is not always the best one.** Our first list said that 3,799 BMW X5 of 2026 were built. That looked wrong, and it was. The newest report of BMW had left out whole versions of the car, and most of the others were counted under X5 HYBRID, a name that almost no driver uses. Now we read the last four reports of each maker. A number of built cars can only grow, so the largest report is the most complete one. And a name without HYBRID counts the hybrids too.
+**The newest report is not always the best one.** Our first list said that 3,799 BMW X5 of 2026 were built. That looked wrong, and it was. The newest report of BMW had left out whole versions of the car, and most of the others were counted under X5 HYBRID, a name that almost no driver uses. Now we read the last four reports of each maker. A number of built cars can only grow, so the largest report is the most complete one. And a name without HYBRID counts the hybrids too. The list now says 77,689.
 
 ## 3. What the first load shows
 

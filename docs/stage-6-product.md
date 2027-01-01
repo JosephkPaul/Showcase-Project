@@ -32,7 +32,7 @@ The same part of the same model is one case for neighbouring model years, no mat
 
 ## 2. What the page shows, and why
 
-- **A number comes with something to compare it to.** 48 complaints say little. 5.8 for every 10,000 vehicles built, where 0.5 is usual, says a lot. And when the agency already investigates, the page says so before anybody spends an hour on it.
+- **A number comes with something to compare it to.** 48 complaints say little. 5.8 for every 10,000 vehicles built, where 0.56 is usual, says a lot. And when the agency already investigates, the page says so before anybody spends an hour on it.
 - **Every quote is marked in the full text.** The reader sees at once what the driver wrote before and after it. A quote without its surroundings can mislead, even when it is exact.
 - **Doubts stand next to the evidence.** The page asks for a decision, and it does not push towards one.
 - **Texts that were set aside are shown.** If the guard made a mistake, only a person can notice it.
