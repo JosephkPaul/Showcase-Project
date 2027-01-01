@@ -53,6 +53,7 @@ Each record says why we chose as we did. Most also say what else was possible, w
 | 19 | [Agents draft, people decide, and the database remembers](0019-agents-draft-people-decide.md) | "The AI said so" is no answer when somebody asks months later |
 | 24 | [No change of the agents without a measurement](0024-no-change-of-the-agents-without-a-measurement.md) | One sentence less in a prompt breaks no test, and it can halve the quality |
 | 26 | [Two models must agree before we write "same failure"](0026-two-models-must-agree-on-a-recall.md) | 17 of 43 such labels were wrong. In our trial, it was 4% afterwards |
+| 32 | [Every claim and every doubt needs a source](0032-every-claim-needs-a-source.md) | Every quote was true, but 46% of the first drafts said something that no driver had written |
 
 ## Product
 
