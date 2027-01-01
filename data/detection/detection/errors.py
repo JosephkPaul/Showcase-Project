@@ -32,6 +32,16 @@ def results_by(column: str, alerts: pd.DataFrame, history: History) -> pd.DataFr
     return pd.concat(tables, axis=1).sort_values(("right", "size"), ascending=False)
 
 
+def results_by_year(alerts: pd.DataFrame, history: History, most: int = 4) -> pd.DataFrame:
+    """The parts with the most warnings: how many there were each year, and how many were right."""
+    model = alerts[alerts.way == "model"]
+    part = history.cells.component_group.to_numpy()[model.cell]
+    found = model.assign(part=part, right=model.months_to_recall <= HORIZON)
+    large = found.part.value_counts().index[:most]
+    found["part"] = found.part.where(found.part.isin(large), "others")
+    return found.pivot_table(index="year", columns="part", values="right", aggfunc=["size", "mean"])
+
+
 def overlooked(alerts: pd.DataFrame, history: History) -> pd.DataFrame:
     """Every recall that drivers could have noticed and our model did not, and what was in the way.
 
