@@ -3,6 +3,8 @@ import json
 import pytest
 from fakes import WARNING, ScriptedModel, a_case, a_proof, fake_server
 from fastapi.testclient import TestClient
+from langchain_core.language_models import GenericFakeChatModel
+from langchain_core.messages import AIMessage
 
 from app import investigations
 from app.main import app
@@ -77,6 +79,23 @@ def test_without_any_known_miles_there_is_no_median():
     evidence.complaints, evidence.facts = {"1": "It died."}, {"1": dict.fromkeys(FACTS)}
     counted = investigations.in_numbers(evidence)
     assert (counted["with_miles"], counted["median_miles"]) == (0, None)
+
+
+def test_every_question_to_a_model_is_counted_and_has_a_price(monkeypatch):
+    used = {"input_tokens": 1_000_000, "output_tokens": 0, "total_tokens": 1_000_000}
+    answer = AIMessage("", usage_metadata=used, response_metadata={"model_name": "gpt-oss-20b"})
+
+    class PaidModel(ScriptedModel):
+        def with_structured_output(self, schema):
+            scripted = super().with_structured_output(schema)
+            return GenericFakeChatModel(messages=iter([answer])) | scripted
+
+    models = {"model": PaidModel(a_case()), "guard": PaidModel()}
+    monkeypatch.setattr(investigations, "evidence_server", lambda: fake_server([]))
+    monkeypatch.setattr(investigations, "models_for_the_service", lambda: models)
+    run = events(TestClient(app).post("/investigations", json=ASKED))[-1][1]["run"]
+    # The guard reads the complaints and proves the draft, and both compare the recalls.
+    assert (run["calls"], run["dollars"]) == (5, pytest.approx(5 * 0.07))
 
 
 def test_a_second_model_takes_over_when_the_first_does_not_answer(ask):
