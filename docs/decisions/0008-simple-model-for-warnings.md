@@ -41,6 +41,8 @@ We use both ideas. Alone, the comparison with similar vehicles did only slightly
 
 With many more years of data, or with more exact answers than "recalled or not", the trees could overtake it. The replay would show that.
 
+**Looked at again in January 2027.** One warning covers neighbouring model years now ([decision 27](0027-one-warning-for-neighbouring-years.md)), and nothing of this table holds without a doubt any more. The trees are as good as the weighted model on 2019 to 2022 (13.1% against 13.5% right) and on 2024 and 2025 (16.9% against 16.7%). The jump score alone is close behind both. The weighted model stays, because it can explain itself, and because it takes about twice as many false complaints to fool it as to fool the jump score ([decision 28](0028-a-second-final-test.md)).
+
 ## Sources
 
 - [Conducting and interpreting disproportionality analyses](https://www.frontiersin.org/journals/drug-safety-and-regulation/articles/10.3389/fdsfr.2023.1323057/full), on what these methods can and cannot say
