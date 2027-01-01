@@ -3,6 +3,7 @@ from datetime import date
 import numpy as np
 import pandas as pd
 import pytest
+from worlds import MONTHS, steady, tables
 
 from detection.compare import interval, months_of, outcomes, promises, with_names
 from detection.context import with_open_investigation, with_vehicles_built
@@ -13,28 +14,6 @@ from detection.published import COLUMNS, came_true, scorecard
 from detection.replay import candidates, evaluate, pick, replay
 from detection.scores import cautious_ratio, expected, fit_priors, surge
 from detection.today import final_model, warnings, weights
-
-MONTHS = pd.period_range("2020-01", "2022-12", freq="M")
-
-
-def tables(complaints, recalls=()):
-    """Each complaint row: model, part, month number, how many."""
-    monthly = pd.DataFrame(
-        [
-            ("MAKE", m, 2018, p, MONTHS[at].to_timestamp(), n, 0, 0, 0, 0)
-            for m, p, at, n in complaints
-        ],
-        columns=[*CELL, "month", "complaints", "crashes", "fires", "injured", "deaths"],
-    )
-    first = pd.DataFrame(
-        [("MAKE", m, 2018, p, MONTHS[at].to_timestamp()) for m, p, at in recalls],
-        columns=[*CELL, "first_recall_date"],
-    )
-    return monthly, first
-
-
-def steady(model, part, count=1):
-    return [(model, part, at, count) for at in range(len(MONTHS))]
 
 
 @pytest.fixture
@@ -124,6 +103,7 @@ def test_one_warning_covers_all_model_years_of_a_model(two_years):
     assert named.model_year[0] == 2018  # The most suspicious year leads,
     assert named.model_years[0] == [2017, 2018]
     assert named.months_to_recall[0] == 4  # and a recall of another year counts.
+    assert named.way.tolist() == ["count", "count"] and named.score[0] == 12 * 5
     result = evaluate(alerts, two_years, months)
     assert (result["noticeable_recalls"], result["caught"]) == (1, 1)
     # A way that only warned about B missed this recall.
@@ -138,6 +118,19 @@ def test_a_much_older_car_of_the_same_name_gets_its_own_warning(two_years):
     values = two_years.window("complaints", 12, 12)
     assert [len(covers) for _, covers in pick(two_years, cells, values, most=9)] == [2, 1]
     assert [len(covers) for _, covers in pick(two_years, cells, values, most=9, reach=0)] == [1] * 3
+    # Model A of 2018 comes first here, then B. The older A belongs to the first warning.
+    assert [cell for cell, _ in pick(two_years, cells, np.array([1, 3, 2]), most=9)] == [1, 2]
+
+
+def test_a_car_three_years_older_belongs_to_the_same_warning_for_good():
+    monthly, recalls = tables(steady("A", "BRAKES", 5))
+    years = pd.concat([monthly.assign(model_year=year) for year in (2014, 2015, 2018)])
+    history = build_history(years, recalls)
+    newest_first = lambda h, m: h.cells.model_year  # noqa: E731
+    alerts = replay(history, newest_first, range(12, 18), per_month=1)
+    assert history.cells.model_year[alerts.cell].tolist() == [2018, 2014]
+    alerts = replay(history, newest_first, range(12, 18), per_month=1, reach=0)
+    assert history.cells.model_year[alerts.cell].tolist() == [2018, 2015, 2014]
 
 
 def test_unknown_parts_and_unknown_years_are_left_out():
@@ -169,11 +162,17 @@ def test_the_model_learns_that_a_surge_comes_before_a_recall():
     assert any("complaints" in reason or "jump" in reason for reason in reasons(model, top)[0])
 
 
-def test_each_year_is_judged_only_by_what_was_learned_before_it(busy):
-    history = build_history(*busy)
-    assert months_of(history, 2021) == range(12, 24)
-    # The last answers need a year to become complete.
-    assert months_of(history, 2022) == range(24, 24)
+def test_a_recall_twelve_months_later_still_counts():
+    complaints = steady("TWELVE", "BRAKES") + steady("THIRTEEN", "BRAKES")
+    history = build_history(
+        *tables(complaints, [("TWELVE", "BRAKES", 27), ("THIRTEEN", "BRAKES", 28)])
+    )
+    rows, answers = examples(history, range(15, 16), fit_priors(history, 14))
+    assert dict(zip(history.cells.model, answers, strict=True)) == {"TWELVE": 1, "THIRTEEN": 0}
+    alerts = replay(history, lambda h, m: h.cells.index, range(15, 16), per_month=2)
+    assert evaluate(alerts, history, range(12, 24))["precision"] == 0.5
+    right = outcomes(alerts.assign(way="model", year=2021), history)["right"]
+    assert sorted(right.success) == [False, True]
 
 
 def test_saved_alerts_name_the_vehicle_and_leave_a_missing_recall_empty(busy):
@@ -216,6 +215,16 @@ def test_the_final_model_lists_open_parts_with_reasons(busy):
     }
 
 
+def test_the_final_model_learns_from_every_month_with_a_known_answer(two_years):
+    model, _, rows, answers = final_model(two_years)
+    # Of 36 months, the first 14 are needed for the past, and the last 12 for the answers. That
+    # leaves ten months for two cars. The third one was recalled in the third of these months.
+    assert (len(rows), answers.sum()) == (2 * 10 + 2, 2)
+    strongest_first = weights(model)
+    assert strongest_first.abs().is_monotonic_decreasing
+    assert sorted(strongest_first) == sorted(model[-1].coef_[0])
+
+
 def test_the_list_has_one_row_for_each_model_and_part(two_years):
     model, priors, _, _ = final_model(two_years)
     table = warnings(two_years, model, priors)
@@ -227,7 +236,9 @@ def test_the_list_has_one_row_for_each_model_and_part(two_years):
 @pytest.fixture
 def listed():
     """Two warnings, each with 12 complaints in 12 months, but very different numbers of cars."""
-    history = build_history(*tables(steady("A", "BRAKES") + steady("B", "BRAKES")))
+    # The last month is not finished, and the other end of the year is over.
+    outside = [("A", "BRAKES", 35, 50), ("A", "BRAKES", 22, 50)]
+    history = build_history(*tables(steady("A", "BRAKES") + steady("B", "BRAKES") + outside))
     rows = [(1, "MAKE", "A", 2018, "BRAKES"), (2, "MAKE", "B", 2018, "BRAKES")]
     table = pd.DataFrame(rows, columns=["place", *CELL])
     return history, table.assign(model_years=[[2017, 2018], [2018]])
@@ -268,6 +279,7 @@ def test_a_warning_tells_that_the_agency_is_already_looking(listed):
 def test_false_complaints_change_only_the_attacked_part_in_this_month():
     history = build_history(*tables(steady("A", "ENGINE", 3) + [("A", "SEATS", 20, 1)]))
     [cell] = healthy(history, 20)  # Only the seats. The engine has many complaints already.
+    assert healthy(history, 24).size == 0  # By then, the car is four years old.
     now = with_false_complaints(history, np.array([cell]), 20, 50)
     added = now.counts["complaints"] - history.counts["complaints"]
     assert added[cell, 20] == added.sum() == 50
@@ -292,6 +304,8 @@ def test_a_published_list_is_judged_by_the_recalls_that_came_later():
     [card] = scorecard(published, recalls).itertuples(index=False)
     assert tuple(card) == (november, 3, 1, date(2027, 12, 1))
     assert came_true(published, recalls).model.tolist() == ["RIGHT"]
+    first_day = recalls.head(1).assign(first_recall_date=date(2026, 12, 1))
+    assert came_true(published, first_day).model.tolist() == ["RIGHT"]
     # A second recall of the same warning changes nothing, and without any recall there is a zero.
     twice = pd.concat([recalls, recalls.head(1).assign(model_year=2026)])
     assert scorecard(published, twice).followed_by_recall.tolist() == [1]
@@ -301,7 +315,8 @@ def test_a_published_list_is_judged_by_the_recalls_that_came_later():
 def test_promises_compare_what_was_said_with_what_happened():
     alerts = pd.DataFrame(
         {"cell": range(4), "way": "model", "score": [0.4, 0.4, 0.05, 0.05]}
-    ).assign(months_to_recall=[3, np.inf, np.inf, np.inf])
+    ).assign(months_to_recall=[12, np.inf, np.inf, np.inf])
     table = promises(alerts)
+    assert table.warnings.tolist() == [2, 2]
     assert table.said.round(2).tolist() == [0.05, 0.4]
     assert table.happened.tolist() == [0, 0.5]
