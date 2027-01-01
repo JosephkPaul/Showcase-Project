@@ -1,0 +1,131 @@
+"""Is the comparison of the ways to rank fair, and does nobody look into the future?"""
+
+import numpy as np
+import pandas as pd
+import pytest
+from worlds import steady, tables
+
+from detection.compare import compare, interval, months_of, outcomes, summarize, ways_to_rank
+from detection.flood import NUMBERS, fooled
+from detection.history import build_history
+from detection.replay import evaluate, replay
+
+SIX_YEARS = pd.period_range("2017-01", "2022-12", freq="M")
+JANUARY_2021 = 48
+
+
+@pytest.fixture(scope="module")
+def world():
+    """80 models with two parts. Before each recall of the brakes, the complaints jump."""
+    rng = np.random.default_rng(0)
+    complaints, recalls = [], []
+    for number in range(80):
+        model = f"M{number}"
+        for at in range(len(SIX_YEARS)):
+            complaints += [(model, "BRAKES", at, rng.poisson(2)), (model, "SEATS", at, at % 4 == 0)]
+        if number % 2 == 0:
+            # The first recall is in May 2018. One is in January 2021, the next one a month later.
+            recall = 16 + number // 2
+            complaints += [(model, "BRAKES", at, 12) for at in range(recall - 4, recall)]
+            recalls.append((model, "BRAKES", recall))
+    return tables(complaints, recalls, SIX_YEARS)
+
+
+def test_no_way_to_rank_learns_from_what_came_later(world):
+    monthly, recalls = world
+    last = SIX_YEARS[JANUARY_2021 - 1].to_timestamp()
+    whole = build_history(monthly, recalls)
+    # The same world as it looked at the end of December 2020.
+    past = build_history(monthly[monthly.month <= last], recalls[recalls.first_recall_date <= last])
+    then = ways_to_rank(past, JANUARY_2021)
+    for way, score in ways_to_rank(whole, JANUARY_2021).items():
+        now = score(whole, JANUARY_2021 - 1)
+        np.testing.assert_allclose(now, then[way](past, JANUARY_2021 - 1), err_msg=way)
+
+
+def test_the_simple_ways_count_complaints(world):
+    history = build_history(*world)
+    ways = ways_to_rank(history, JANUARY_2021)
+    last_year = history.counts["complaints"][:, JANUARY_2021 - 12 : JANUARY_2021]
+    assert (ways["count"](history, JANUARY_2021 - 1) == last_year.sum(axis=1)).all()
+    # The last three months, as if the whole year went on like that, against the real year.
+    growth = last_year[:, -3:].sum(axis=1) * 4 - last_year.sum(axis=1)
+    assert (ways["growth"](history, JANUARY_2021 - 1) == growth).all()
+
+
+def test_every_way_gets_the_same_months_and_the_same_number_of_warnings(world):
+    history = build_history(*world)
+    alerts = compare(history, [2020, 2021], per_month=2)
+    assert (alerts.groupby(["way", "year", "month"]).size() == 2).all()
+    results = summarize(alerts, history).set_index(["way", "year"])
+    assert sorted(results.index.unique("way")) == [
+        *["chance", "count", "growth", "model", "ratio", "surge", "trees"]
+    ]
+    assert results.alerts.unique().tolist() == [2 * 12]
+    # A jump comes before every recall here, so whoever looks for jumps must win.
+    right = results.precision.groupby("way").mean()
+    for way in ("growth", "surge", "trees", "model"):
+        assert right[way] > 2 * right["chance"], way
+
+
+def test_a_year_ends_when_its_answers_end(world):
+    history = build_history(*world)
+    assert months_of(history, 2018) == range(12, 24)
+    assert months_of(history, 2021) == range(48, 60)
+    assert months_of(history, 2022) == range(60, 60)
+
+
+def test_false_complaints_put_a_healthy_part_on_the_list(world):
+    shares = fooled(build_history(*world), 2021)
+    assert shares.index.tolist() == list(NUMBERS)
+    # Each more false complaints, each more healthy parts on the list.
+    assert (shares.diff().dropna() >= 0).all(axis=None)
+    assert shares.model[5] == 0 and (shares.loc[100] == 1).all()
+
+
+def test_who_wins_is_less_sure_when_parts_of_one_car_are_recalled_together():
+    """The same 200 successes and failures, once from 200 cars and once from 20."""
+    number = np.arange(200)
+    rows = pd.DataFrame(
+        {
+            "cell": np.tile(number, 2),
+            "way": np.repeat(["model", "count"], 200),
+            "success": np.tile(number // 10 % 2 == 0, 2) & np.repeat([True, False], 200),
+        }
+    )
+    alone = [row for n in number for row in steady(f"M{n:03}", "BRAKES")]
+    ten_parts = [row for n in number for row in steady(f"M{n // 10:02}", f"PART {n % 10}")]
+    half_widths = []
+    for cells in (alone, ten_parts):
+        low, high = interval(rows, build_history(*tables(cells)), "model", "count")
+        assert (low + high) / 2 == pytest.approx(0.5, abs=0.02)
+        half_widths.append((high - low) / 2)
+    # The textbook: 1.96 standard errors of a share of one half.
+    assert half_widths[0] == pytest.approx(1.96 * (0.25 / 200) ** 0.5, rel=0.1)
+    assert half_widths[1] == pytest.approx(1.96 * (0.25 / 20) ** 0.5, rel=0.15)
+
+
+def five(model, recall, before=5):
+    """Five complaints in the month before the recall."""
+    return [(model, "BRAKES", recall - 1, before)], (model, "BRAKES", recall)
+
+
+def test_only_a_recall_with_five_complaints_before_it_could_be_noticed():
+    year = range(12, 24)
+    parts = {
+        "TOO EARLY": five("TOO EARLY", 12),
+        "CAUGHT": five("CAUGHT", 20),
+        "MISSED": five("MISSED", 24),
+        "TOO LATE": five("TOO LATE", 25),
+        "TOO QUIET": five("TOO QUIET", 20, before=4),
+    }
+    complaints = [row for rows, _ in parts.values() for row in rows]
+    # Complaints in the month of the recall came too late to warn anybody.
+    complaints += [("TOO QUIET", "BRAKES", 20, 9)] + steady("Z", "SEATS", 0)
+    history = build_history(*tables(complaints, [recall for _, recall in parts.values()]))
+    alerts = replay(history, lambda h, m: h.cells.model == "CAUGHT", range(19, 20), per_month=1)
+    result = evaluate(alerts, history, year)
+    assert (result["noticeable_recalls"], result["caught"]) == (2, 0.5)
+    assert (result["median_lead_months"], result["repeated"]) == (1, 0)
+    rows = outcomes(alerts.assign(way="model", year=2021), history)
+    assert rows["caught"].way.unique().tolist() == ["model"]
