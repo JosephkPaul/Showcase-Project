@@ -134,7 +134,16 @@ def vehicles_built(reports: DataFrame, complaints: DataFrame) -> DataFrame:
             .agg(F.max_by("name", F.length("name")).alias("name"))
         )
 
-    names = longest_known("").union(longest_known(" HYBRID").where("hybrid"))
+    plain = longest_known("")
+    # A plug-in that drivers call NIRO PLUG IN is not counted again as a NIRO HYBRID.
+    hybrids = (
+        longest_known(" HYBRID")
+        .where("hybrid")
+        .join(plain.withColumnRenamed("name", "plain"), ["maker", "model", "hybrid"], "left")
+        .where("plain IS NULL OR startswith(name, plain)")
+        .drop("plain")
+    )
+    names = plain.union(hybrids)
     built = most_complete(reports.join(names, ["maker", "model", "hybrid"]), "maker", "name")
     everything = most_complete(reports, "maker")
     year_total = everything.groupBy("model_year").agg(F.sum("built").alias("year_total"))

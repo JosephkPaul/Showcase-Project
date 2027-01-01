@@ -272,6 +272,27 @@ def test_makers_and_drivers_spell_differently(built):
     assert list(built.year_total.values()) == [1000 + 1000 + 100]
 
 
+def test_a_plug_in_with_its_own_name_is_no_hybrid_a_second_time(built):
+    found = built(
+        [
+            {"MODEL": "NIRO", "FUEL": "HEV", "BUILT": "30"},
+            {"MODEL": "NIRO PLUG IN", "FUEL": "PHV", "BUILT": "10"},
+            {"MODEL": "SORENTO PLUG IN", "FUEL": "PHV", "BUILT": "7"},
+        ],
+        ("ACME", "NIRO"),
+        ("ACME", "NIRO HYBRID"),
+        ("ACME", "NIRO PLUG IN"),
+        ("ACME", "SORENTO HYBRID"),
+    )
+    assert {model: count for (_, model), (count, _) in found.items()} == {
+        "NIRO": 30,
+        "NIRO HYBRID": 30,
+        "NIRO PLUG IN": 10,
+        # Nobody uses a name of its own here, so the plug-ins are hybrids.
+        "SORENTO HYBRID": 7,
+    }
+
+
 def test_the_most_complete_report_counts_and_not_the_newest(built):
     found = built(
         [
