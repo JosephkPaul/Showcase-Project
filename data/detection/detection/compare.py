@@ -129,8 +129,10 @@ def interval(rows: pd.DataFrame, history: History, way: str, other: str, rounds:
     differences = []
     for _ in range(rounds):
         times = rng.poisson(1, vehicle.max() + 1)[vehicle]
-        a = np.average(success[first], weights=times[first])
-        b = np.average(success[~first], weights=times[~first])
-        differences.append(a - b)
+        # A make with four models is sometimes not drawn at all.
+        if times[first].any() and times[~first].any():
+            a = np.average(success[first], weights=times[first])
+            b = np.average(success[~first], weights=times[~first])
+            differences.append(a - b)
     low, high = np.quantile(differences, [0.025, 0.975])
     return float(low), float(high)
