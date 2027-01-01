@@ -9,7 +9,7 @@ A change in Git
    |
    v
 GitHub: tests of each part ----- the agents changed? ---> a fresh measurement must be in the repository
-   |
+   |        known holes in our packages, images and code? ---> no release
    v
 The whole system starts, twice: with Docker Compose, and on Kubernetes
    |                                    |
@@ -21,7 +21,7 @@ Release with Helm: one new copy at a time
    3. When all copies are new, a check goes the way of a person   no -> Helm goes back
    |
    v
-Monitoring: two alarms about what people notice, and the way of each click through all services
+Monitoring: three alarms, and the way of each click through all services
 ```
 
 ## 2. What we broke on purpose, and what a person noticed
@@ -36,8 +36,11 @@ On GitHub, a program plays a person. It loads the list ten times a second, and a
 | Released a wrong network rule | 383 | 0 | 4 | 0 | One investigation waited 26 seconds, until Helm was back |
 | Killed one of two copies of the case service | 160 | 0 | 3 | 0 | The other copy took over |
 | Killed the database | 66 | 2 | 3 | 2 | About 4 seconds of errors, then all was well again |
+| Deleted the database and its disk | | | | | Back after 9 seconds, from the copy of the night. What came after the copy is lost |
 
-Measured on December 30, 2026. Every push repeats it, and the numbers change a little each time.
+Measured on December 30, 2026, and the last line on January 1, 2027. Every push repeats it, and the numbers change a little each time.
+
+The last line needs a program, not only a copy. Many teams have backups and have never used one. Ours is used on every push: `deploy/restore.py` deletes the disk, brings the data back and compares the audit trail. [Decision 33](decisions/0033-a-backup-that-was-used.md) has the details.
 
 The third line looked different at first: **5 of 11 investigations failed.** Section 5 tells that story.
 
@@ -84,6 +87,7 @@ This picture comes from a trial with a stand-in model and test visitors, so its 
 | Alarm | What to do first |
 | --- | --- |
 | **More than one of ten investigations fails** | Open the newest failed trace in the dashboard. The red line shows which service said no. If it is a model, look at "How long each model takes to answer": the second model should have taken over. If it began with a release, go back: `helm rollback recall-radar --namespace recall-radar` |
+| **The models cost more than one dollar in a day** | A normal day costs cents. Look in the dashboard who investigates so much. If nobody knows, stop the agents: `kubectl --namespace recall-radar scale deployment/agent-api --replicas=0`. The page and all cases go on without them |
 | **The case service cannot answer** | Ask the database: `kubectl --namespace recall-radar get pods`. If `postgres-0` is not ready, look at its log. If it is ready but silent, it may be frozen, and deleting the pod starts it again. The data stays, because it lies on a volume of its own |
 
 First make it work again, then look for the cause. An alarm that rings without a reason must be repaired or removed, or nobody will listen to the next one.
@@ -110,7 +114,7 @@ Helm keeps every release with its settings. Going back means installing the old 
 
 ### Network rules
 
-By default, each pod may talk to each other pod. We forbid everything and allow single pairs: the page may ask the case service, the agents may too, and only the case service may ask the database.
+By default, each pod may talk to each other pod and to the whole internet. We forbid everything and allow single pairs: the page may ask the case service, the agents may too, and only the case service and the backup may ask the database. Nobody may call the internet. So even agents that somebody took over could not send away what they know.
 
 ### Trace, metric, log
 
@@ -127,6 +131,9 @@ A hash function turns a text of any length into a short number. One other letter
 | Which programs run, and with which settings? | `deploy/recall-radar/values.yaml` |
 | How are copies replaced? | `deploy/recall-radar/templates/services.yaml` |
 | Who may call whom? | `deploy/recall-radar/templates/who-may-call.yaml` |
+| What is copied every night? | `deploy/recall-radar/templates/backup.yaml` |
+| How do the cases come back? | `deploy/restore.py` |
+| Who looks for known holes? | `.github/workflows/ci.yml` (job `security`) and `.github/workflows/codeql.yml` |
 | What is checked after a release? | `deploy/recall-radar/templates/check.yaml` |
 | What was broken on purpose? | `deploy/rehearse.py` |
 | When may a new copy of the agents start work? | `services/agent-api/app/main.py` |
@@ -184,5 +191,7 @@ docker compose build case-service agent-api web
 kind load docker-image --name recall-radar recall-radar-case-service:v2 recall-radar-agent-api:v2 recall-radar-web:v2
 python deploy/rehearse.py
 ```
+
+To lose the database and get it back, which takes about a minute: `python deploy/restore.py`.
 
 To remove everything: `kind delete cluster --name recall-radar`.
