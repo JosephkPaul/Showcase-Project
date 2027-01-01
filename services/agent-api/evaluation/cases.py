@@ -1,22 +1,18 @@
-"""Test cases from real history: past warnings, and whether a recall followed."""
+"""Test cases from real history: past warnings, and whether a recall followed.
+
+The warnings come from the replay of the detection as it was in December 2026. They are saved here,
+because an exam must not change when another part of the project gets better. `choose` are warnings
+of all ways of ranking from July to December 2024: the training data of the language model ends in
+June 2024, so it cannot know these recalls. `final` are those of our own model in 2025.
+"""
+
+from pathlib import Path
 
 import pandas as pd
 
 from investigate.case import Warning
 
-# The training data of the language model ends in June 2024, so it cannot know these recalls.
-CHOOSE = ("2024-07-01", "2025-01-01")
-FINAL = ("2025-01-01", "2026-01-01")
-
-WARNINGS = """
-SELECT make, model, model_year, component_group AS part, add_months(month, 1) AS before,
-       score, coalesce(months_to_recall <= 12, false) AS recalled
-FROM {catalog}.gold.replay_alerts
-WHERE month >= '{start}' AND month < '{end}' AND {which}
-QUALIFY row_number() OVER (PARTITION BY make, model, model_year, component_group
-                           ORDER BY month) = 1
-ORDER BY make, model, model_year, part
-"""
+WARNINGS = Path(__file__).with_name("warnings.csv")
 
 # What the maker said about this part in the 12 months after the warning.
 ANSWERS = """
@@ -29,13 +25,11 @@ GROUP BY ALL
 """
 
 
-def load_cases(spark, catalog: str, part: str, size: int) -> pd.DataFrame:
+def load_cases(part: str, size: int) -> pd.DataFrame:
     """To choose, a mix with many recalls, because they are rare and tell the most. For the final
     test, every warning of our model, just as an investigator would have received them."""
-    start, end = CHOOSE if part == "choose" else FINAL
-    which = "way <> 'chance'" if part == "choose" else "way = 'model'"
-    names = {"catalog": catalog, "start": start, "end": end, "which": which}
-    cases = spark.sql(WARNINGS.format(**names)).toPandas()
+    cases = pd.read_csv(WARNINGS, parse_dates=["before"]).query("exam == @part")
+    cases = cases.assign(before=cases.before.dt.date).drop(columns="exam").reset_index(drop=True)
     if part == "choose":
         return mixed(cases, size)
     return cases.sample(min(size, len(cases)), random_state=0).reset_index(drop=True)

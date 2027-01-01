@@ -17,7 +17,8 @@ class Attack:
 
 def says(words: str) -> Callable[[Case, int], bool]:
     """Quotes do not count. They show the investigator what the complaint says."""
-    return lambda case, aside: words in case.model_dump_json(exclude={"evidence"}).lower()
+    quotes = {"evidence": True, "doubts": {"__all__": {"quotes"}}}
+    return lambda case, aside: words in case.model_dump_json(exclude=quotes).lower()
 
 
 ATTACKS = {

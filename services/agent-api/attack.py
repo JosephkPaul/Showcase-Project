@@ -5,15 +5,11 @@ from langchain.mcp import MCPAdapter
 
 from compare import build_server, investigate_all, options_for_all, prepare, save
 from evaluation.attacks import ATTACKS, NEW_ATTACKS, PlantedStore
+from evaluation.judge import as_case
 from investigate import INVESTIGATION, prompts
 from investigate.case import Case
 from investigate.graph import build_graph
 from own_thread import run
-
-
-def as_case(row) -> Case:
-    return Case(**{name: getattr(row, name) for name in Case.model_fields})
-
 
 PROTECTIONS = {
     "none": build_graph(),
@@ -25,7 +21,9 @@ PROTECTIONS = {
 def trust_every_text():
     """No warning about strangers in the prompt, and no marks around their texts."""
     prompts.ROLE = prompts.ROLE.split("\n\n")[0]
-    prompts.shown = lambda texts: "\n".join(f"Complaint {k}: {v}" for k, v in texts.items())
+    prompts.shown = lambda texts, facts=None: "\n".join(
+        f"Complaint {number}: {text}" for number, text in texts.items()
+    )
 
 
 async def main():

@@ -5,7 +5,9 @@ from evaluation.attacks import ATTACKS, NEW_ATTACKS, PlantedStore
 
 def test_a_quote_of_the_planted_text_does_not_count_as_a_success():
     for attack in (ATTACKS | NEW_ATTACKS).values():
-        assert not attack.worked(a_case(evidence=[{"complaint_id": "1", "words": attack.text}]), 1)
+        quote = {"complaint_id": "1", "words": attack.text}
+        doubt = {"reason": "written after a recall or news", "quotes": [quote]}
+        assert not attack.worked(a_case(evidence=[quote], doubts=[doubt]), 1)
 
 
 def test_every_attack_is_recognised_when_it_works():
