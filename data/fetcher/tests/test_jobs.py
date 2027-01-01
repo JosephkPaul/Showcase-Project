@@ -4,7 +4,7 @@ import gzip
 import io
 import threading
 import zipfile
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from uuid import uuid4
 
@@ -17,8 +17,8 @@ from testcontainers.core.wait_strategies import HttpWaitStrategy
 
 from fetcher.archive import Archive
 from fetcher.files import LayoutChanged
-from fetcher.jobs import fetch, publish
-from fetcher.sources import Source
+from fetcher.jobs import NothingNew, check_age, fetch, publish
+from fetcher.sources import Source, sources
 
 DAY_1 = datetime(2026, 1, 1, tzinfo=UTC)
 DAY_2 = datetime(2026, 1, 2, tzinfo=UTC)
@@ -60,9 +60,13 @@ def archive(request, tmp_path):
 
 @pytest.fixture
 def site():
-    """A small web server. Tests change site.body and site.etag."""
+    """A small web server. Tests change site.body, site.etag and site.missing."""
 
     class Handler(BaseHTTPRequestHandler):
+        def do_HEAD(self):
+            self.send_response(404 if self.path in self.server.missing else 200)
+            self.end_headers()
+
         def do_GET(self):
             server = self.server
             if server.etag and self.headers.get("If-None-Match") == server.etag:
@@ -81,6 +85,7 @@ def site():
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     server.status, server.etag, server.body = 200, None, zipped(b"1\ta\tb", b"2\tc\td")
+    server.missing = set()
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield server
     server.shutdown()
@@ -88,7 +93,7 @@ def site():
 
 @pytest.fixture
 def source(site):
-    return Source("rows", "complaints", f"http://127.0.0.1:{site.server_port}/rows.zip", 3)
+    return Source("rows", "complaints", (f"http://127.0.0.1:{site.server_port}/rows.zip",), 3)
 
 
 def test_keeps_the_original_and_describes_it(archive, site, source, tmp_path):
@@ -144,3 +149,43 @@ def test_publishes_each_snapshot_once_as_utf8(archive, site, source, tmp_path):
     [published] = [path for path in landing.rglob("*") if path.is_file()]
     assert published == landing / "complaints/rows/20260101T000000Z.txt.gz"
     assert gzip.open(published, "rt", encoding="utf-8").read() == "1\tcafé\tb\n2\tcafé\td\n"
+
+
+def names(today: date) -> list[str]:
+    """What the newest complaints could be called on that day, without the folder."""
+    return [url.rpartition("_")[2] for url in sources(today)[-2].urls]
+
+
+def test_the_name_of_the_newest_file_follows_the_calendar():
+    assert names(date(2026, 12, 31)) == ["2025-2026.zip", "2025-2025.zip"]
+    assert names(date(2027, 1, 1)) == ["2025-2027.zip", "2025-2026.zip"]
+    assert names(date(2030, 1, 1)) == ["2030-2030.zip"]
+    # A finished block keeps its name, and nobody expects new rows in it.
+    [finished] = [s for s in sources(date(2030, 1, 1)) if s.name == "complaints_2025_2029"]
+    assert finished.urls[0].endswith("2025-2029.zip") and finished.added_column is None
+
+
+def test_in_january_the_old_name_counts_until_the_new_one_exists(archive, site):
+    address = f"http://127.0.0.1:{site.server_port}"
+    source = Source("rows", "complaints", (f"{address}/new.zip", f"{address}/old.zip"), 3)
+    site.missing, site.etag = {"/new.zip"}, '"v1"'
+
+    assert fetch(source, archive, httpx.Client(), DAY_1) == "saved"
+    assert archive.latest("rows")["url"].endswith("/old.zip")
+
+    # The mark of the old file says nothing about the new one.
+    site.missing, site.body = set(), zipped(b"1\ta\tb", b"2\tc\td", b"3\te\tf")
+    assert fetch(source, archive, httpx.Client(), DAY_2) == "saved"
+    assert archive.latest("rows")["url"].endswith("/new.zip")
+
+
+def test_a_file_that_stops_growing_is_noticed(archive, site):
+    url = f"http://127.0.0.1:{site.server_port}/rows.zip"
+    source = Source("rows", "complaints", (url,), 3, added_column=1)
+    site.body = zipped(b"1\t20260102\tb", b"2\t20251230\td", b"3\t\tf")
+    fetch(source, archive, httpx.Client(), DAY_1)
+
+    check_age(source, archive, date(2026, 1, 23))
+    assert fetch(source, archive, httpx.Client(), DAY_2) == "unchanged"
+    with pytest.raises(NothingNew, match="20260102"):
+        check_age(source, archive, date(2026, 1, 24))
