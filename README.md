@@ -64,7 +64,7 @@ The `data` parts run in Databricks Free Edition. The guides of [stage 2](docs/st
 | Part | Commands |
 | --- | --- |
 | `services/agent-api` | `uv sync`, then `uv run pytest` |
-| `services/evidence` | `uv sync`, then `uv run pytest` |
+| `services/evidence` | `uv sync`, then `uv run pytest` (needs Java 17 or newer, for Spark) |
 | `services/case-service` | `mvn verify` (needs Docker, because it starts a real database) |
 | `services/web` | `npm ci`, then `npm test` |
 | The public website | `npx playwright install firefox webkit`, `npm run demo`, then `npm run demo:e2e` in `services/web`. It visits the website with three browsers |
