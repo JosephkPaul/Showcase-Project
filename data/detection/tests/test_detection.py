@@ -9,7 +9,7 @@ from detection.context import with_open_investigation, with_vehicles_built
 from detection.flood import healthy, with_false_complaints
 from detection.history import CELL, VEHICLE, build_history
 from detection.model import examples, features, reasons, risk_model
-from detection.published import COLUMNS, scorecard
+from detection.published import COLUMNS, came_true, scorecard
 from detection.replay import candidates, evaluate, pick, replay
 from detection.scores import cautious_ratio, expected, fit_priors, surge
 from detection.today import final_model, warnings, weights
@@ -291,6 +291,11 @@ def test_a_published_list_is_judged_by_the_recalls_that_came_later():
     )
     [card] = scorecard(published, recalls).itertuples(index=False)
     assert tuple(card) == (november, 3, 1, date(2027, 12, 1))
+    assert came_true(published, recalls).model.tolist() == ["RIGHT"]
+    # A second recall of the same warning changes nothing, and without any recall there is a zero.
+    twice = pd.concat([recalls, recalls.head(1).assign(model_year=2026)])
+    assert scorecard(published, twice).followed_by_recall.tolist() == [1]
+    assert scorecard(published, recalls.iloc[1:]).followed_by_recall.tolist() == [0]
 
 
 def test_promises_compare_what_was_said_with_what_happened():
