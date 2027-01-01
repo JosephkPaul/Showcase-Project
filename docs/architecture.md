@@ -49,4 +49,4 @@ A border is a place where we stop trusting what comes in.
 | [Agents draft, people decide](decisions/0019-agents-draft-people-decide.md) | Speed |
 | [A release that can go back](decisions/0022-a-release-that-can-go-back.md) | Tables may only get additions, and each release takes longer |
 
-What can go wrong, and what we do about it, is in the [list of risks](risks.md). All [decision records](decisions/) have the options that we did not choose, and the sources.
+What can go wrong, and what we do about it, is in the [list of risks](risks.md). [The same system on AWS](on-aws.md) is a plan: what would move, what it would cost, and what would have gone wrong. All [decision records](decisions/) have the options that we did not choose, and the sources.

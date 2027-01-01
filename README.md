@@ -93,5 +93,6 @@ GitHub runs all of these on every push, and it reads our own code like an attack
 - [Stage 5: agents that investigate](docs/stage-5-agents.md)
 - [Stage 6: from a warning to a decision](docs/stage-6-product.md)
 - [Stage 7: releases, monitoring and failures](docs/stage-7-operations.md)
+- [The same system on AWS](docs/on-aws.md): a plan, with prices
 - [Incident review: the frozen database](docs/incidents/2026-12-30-frozen-database.md)
 - [Decision records](docs/decisions/), with the reasons and sources for each choice

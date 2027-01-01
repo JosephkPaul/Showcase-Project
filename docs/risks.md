@@ -28,14 +28,15 @@ The first part follows the [OWASP list for language models, edition 2026](https:
 | The database dies or freezes | Short time limits, an alarm, a [review of the last case](incidents/2026-12-30-frozen-database.md), and a copy every night that is [used on every push](decisions/0033-a-backup-that-was-used.md) | There is only one, and its copy lies in the same computer. Up to one day is lost |
 | The free workspace stops | The demonstration runs without it. This happened on December 30, 2026, when the free amount of a day was used up | New warnings and live investigations have to wait |
 | A model pauses | After 25 seconds and one more try, another model takes over | The guard has no stand-in. Without it, there is no investigation |
+| A model is switched off for good | The [exam](decisions/0032-every-claim-needs-a-source.md), the attacks and the 90 warnings are ready, so we can find out within a day which model takes its place | Databricks gives [30 or 90 days](https://docs.databricks.com/aws/en/machine-learning/retired-models-policy) of notice. AWS [switches off our guard](on-aws.md#what-would-have-gone-wrong) in March 2027 |
 | The world changes | New complaints can be loaded every week. The schedule is paused in this demonstration. Each published list is kept, and the website counts how many warnings came true ([decision 34](decisions/0034-a-test-that-everybody-can-watch.md)) | It takes 12 months until a list can be judged |
 
 ## Risks for people
 
 These are the ones that code cannot solve.
 
-- **An innocent maker looks guilty.** The system says "worth a look" and never "defective". It shows doubts next to the evidence, and no percentage, because ours was [no better than a coin](decisions/0017-fixed-steps-and-no-verdict.md).
-- **A real danger is missed.** Of the recalls that drivers could have noticed, the model caught 15% with 20 warnings a month. So this list must never replace the other work of an agency.
+- **An innocent maker looks guilty.** This does not hit all of them alike: [only 6% of the warnings about Nissan were right](stage-3-detection.md#where-it-is-wrong), and 28% of those about Tesla. So the system says "worth a look" and never "defective". It shows doubts next to the evidence, and no percentage, because ours was [no better than a coin](decisions/0017-fixed-steps-and-no-verdict.md).
+- **A real danger is missed.** Of the recalls that drivers could have noticed, the model caught 15% with 20 warnings a month. One in five of the missed ones had hardly any complaints in the year before, so no model of this kind could see it. This list must never replace the other work of an agency.
 - **The person stops thinking.** After a hundred good drafts, everybody clicks "open" without reading. The page asks for a reason in the person's own words. For real use, somebody should mix in drafts with a known mistake and count how many are noticed.
 
 ## Who is responsible for what
