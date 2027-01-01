@@ -30,7 +30,7 @@ We also let a model learn only what the agency itself opened or pushed for, inst
 
 The model asks "what looks like past recalls?". A person asks "is this worth my time?". Two facts answer that in seconds.
 
-- **Vehicles built.** The Honda Odyssey of 2026 has 5.8 complaints about its engine for every 10,000 vehicles built, and 0.55 would be usual for its age. 48 complaints alone say little.
+- **Vehicles built.** The Honda Odyssey of 2026 has 5.8 complaints about its engine for every 10,000 vehicles built, and 0.56 would be usual for its age. 48 complaints alone say little.
 - **An open investigation.** The agency already looks at 6 of the first 20 warnings of November 2026. For a maker or a fleet, that is good to know. For the agency, it means that the list points to the right places, and that these six are old news.
 
 ## We had said that this number does not exist
