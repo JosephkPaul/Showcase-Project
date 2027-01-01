@@ -48,22 +48,24 @@ This needs no account, because eight real investigations are recorded in the pro
 
 | Part | Technology | Job |
 | --- | --- | --- |
-| `services/web` | React, TypeScript, nginx | The investigator's page: warnings, live steps, marked quotes, decision |
-| `services/case-service` | Java, Spring Boot, Spring Security, Flyway | Cases, roles, decisions, and an audit trail that can only grow |
-| `services/agent-api` | Python, FastAPI, LangGraph, LangChain | Investigates a warning: finds planted instructions, drafts a case, looks up every quote, and lists the recalls that two models call the same failure |
-| `services/evidence` | Python, Model Context Protocol (MCP) | Offers the data as three tools that can only read, to our agents or to [your own assistant](docs/stage-5-agents.md#7-run-it-yourself) |
+| [`services/web`](services/web) | React, TypeScript, nginx | The investigator's page: warnings, live steps, marked quotes, decision |
+| [`services/case-service`](services/case-service) | Java, Spring Boot, Spring Security, Flyway | Cases, roles, decisions, and an audit trail that can only grow |
+| [`services/agent-api`](services/agent-api) | Python, FastAPI, LangGraph, LangChain | Investigates a warning: finds planted instructions, drafts a case, looks up every quote, and lists the recalls that two models call the same failure |
+| [`services/evidence`](services/evidence) | Python, Model Context Protocol (MCP) | Offers the data as three tools that can only read, to our agents or to [your own assistant](docs/stage-5-agents.md#7-run-it-yourself) |
 | `postgres` | PostgreSQL, pgvector | Cases, and the search for similar ones. The same tables work in Lakebase, the PostgreSQL inside Databricks |
 | `raw-archive` | SeaweedFS (S3 API) | Local S3 storage for original files |
-| `deploy/recall-radar` | Kubernetes, Helm | Two copies of each service, releases without a pause, network rules, a nightly backup, and the way back when a release fails |
-| `deploy/monitoring` | OpenTelemetry, Grafana, Prometheus, Tempo, Loki | One dashboard, one trace through all services, the price of each investigation, three alarms |
-| `data/fetcher` | Python | Downloads NHTSA files and keeps every original |
-| `data/pipeline` | Databricks, PySpark, Auto Loader, Delta Lake | Turns the files into clean tables |
-| `data/part_reader` | scikit-learn, PyTorch, MLflow, Model Serving | Reads a complaint and names the vehicle part |
-| `data/detection` | scikit-learn, MLflow, Unity Catalog | Ranks vehicle parts by how likely a recall is, and tests this on past years |
-| `data/search` | Databricks AI Search, open embedding models, MLflow | Finds past recalls: a language model rewrites the question, then a search by words and by meaning, tested on real questions |
-| `data/dashboard` | Databricks AI/BI dashboard | Shows the warnings, and complaints before each recall |
+| [`deploy/recall-radar`](deploy/recall-radar) | Kubernetes, Helm | Two copies of each service, releases without a pause, network rules, a nightly backup, and the way back when a release fails |
+| [`deploy/monitoring`](deploy/monitoring) | OpenTelemetry, Grafana, Prometheus, Tempo, Loki | One dashboard, one trace through all services, the price of each investigation, three alarms |
+| [`data/fetcher`](data/fetcher) | Python | Downloads NHTSA files and keeps every original |
+| [`data/pipeline`](data/pipeline) | Databricks, PySpark, Auto Loader, Delta Lake | Turns the files into clean tables |
+| [`data/part_reader`](data/part_reader) | scikit-learn, PyTorch, MLflow, Model Serving | Reads a complaint and names the vehicle part |
+| [`data/detection`](data/detection) | scikit-learn, MLflow, Unity Catalog | Ranks vehicle parts by how likely a recall is, and tests this on past years |
+| [`data/search`](data/search) | Databricks AI Search, open embedding models, MLflow | Finds past recalls: a language model rewrites the question, then a search by words and by meaning, tested on real questions |
+| [`data/dashboard`](data/dashboard) | Databricks AI/BI dashboard | Shows the warnings, and complaints before each recall |
 
 The `data` parts run in Databricks Free Edition. The guides of [stage 2](docs/stage-2-data.md), [stage 3](docs/stage-3-detection.md), [stage 4](docs/stage-4-retrieval.md) and [stage 5](docs/stage-5-agents.md) show how to run them.
+
+**Six files show how the code is written,** and each has fewer than 200 lines: how [daily files become current tables](data/pipeline/src/transformations/silver.py), how we [go back in time](data/detection/detection/replay.py) without seeing the future, the [steps of the agents](services/agent-api/investigate/graph.py), the [rules for a case](services/case-service/src/main/java/dev/recallradar/cases/Cases.java), the [page that shows a draft](services/web/src/DraftView.tsx), and a program that [breaks the running system on purpose](deploy/rehearse.py).
 
 ## Test it
 
