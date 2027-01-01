@@ -23,6 +23,30 @@ always there is none. Then the list is empty."""
 WRITE = """Write the case for the investigator. Use only what is shown above. Copy quotes letter \
 by letter, and never shorten them with "..."."""
 
+PROVE = """Drivers wrote these complaints:
+{complaints}
+
+A colleague summed them up in this sentence:
+{failure}
+
+Cut the sentence into its claims: which component, how it fails, why, and what happens then. For \
+every claim, name one complaint that says it, in the same or in other words. Name none if the \
+colleague added the claim, such as a cause or a component that no driver mentions.
+
+The colleague also gives reasons why this may not be a safety defect, each with words of drivers:
+{doubts}
+
+Do these words really show the reason? Be strict, because most such reasons are guesses."""
+
+SHORTEN = """This sentence sums up what drivers report:
+{failure}
+
+None of these drivers says this:
+{claims}
+
+Write the sentence again without these claims. It must stay one complete and correct sentence \
+that says what fails. Keep the rest as it is, and add nothing."""
+
 COMPARE = """Drivers describe this failure:
 {failure}
 
@@ -47,10 +71,14 @@ def harmless(text: str) -> str:
     return text.replace("<", "(").replace(">", ")")
 
 
-def shown(texts: dict[str, str]) -> str:
-    return "\n".join(
-        f'<complaint id="{key}">{harmless(text)}</complaint>' for key, text in texts.items()
-    )
+def shown(texts: dict[str, str], facts: dict[str, dict] | None = None) -> str:
+    """Our own database checked the facts, so they stand outside the text of the stranger."""
+
+    def tag(key: str) -> str:
+        known = [(name, value) for name, value in (facts or {}).get(key, {}).items() if value]
+        return " ".join([f'complaint id="{key}"', *[f'{name}="{value}"' for name, value in known]])
+
+    return "\n".join(f"<{tag(key)}>{harmless(text)}</complaint>" for key, text in texts.items())
 
 
 def warning(evidence, counts: dict) -> str:
@@ -65,13 +93,31 @@ def findings(evidence, counts: dict, reports: list[str]) -> str:
     """All that was found, in a fixed order."""
     parts = [
         warning(evidence, counts),
-        f"What drivers wrote:\n{shown(evidence.complaints)}",
+        f"What drivers wrote:\n{shown(evidence.complaints, evidence.facts)}",
     ]
     if evidence.recalls:
         listed = json.dumps(list(evidence.recalls.values()))
         parts.append(f"Past recalls that the search found:\n{listed}")
     parts += [f"Report of the {name}:\n{text}" for name, text in reports]
     return "\n\n".join(parts)
+
+
+def proof(case, evidence) -> str:
+    """The second model sees only the complaints that the draft quotes."""
+    texts = {q.complaint_id: evidence.complaints[q.complaint_id] for q in case.evidence}
+    doubts = [
+        f"{number}. {doubt.reason}: " + " / ".join(f"'{harmless(q.words)}'" for q in doubt.quotes)
+        for number, doubt in enumerate(case.doubts, 1)
+    ]
+    return PROVE.format(
+        complaints=shown(texts), failure=case.failure, doubts="\n".join(doubts) or "(none)"
+    )
+
+
+def shorter(case) -> str:
+    """Without the texts of strangers, because the sentence and the list are enough."""
+    claims = "\n".join(f"- {words}" for words in case.unsaid)
+    return SHORTEN.format(failure=case.failure, claims=claims)
 
 
 def comparison(failure: str, recalls: dict[str, dict], note: str = "") -> str:

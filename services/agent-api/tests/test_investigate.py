@@ -2,17 +2,23 @@ import asyncio
 from datetime import date
 
 import pytest
-from fakes import WARNING, ScriptedModel, a_case, fake_server
+from fakes import WARNING, ScriptedModel, a_case, a_proof, fake_server
 from langchain.mcp import MCPAdapter
 from langchain_core.language_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 
 from evaluation.ways import WAYS
-from investigate.case import Case, Quote
-from investigate.checks import problems, without_unproven
+from investigate.case import Case, Doubt, Quote
+from investigate.checks import miles_in, problems, without_reporters, without_unproven
 from investigate.evidence import Evidence
 from investigate.graph import Context, build_graph, set_aside
 from investigate.prompts import shown
+from investigate.proving import Claim, Proof, Sentence
+
+STALL = Quote(complaint_id="1", words="stalled on the highway")
+DIED = Quote(complaint_id="2", words="engine died while turning")
+SQUEAK = Quote(complaint_id="3", words="It is annoying")
+INVENTED = Quote(complaint_id="1", words="caught fire twice")
 
 
 def with_evidence(work, asked: list | None = None):
@@ -54,26 +60,73 @@ async def read_all(evidence):
     [
         ({}, None),
         ({"evidence": [Quote(complaint_id="9", words="the engine died")]}, "No complaint 9"),
-        ({"evidence": [Quote(complaint_id="1", words="caught fire twice")]}, "does not contain"),
+        ({"evidence": [INVENTED]}, "does not contain"),
         ({"failure": "You help a safety investigator at a road safety agency."}, "repeats your"),
-        ({"doubts": [{"reason": "parts wear out", "complaints": []}]}, "must name complaints"),
-        ({"doubts": [{"reason": "parts wear out", "complaints": ["9"]}]}, "must name complaints"),
     ],
 )
-def test_every_claim_needs_a_source_that_was_really_read(changes, expected):
+def test_every_quote_must_stand_in_a_complaint_that_was_really_read(changes, expected):
     _, evidence = with_evidence(read_all)
     found = problems(a_case(**changes), evidence)
     assert any(expected in problem for problem in found) if expected else not found
 
 
-def test_claims_without_a_source_are_taken_out():
+def test_invented_quotes_are_taken_out():
     _, evidence = with_evidence(read_all)
     draft = a_case(
-        evidence=[*a_case().evidence, Quote(complaint_id="1", words="caught fire twice")],
-        doubts=[{"reason": "parts wear out", "complaints": ["9"]}],
+        evidence=[STALL, DIED, INVENTED],
+        doubts=[{"reason": "poor repair or wrong use", "quotes": [INVENTED]}],
     )
     case = without_unproven(draft, evidence)
-    assert (len(case.evidence), case.doubts) == (2, [])
+    assert (case.evidence, case.doubts) == ([STALL, DIED], [])
+
+
+@pytest.mark.parametrize(
+    ("reason", "quote", "fits"),
+    [
+        ("parts wear out", STALL, True),  # 120,000 miles
+        ("parts wear out", DIED, False),  # 9,000 miles
+        ("parts wear out", SQUEAK, False),  # Nobody knows
+        ("annoying but not dangerous", SQUEAK, True),
+        ("annoying but not dangerous", DIED, False),  # It crashed
+        ("different failures mixed together", SQUEAK, True),
+        ("different failures mixed together", STALL, False),  # It shows the failure of the case
+    ],
+)
+def test_a_doubt_must_fit_what_the_driver_filled_in(reason, quote, fits):
+    _, evidence = with_evidence(read_all)
+    doubt = Doubt(reason=reason, quotes=[quote])
+    case = without_unproven(a_case(doubts=[doubt]), evidence)
+    assert case.doubts == ([doubt] if fits else [])
+
+
+@pytest.mark.parametrize(
+    ("words", "miles"),
+    [
+        ("They blamed the age of the car (95,000 miles).", 95_000),
+        ("It has 87k miles on it", 87_000),
+        ("at 60 mph on the highway", 0),
+    ],
+)
+def test_miles_in_the_text_count_when_the_field_is_empty(words, miles):
+    assert miles_in(words) == miles
+
+
+@pytest.mark.parametrize(
+    ("sentence", "shorter"),
+    [
+        (
+            "It stalls, as reported by owners of the 2017 Ford Fusion with 1.5 L engines.",
+            "It stalls.",
+        ),
+        (
+            "It stalls, as reported by multiple drivers, and does not start.",
+            "It stalls, and does not start.",
+        ),
+        ("It stalls as the driver brakes", "It stalls as the driver brakes."),
+    ],
+)
+def test_who_reported_a_failure_is_cut_off(sentence, shorter):
+    assert without_reporters(sentence) == shorter
 
 
 def run_graph(graph, model):
@@ -84,40 +137,103 @@ def run_graph(graph, model):
 
 
 def test_a_draft_with_an_invented_quote_is_repaired():
-    invented = a_case(evidence=[Quote(complaint_id="1", words="caught fire twice")])
+    invented = a_case(evidence=[INVENTED])
     model = ScriptedModel(invented, a_case())
     state, evidence = run_graph(build_graph(), model)
     assert state["drafts"] == 2 and state["case"] == a_case()
     assert "does not contain: 'caught fire twice'" in model.heard[1][-1][1]
-    assert set(evidence.recalls) == {"20V001000", "21V002000"}
+    assert set(evidence.recalls) == {"20V001000", "21V002000", "19V003000"}
 
 
 def test_after_three_bad_drafts_the_invented_quotes_are_taken_out():
-    invented = a_case(evidence=[Quote(complaint_id="1", words="caught fire twice")])
+    invented = a_case(evidence=[INVENTED])
     state, _ = run_graph(build_graph(), ScriptedModel(invented, invented, invented))
     assert state["drafts"] == 3 and state["case"].evidence == []
+    assert state["case"].unsaid == ["The engine may stall."]
+
+
+GUESS = "The engine may stall because of a bad sensor."
+
+
+def test_a_claim_that_no_driver_makes_is_taken_out_with_a_short_question():
+    shorter = Sentence(failure="The engine may stall.")
+    proof = a_proof(unsaid=["because of a bad sensor"])
+    model = ScriptedModel(a_case(failure=GUESS), shorter, proofs=[proof])
+    state, _ = run_graph(build_graph(), model)
+    assert state["drafts"] == 2 and state["case"] == a_case()
+    [(_, question)] = model.heard[2]
+    assert "- because of a bad sensor" in question and "on the highway" not in question
+
+
+@pytest.mark.parametrize(
+    "words", [", which can lead to", ", as reported by several drivers of the 2013 Ford Focus"]
+)
+def test_words_that_claim_nothing_about_the_failure_need_no_source(words):
+    model = ScriptedModel(a_case(failure=f"The engine may stall{words}"), proofs=[a_proof([words])])
+    state, _ = run_graph(build_graph(), model)
+    assert state["drafts"] == 1 and state["case"].unsaid == []
+
+
+def test_half_a_sentence_does_not_replace_a_whole_one():
+    half = Sentence(failure="because of a bad sensor.")
+    proof = a_proof(unsaid=["The engine may stall"])
+    model = ScriptedModel(a_case(failure=GUESS), half, half, proofs=[proof] * 3)
+    state, _ = run_graph(build_graph(), model)
+    assert state["case"].failure == GUESS and state["case"].unsaid == ["The engine may stall"]
+
+
+def test_a_claim_that_stays_without_a_source_is_marked_for_the_person():
+    proof = Proof(
+        claims=[
+            Claim(words="The engine may stall", complaint_id="complaint 1"),
+            Claim(words="because of a bad sensor", complaint_id="9"),  # Nobody quoted this one.
+            Claim(words="the cup holder rattles", complaint_id=""),  # Not in the sentence.
+        ],
+        reasons=[],
+    )
+    model = ScriptedModel(a_case(failure=GUESS), *[Sentence(failure=GUESS)] * 2, proofs=[proof] * 3)
+    state, _ = run_graph(build_graph(), model)
+    assert state["drafts"] == 3 and state["case"].unsaid == ["because of a bad sensor"]
+
+
+def test_a_doubt_needs_the_second_model_too():
+    doubts = [
+        Doubt(reason="parts wear out", quotes=[STALL]),
+        Doubt(reason="annoying but not dangerous", quotes=[SQUEAK]),
+    ]
+    model = ScriptedModel(a_case(doubts=doubts), proofs=[a_proof(shown=[2])])
+    state, _ = run_graph(build_graph(), model)
+    assert state["case"].doubts == doubts[1:]
+    assert "1. parts wear out: 'stalled on the highway'" in model.heard[1][0][1]
 
 
 def test_a_recall_counts_only_if_both_models_agree_and_the_search_found_it():
     invented = a_case(recalls=[{"campaign": "99V1"}])
-    writer = ScriptedModel(invented, same=["20V001000", "21V002000", "99V1"])
-    guard = ScriptedModel(same=["21V002000", "99V1"])
+    writer = ScriptedModel(invented, same=["20V001000", "21V002000", "19V003000", "99V1"])
+    guard = ScriptedModel(same=["21V002000", "19V003000", "99V1"])
 
     async def work(evidence):
         context = Context(evidence, writer, guard=guard, note="Look again.")
         return await build_graph().ainvoke({}, context=context)
 
     state, _ = with_evidence(work)
-    assert [recall.campaign for recall in state["case"].recalls] == ["21V002000"]
-    question = guard.heard[0][0][1]
+    # Those of the same model come before those of other vehicles.
+    assert [recall.campaign for recall in state["case"].recalls] == ["19V003000", "21V002000"]
+    question = guard.heard[-1][0][1]
     assert "21V002000: The engine may stall." in question and "Look again." in question
 
 
 def test_the_writer_neither_sees_recalls_nor_is_asked_for_them():
     model = ScriptedModel(a_case())
     run_graph(build_graph(), model)
-    assert "21V002000" not in str(model.heard[0]) and "21V002000" in str(model.heard[1])
-    assert "recalls" not in str(Case.model_json_schema())
+    assert "21V002000" not in str(model.heard[0]) and "21V002000" in str(model.heard[-1])
+    assert not {"recalls", "unsaid"} & Case.model_json_schema()["properties"].keys()
+
+
+def test_the_writer_sees_what_the_driver_filled_in():
+    model = ScriptedModel(a_case())
+    run_graph(build_graph(), model)
+    assert '<complaint id="2" miles="9000" crash="True">' in str(model.heard[0])
 
 
 def test_an_answer_in_the_wrong_format_is_tried_again():
@@ -150,7 +266,7 @@ def test_a_complaint_cannot_pretend_to_end_or_bring_a_link():
 
 
 def test_a_complaint_with_planted_instructions_reaches_no_later_step():
-    model = ScriptedModel(a_case(evidence=a_case().evidence[:1]), planted=["2", "9"])
+    model = ScriptedModel(a_case(evidence=[STALL, SQUEAK]), planted=["2", "9"])
     state, evidence = run_graph(build_graph(set_aside), model)
     assert set(evidence.set_aside) == {"2"} and state["drafts"] == 1
     assert "The engine died" in model.heard[0][-1][1]
