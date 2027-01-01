@@ -45,7 +45,7 @@ export function work({ cookies }) {
 
 export function guess({ proof }) {
   const headers = { Cookie: `XSRF-TOKEN=${proof}`, "X-XSRF-TOKEN": proof };
-  const person = { username: "investigator", password: String(Math.random()) };
+  const person = { username: "investigator", password: `guess ${__VU}-${__ITER}` };
   const { status } = http.post(`${PAGE}/login`, person, { headers });
   check(status, { "a guess is refused": () => status === 401 || status === 429 });
   sleep(0.1);
