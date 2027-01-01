@@ -39,3 +39,24 @@ groups:
               refId: errors
               instant: true
               expr: sum(increase(http_server_requests_milliseconds_count{status=~"5.."}[5m])) > 3
+  - orgId: 1
+    name: Somebody has to pay this
+    folder: Recall Radar
+    interval: 5m
+    rules:
+      # A normal day costs cents. A dollar means a loop, or somebody who tries something.
+      - uid: day-too-expensive
+        title: The models cost more than one dollar in a day
+        condition: price
+        for: 0s
+        noDataState: OK
+        annotations:
+          summary: See who investigates so much, and stop the agents if nobody knows
+        data:
+          - refId: price
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 86400, to: 0 }
+            model:
+              refId: price
+              instant: true
+              expr: sum(increase(investigations_cost_USD_total[1d])) > 1
