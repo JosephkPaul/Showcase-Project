@@ -122,8 +122,8 @@ Open <http://localhost:3000> and sign in as `investigator` with the password `lo
 
 **A good demonstration takes three minutes:**
 
-1. Open the **2026 Honda Odyssey, engine**, and click **Let the agents investigate**. Explain the steps while they appear.
-2. Show a marked quote, then the past recall of another maker with the same failure.
+1. Open the **2026 GMC Sierra 1500, engine**, and click **Let the agents investigate**. Explain the steps while they appear.
+2. Show a marked quote, then the first past recall. GM itself recalled older years of this truck for the same failure, and the 2026 model is not part of that recall.
 3. Write a reason and click **Open an investigation**. Show the new line in the audit trail.
 4. Open the **2026 Honda Pilot, steering**, and let the agents investigate. Scroll to the text that was set aside, and tell the story of the attack.
 5. In the same case, read the last quote: the steering wheel became stiff, on a highway. The sentence above speaks only of a clicking noise, because most drivers hear one. Every quote is real and every claim has a source, and still the most dangerous line is easy to overlook. That is why a person decides.
