@@ -30,6 +30,7 @@ def ways_to_rank(history: History, start: int) -> dict[str, Score]:
         ),
         "surge": lambda h, m: surge(h, m, priors.past),
         "trees": learned(trees()),
+        "simpler": learned(risk_model(weigh_parts=False)),
         "model": learned(risk_model()),
     }
 

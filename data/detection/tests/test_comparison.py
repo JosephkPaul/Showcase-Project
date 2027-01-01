@@ -14,7 +14,7 @@ from detection.compare import (
     summarize,
     ways_to_rank,
 )
-from detection.errors import overlooked, results_by
+from detection.errors import overlooked, results_by, results_by_year
 from detection.flood import NUMBERS, fooled
 from detection.history import build_history
 from detection.replay import evaluate, replay
@@ -68,12 +68,12 @@ def test_every_way_gets_the_same_months_and_the_same_number_of_warnings(world):
     assert (alerts.groupby(["way", "year", "month"]).size() == 2).all()
     results = summarize(alerts, history).set_index(["way", "year"])
     assert sorted(results.index.unique("way")) == [
-        *["chance", "count", "growth", "model", "ratio", "surge", "trees"]
+        *["chance", "count", "growth", "model", "ratio", "simpler", "surge", "trees"]
     ]
     assert results.alerts.unique().tolist() == [2 * 12]
     # A jump comes before every recall here, so whoever looks for jumps must win.
     right = results.precision.groupby("way").mean()
-    for way in ("growth", "surge", "trees", "model"):
+    for way in ("growth", "surge", "trees", "simpler", "model"):
         assert right[way] > 2 * right["chance"], way
 
 
@@ -108,6 +108,26 @@ def test_each_make_gets_its_own_result(world):
     # With 37 warnings, the lead over the others is real. Eleven warnings are too few to say so.
     lead = table["right, against the others"]
     assert 0 < lead.low["EVEN"] < lead.high["EVEN"] and np.isnan(lead.low["ODD"])
+
+
+def test_each_year_shows_its_largest_parts():
+    parts = ["AIR BAGS"] * 3 + ["BRAKES"] * 2 + ["SEATS", "TIRES"]
+    history = build_history(*tables([row for part in parts for row in steady("A", part)]))
+    place = history.cells.reset_index().set_index("component_group")["index"]
+    alerts = pd.DataFrame(
+        {
+            "cell": place[parts].to_numpy(),
+            "year": [2020, 2020, 2021, 2020, 2021, 2021, 2021],
+            "months_to_recall": [1, 13, 12, np.inf, 3, np.inf, 2],
+            "way": "model",
+        }
+    )
+    table = results_by_year(pd.concat([alerts, alerts.assign(way="count")]), history, most=2)
+    assert table["size"].fillna(0).loc[2020].to_dict() == {"AIR BAGS": 2, "BRAKES": 1, "others": 0}
+    assert table["size"].loc[2021].to_dict() == {"AIR BAGS": 1, "BRAKES": 1, "others": 2}
+    # A recall after 13 months came too late.
+    assert table["mean"].loc[2020, ["AIR BAGS", "BRAKES"]].tolist() == [0.5, 0]
+    assert table["mean"].loc[2021].tolist() == [1, 1, 0.5]
 
 
 def test_a_year_ends_when_its_answers_end(world):

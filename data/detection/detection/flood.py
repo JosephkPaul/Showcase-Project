@@ -40,7 +40,7 @@ def fooled(history: History, year: int, per_month: int = 20) -> pd.DataFrame:
         others[cells] = False
         for number in NUMBERS:
             now = with_false_complaints(history, cells, month, number)
-            for way in ("surge", "model"):
+            for way in ("surge", "model", "simpler"):
                 score = ways[way](now, month)
                 last_place = np.sort(score[others])[-per_month]
                 listed = candidates(now, month)[cells] & (score[cells] > last_place)

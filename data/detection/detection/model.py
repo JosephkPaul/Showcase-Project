@@ -89,19 +89,20 @@ def examples(history: History, months: range, priors: Priors) -> tuple[pd.DataFr
     return pd.concat(rows, ignore_index=True), np.concatenate(answers)
 
 
-def risk_model() -> Pipeline:
-    """One weight per number. It beat the trees in the replay, and each weight can be explained."""
+def risk_model(weigh_parts: bool = True) -> Pipeline:
+    """One weight per number. It beat the trees in the replay, and each weight can be explained.
+
+    Each part has a weight too. Without these, the model is simpler, and it did better on the years
+    that we use to choose. The year 2026 will decide between the two (decision 36).
+    """
+    numbers = make_pipeline(
+        FunctionTransformer(np.log1p, feature_names_out="one-to-one"), StandardScaler()
+    )
+    columns = [(numbers, list(NUMBERS))]
+    if weigh_parts:
+        columns.append((OneHotEncoder(handle_unknown="ignore", sparse_output=False), ["part"]))
     return make_pipeline(
-        make_column_transformer(
-            (
-                make_pipeline(
-                    FunctionTransformer(np.log1p, feature_names_out="one-to-one"), StandardScaler()
-                ),
-                list(NUMBERS),
-            ),
-            (OneHotEncoder(handle_unknown="ignore", sparse_output=False), ["part"]),
-        ),
-        LogisticRegression(alpha=10, max_iter=1000),
+        make_column_transformer(*columns), LogisticRegression(alpha=10, max_iter=1000)
     )
 
 

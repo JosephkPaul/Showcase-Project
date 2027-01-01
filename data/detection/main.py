@@ -41,7 +41,7 @@ def log_replay(history, alerts, options):
             with mlflow.start_run(run_name=way, nested=True):
                 mlflow.log_metrics(row.dropna().to_dict())
         for measure, rows in outcomes(alerts, history).items():
-            for other in ("count", "surge", "trees"):
+            for other in ("count", "surge", "trees", "simpler"):
                 low, high = interval(rows, history, "model", other)
                 print(f"{measure}, model minus {other}: {low:+.3f} to {high:+.3f}")
                 name = f"{measure}_more_than_{other}"
