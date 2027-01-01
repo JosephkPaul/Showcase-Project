@@ -14,7 +14,7 @@ from detection.compare import (
     summarize,
     ways_to_rank,
 )
-from detection.errors import by_make, overlooked
+from detection.errors import overlooked, results_by
 from detection.flood import NUMBERS, fooled
 from detection.history import build_history
 from detection.replay import evaluate, replay
@@ -100,11 +100,14 @@ def test_each_make_gets_its_own_result(world):
         return rows.assign(make=np.where(rows.model.str[1:].astype(int) % 2, "ODD", "EVEN"))
 
     history = build_history(*map(with_makes, world))
-    table = by_make(compare(history, [2021], per_month=2), history)
+    table = results_by("make", compare(history, [2021], per_month=4), history)
     # Only the even ones are ever recalled, seven of them in this year.
-    assert table["right"]["size"].sum() == 24
+    assert table["right"]["size"].sum() == 48
     assert table["right"]["mean"]["ODD"] == 0 < table["right"]["mean"]["EVEN"]
     assert table["caught"]["size"].dropna().to_dict() == {"EVEN": 7}
+    # With 37 warnings, the lead over the others is real. Eleven warnings are too few to say so.
+    lead = table["right, against the others"]
+    assert 0 < lead.low["EVEN"] < lead.high["EVEN"] and np.isnan(lead.low["ODD"])
 
 
 def test_a_year_ends_when_its_answers_end(world):

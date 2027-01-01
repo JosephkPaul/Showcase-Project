@@ -5,22 +5,31 @@ from functools import cache
 import numpy as np
 import pandas as pd
 
-from detection.compare import outcomes
+from detection.compare import interval, outcomes
 from detection.history import CELL, MODEL_PART, History
 from detection.model import HORIZON
 from detection.replay import REACH, candidates
 
 
-def by_make(alerts: pd.DataFrame, history: History) -> pd.DataFrame:
-    """Does our model accuse some makes too often, or overlook others?"""
+def results_by(column: str, alerts: pd.DataFrame, history: History) -> pd.DataFrame:
+    """Is our model equally good for every make, or for every part?
+
+    Groups with 30 warnings or more are also compared with all others: how much more or less often
+    were they right (95% range)?
+    """
+    names = history.cells[column].to_numpy()
     found = outcomes(alerts[alerts.way == "model"], history)
-    shares = {
-        measure: rows.groupby(history.cells.make.to_numpy()[rows.cell]).success.agg(
-            ["size", "mean"]
-        )
+    tables = {
+        measure: rows.groupby(names[rows.cell]).success.agg(["size", "mean"])
         for measure, rows in found.items()
     }
-    return pd.concat(shares, axis=1).sort_values(("right", "size"), ascending=False)
+    warnings, ranges = found["right"], {}
+    for name, size in tables["right"]["size"].items():
+        if size >= 30:
+            sides = np.where(names[warnings.cell] == name, "this", "others")
+            ranges[name] = interval(warnings.assign(way=sides), history, "this", "others")
+    tables["right, against the others"] = pd.DataFrame(ranges, index=["low", "high"]).T
+    return pd.concat(tables, axis=1).sort_values(("right", "size"), ascending=False)
 
 
 def overlooked(alerts: pd.DataFrame, history: History) -> pd.DataFrame:
