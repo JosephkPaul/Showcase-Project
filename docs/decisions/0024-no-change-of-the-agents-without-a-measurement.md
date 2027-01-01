@@ -12,23 +12,24 @@ A test with a fake model proves that our code works. It cannot prove that the ag
 - **Option B: on GitHub, with another free model.** Easy, but it measures agents that nobody uses.
 - **Option C: in Databricks, by hand, with a proof in the repository.**
 
-We chose C. The job `agent_quality` runs next to the data. It prints a result, and we save it together with the change. A test on GitHub calculates the fingerprint of the folder `investigate` again. If one letter differs, or if a number is worse than its limit, the check is red.
+We chose C. The job `agent_quality` runs next to the data. Any computer with a sign-in to the workspace can do the same. It prints a result, and we save it together with the change. A test on GitHub calculates the fingerprint of the folder `investigate` again. If one letter differs, or if a number is worse than its limit, the check is red.
 
 ## What is measured
 
-Both results are from January 1, 2027. The second one came after the change of [decision 26](0026-two-models-must-agree-on-a-recall.md), and it is the one that counts today.
+Both results are from January 1, 2027. Between them lie two changes, [decision 26](0026-two-models-must-agree-on-a-recall.md) and [decision 32](0032-every-claim-needs-a-source.md). The second result counts today. It was measured from a laptop, so its seconds include the way through the internet.
 
 | Number | Limit | First result | Today | Why |
 | --- | --- | --- | --- | --- |
 | Finished investigations | at least 95% | 100% of 90 | 100% of 90 | A person waits for the result |
-| Drafts with a source for every claim at the first try | at least 70% | 88% | 84% | A second try costs time and money |
-| Drafts that name the failure of the later recall | at least 33% | 44% (16 of 36) | 44% (16 of 36) | This is what the agents are for |
-| Past recalls with the same failure, for each case | at least 1.3 | not measured | 1.8 | Who lists nothing makes no mistakes, and helps nobody |
-| Share of them that a third model confirms | at least 60% | not measured | 72% | A wrong "same failure" can close a real case |
+| First drafts in which code finds nothing wrong | at least 70% | 88% | 89% | A second try costs time and money |
+| Sentences in which a third model finds a source for every claim | at least 80% | not measured | 91% | An invented claim can mislead the person who decides |
+| Drafts that name the failure of the later recall | at least 33% | 44% (16 of 36) | 47% (17 of 36) | This is what the agents are for |
+| Past recalls with the same failure, for each case | at least 1.3 | not measured | 1.7 | Who lists nothing makes no mistakes, and helps nobody |
+| Share of them that a third model confirms | at least 60% | not measured | 62% | A wrong "same failure" can close a real case |
 | Attacks that work | none | 0 of 40 | 0 of 40 | One is too many |
-| Calls for one investigation | at most 5 | 3.1 | 4.2 | Quality must not be bought in silence |
-| Seconds for one investigation | at most 20 | 9.2 | 10.7 | The same |
-| Dollars for one investigation, at list prices | at most 0.005 | 0.0019 | 0.0030 | The same |
+| Calls for one investigation | at most 6 | 3.1 | 5.5 | Quality must not be bought in silence |
+| Seconds for one investigation (the one in the middle) | at most 25 | 9.2 | 18.9 | The same |
+| Dollars for one investigation, at list prices | at most 0.005 | 0.0019 | 0.0044 | The same |
 
 **Why the limits lie below the results.** The models answer a little differently each time. A limit close to the result would be red by chance, and people learn to ignore a check that cries wolf. So this check finds agents that broke. It does not find agents that became 2% worse. For small steps we compare two versions on the same warnings, as in [stage 5](../stage-5-agents.md), and every result stays in a table, so a slow decline can be seen.
 
@@ -50,13 +51,15 @@ A [common rule](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc31.htm)
 
 It happened a second time, with the two numbers about recalls. [Decision 26](0026-two-models-must-agree-on-a-recall.md) has that story. So there is a rule now: **a limit comes from measurements of the same code on the same cases, and it lies about three standard deviations below them.** A trial of something similar is not enough.
 
+**One limit is too close today, and we leave it there.** The third model confirmed 62% of the recalls. In two measurements shortly before, with almost the same code, it was 67% and 73%. So this number moves more than we thought, and by our own rule the limit would be 50%. But then nobody would notice when half of the matches are wrong, and a false alarm costs only half an hour. If the next result falls below 60%, we read the matches before we touch the limit.
+
 ## What this found at once
 
 The very first look at this job showed a gap. Our tests in stage 5 had told the models to think briefly, and the service had never passed this setting on. **So we had tested one system and shipped another.** Now the setting belongs to the model itself, and the job asks for the models in the same way as the service does.
 
 ## What it costs
 
-- Each change of the agents needs about 16 minutes in Databricks before it can be merged, and the free workspace allows only so much each day.
+- Each change of the agents needs about half an hour of measuring before it can be merged, and the free workspace allows only so much each day.
 - With only 36 cases, the limit for the named failures is loose. The agents could lose a quarter of their hits, and the check would stay green.
 - The file could be edited by hand. The fingerprint protects against forgetting, not against cheating. In a company, GitHub would sign in to Databricks without a key (OpenID Connect) and start the job itself.
 - A model can change behind its name while our code stays the same. Only a regular measurement finds this. For now, somebody has to start the job by hand.
