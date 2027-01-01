@@ -22,6 +22,28 @@ export function About() {
           <strong>Decide.</strong> Your reason goes into the audit trail.
         </li>
       </ol>
+      <h2>Does it work?</h2>
+      <dl>
+        <div>
+          <dt>Warnings that came true</dt>
+          <dd>1 in 8</dd>
+        </div>
+        <div>
+          <dt>With a random pick</dt>
+          <dd>1 in 29</dd>
+        </div>
+        <div>
+          <dt>Attacks that worked</dt>
+          <dd>0 of 160</dd>
+        </div>
+      </dl>
+      <p>
+        A warning came true when the maker recalled this part within 12 months. We replayed 2015 to
+        2018, four years that nobody had looked at, and wrote the plan down first. A formula with one
+        line did <a href={`${CODE}/blob/main/docs/decisions/0028-a-second-final-test.md`}>almost as well</a>{" "}
+        as our model. For the attacks, we hid orders to the agents{" "}
+        <a href={`${CODE}/blob/main/docs/decisions/0018-assume-the-model-obeys-the-wrong-person.md`}>in complaints</a>.
+      </p>
       <p className="quiet">
         This demonstration runs in your browser. Nothing you write leaves it. The whole system has
         four services, a database and a Databricks workspace:{" "}
