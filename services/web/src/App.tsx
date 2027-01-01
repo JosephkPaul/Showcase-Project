@@ -3,6 +3,11 @@ import { allCases, type Case, Problem, signIn, signOut, whoAmI } from "./api";
 import { CaseList } from "./CaseList";
 import { CasePage } from "./CasePage";
 
+const SIGN_IN_PROBLEMS: Record<number, string> = {
+  401: "Name or password is wrong",
+  429: "Too many tries. Please wait a few seconds",
+};
+
 function SignIn({ onDone }: { onDone: () => void }) {
   const [problem, setProblem] = useState("");
 
@@ -13,8 +18,8 @@ function SignIn({ onDone }: { onDone: () => void }) {
       await signIn(String(fields.get("name")), String(fields.get("password")));
       onDone();
     } catch (error) {
-      const wrong = error instanceof Problem && error.status === 401;
-      setProblem(wrong ? "Name or password is wrong" : "The case service does not answer");
+      const status = error instanceof Problem ? error.status : 0;
+      setProblem(SIGN_IN_PROBLEMS[status] ?? "The case service does not answer");
     }
   }
 
