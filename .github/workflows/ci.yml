@@ -91,6 +91,10 @@ jobs:
           for file in 0*.md; do
             grep --quiet "($file)" README.md || { echo "$file is missing"; exit 1; }
           done
+      # The website counts in public how many of these warnings come true. So no list may change.
+      - name: The published lists are the same as on their first day
+        working-directory: data/published
+        run: sha256sum *.json | diff SHA256SUMS -
 
   security:
     runs-on: ubuntu-latest

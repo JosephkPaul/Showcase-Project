@@ -18,7 +18,7 @@ We chose C.
 
 ## How it works
 
-- `data/published/2026-11.json` holds the list. Git shows every change of a file with its date. Somebody could forge the date of a change, but not the date of the tests that GitHub ran on it.
+- `data/published/2026-11.json` holds the list. Git shows every change of a file with its date. Somebody could forge the date of a change, but not the date of the tests that GitHub ran on it. And on every push, GitHub compares the list with its checksum, so nobody changes it by mistake.
 - `data/scorecard.py` loads the public recall file and uses the same rules as Databricks. That takes ten seconds on a machine of GitHub. A recall counts if it is the first one for this part, and if the agency got it in the 12 months after the month of the list.
 - If the agency does not answer, the website keeps the last number. If not one of our vehicles is in the file, the program stops, because then the names have changed, and it would count zero forever.
 
