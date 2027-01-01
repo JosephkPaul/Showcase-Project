@@ -1,12 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
-
-/** What would stop a person who uses a screen reader or only a keyboard, as far as a program can
- * see it: missing names, weak colours, headings out of order. */
-async function barriers(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  return violations.map(({ help, nodes }) => `${help}: ${nodes[0].html}`);
-}
+import { expect, test } from "@playwright/test";
+import { barriers } from "./barriers";
 
 test("from a warning to a decision that anyone can check later", async ({ page }) => {
   const blocked: string[] = [];
