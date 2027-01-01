@@ -48,6 +48,24 @@ The third line looked different at first: **5 of 11 investigations failed.** Sec
 
 On every push, 200 people load the list and open cases at the same time, while a stranger guesses passwords as fast as possible. On one computer with four processors, 95 of 100 clicks took at most 17 milliseconds. With 1,000 people it was 79 milliseconds. With 2,000, one click in three failed, because nginx ran out of connections. We need perhaps ten people, so we did not add copies that start automatically. [Decision 35](decisions/0035-a-limit-at-the-door.md) has the numbers.
 
+### Would our tests notice a mistake?
+
+"All tests are green" says little if they look at the wrong things. So we broke our own code on purpose, too. The program [mutmut](https://mutmut.readthedocs.io) made small mistakes, one at a time: 12 months became 13, or a condition was turned around. After each mistake, all tests ran. It cannot do that with the rules for cases, because most of them are SQL and settings. For them we chose [52 mistakes by hand](../services/case-service/mistakes.py), such as "agents may decide".
+
+| What we changed | Mistakes | Noticed at first | Noticed now |
+| --- | --- | --- | --- |
+| The agents | 1,036 | 80% | 88% |
+| The ranking of the warnings | 1,631 | 69% | 91% |
+| The rules for cases and the audit trail | 52 | 35% | 100% |
+
+**The code was right everywhere, but in some important places nobody would have noticed a change.** Agents could have replaced a draft while a person reads it. A decided case could have been decided again. The first complaint of each list could have skipped the search for planted instructions. No test looked at the comparison that says how good the model is, or at the questions that the agents ask the data. There are 45 new tests now.
+
+Do not read too much into the 100%. We chose those 52 mistakes ourselves and wrote the new tests with the list in our hands. It only says that nothing on the list is open.
+
+For the other two we do not want 100%. Most of the mistakes that are left change a word in a message, or the number from which a lottery starts. A test for each of them would only make every later change harder. At Google, such mistakes would have shown the missing test for [70% of the important bugs](https://arxiv.org/abs/2103.07189) before they happened.
+
+To repeat it, use the command in the `pyproject.toml` of `services/agent-api` or `data/detection` (five minutes), or `python mistakes.py` in `services/case-service` (25 minutes).
+
 ## 3. The agents may only change with a measurement
 
 An ordinary test cannot see whether agents are still good. We tried it: we shortened three prompts, as somebody might do to save money. **All 43 tests stayed green.**
