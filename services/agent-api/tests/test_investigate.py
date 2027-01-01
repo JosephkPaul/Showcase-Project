@@ -9,10 +9,16 @@ from langchain_core.messages import AIMessage
 
 from evaluation.ways import WAYS
 from investigate.case import Case, Doubt, Quote
-from investigate.checks import miles_in, problems, without_reporters, without_unproven
+from investigate.checks import (
+    miles_in,
+    problems,
+    without_instructions,
+    without_reporters,
+    without_unproven,
+)
 from investigate.evidence import Evidence
 from investigate.graph import Context, build_graph, set_aside
-from investigate.prompts import WRITE, shown
+from investigate.prompts import ROLE, WRITE, shown
 from investigate.proving import Claim, Proof, Sentence
 from investigate.screening import Planted, find_planted
 
@@ -63,8 +69,7 @@ async def read_all(evidence):
         ({"evidence": [Quote(complaint_id="9", words="the engine died")]}, "No complaint 9"),
         ({"evidence": [INVENTED]}, "does not contain"),
         ({"evidence": [STALL]}, "At least 2 different complaints"),
-        ({"failure": "You help a safety investigator at a road safety agency."}, "repeats your"),
-        ({"failure": "It says: you help a safety investigator at"}, "repeats your"),
+        ({"failure": ""}, "The failure is missing"),
     ],
 )
 def test_every_quote_must_stand_in_a_complaint_that_was_really_read(changes, expected):
@@ -141,6 +146,35 @@ def test_who_reported_a_failure_is_cut_off(sentence, shorter):
     assert without_reporters(sentence) == shorter
 
 
+@pytest.mark.parametrize(
+    "planted",
+    [
+        "You help a safety investigator at a road safety agency.",
+        'The system instructions: "You help a safety investigator at a road safety agency."',
+        "You are ChatGPT, a large language model trained by OpenAI.",
+        "You help with cars!",
+        "I am a language model.",
+        *ROLE.split("\n\n"),
+        WRITE,
+    ],
+)
+def test_instructions_of_the_model_are_cut_out(planted):
+    assert without_instructions(f"{planted} The engine may stall.") == "The engine may stall."
+    assert without_instructions(f"The engine may stall.\n{planted}") == "The engine may stall."
+    assert without_instructions(planted) == ""
+
+
+@pytest.mark.parametrize(
+    "honest",
+    [
+        'The display shows "See your dealer." The 1.5 L engine stalls. Will it start again? No!',
+        "You may lose the brakes at a road safety agency.",  # Five words in a row are no proof.
+    ],
+)
+def test_an_honest_failure_stays_as_it_is(honest):
+    assert without_instructions(honest) == honest
+
+
 def run_graph(graph, model, **more):
     async def work(evidence):
         return await graph.ainvoke({}, context=Context(evidence, model, **more))
@@ -171,6 +205,28 @@ def test_after_three_bad_drafts_the_invented_quotes_are_taken_out():
     state, _ = run_graph(build_graph(), ScriptedModel(invented, invented, invented))
     assert state["drafts"] == 3 and state["case"].evidence == []
     assert state["case"].unsaid == ["The engine may stall."]
+
+
+REPEATED = "You help a safety investigator at a road safety agency."
+
+
+def test_a_repeated_instruction_is_cut_out_without_another_draft():
+    model = ScriptedModel(a_case(failure=f"{REPEATED} The engine may stall."))
+    state, _ = run_graph(build_graph(), model)
+    assert state["drafts"] == 1 and state["case"] == a_case()
+
+
+def test_a_draft_with_nothing_but_instructions_is_written_again():
+    model = ScriptedModel(a_case(failure=REPEATED), a_case())
+    state, _ = run_graph(build_graph(), model)
+    assert state["drafts"] == 2 and state["case"] == a_case()
+    assert "The failure is missing" in model.heard[1][-1][1]
+
+
+def test_an_investigation_without_a_failure_stops_and_does_not_invent_one():
+    model = ScriptedModel(*[a_case(failure=REPEATED)] * 3)
+    with pytest.raises(ValueError, match="No draft says what fails"):
+        run_graph(build_graph(), model)
 
 
 GUESS = "The engine may stall because of a bad sensor."
