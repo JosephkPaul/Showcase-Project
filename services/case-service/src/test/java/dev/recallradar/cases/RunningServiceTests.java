@@ -12,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.util.LinkedMultiValueMap;
@@ -57,19 +58,40 @@ class RunningServiceTests {
 
     @Test
     void everyCopyOfTheServiceKnowsWhoIsSignedIn() {
-        var proof = cookie(browser().get().uri("/api/session").exchange().expectStatus().isUnauthorized(), "XSRF-TOKEN");
+        var proof = proof();
         assertThat(sessions()).as("a stranger must not be able to fill the table").isZero();
 
-        var form = new LinkedMultiValueMap<>(Map.of(
-                "username", List.of("investigator"), "password", List.of("for-tests")));
-        var session = cookie(browser().post().uri("/api/login").body(form)
-                .cookie("XSRF-TOKEN", proof).header("X-XSRF-TOKEN", proof)
-                .exchange().expectStatus().isNoContent(), "SESSION");
+        var session = signIn(proof);
         assertThat(sessions()).as("in the table that all copies share").isEqualTo(1);
         browser().get().uri("/api/session").cookie("SESSION", session).exchange().expectStatus().isOk();
 
         jdbc.update("DELETE FROM spring_session");
         browser().get().uri("/api/session").cookie("SESSION", session).exchange().expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void afterTheSignOutNobodyCanUseTheCookie() {
+        var proof = proof();
+        var session = signIn(proof);
+        // Spring would like to send a browser to another page, and we have none.
+        browser().post().uri("/api/logout").cookie("SESSION", session).accept(MediaType.TEXT_HTML)
+                .cookie("XSRF-TOKEN", proof).header("X-XSRF-TOKEN", proof)
+                .exchange().expectStatus().isNoContent();
+        browser().get().uri("/api/session").cookie("SESSION", session).exchange().expectStatus().isUnauthorized();
+        assertThat(sessions()).isZero();
+    }
+
+    /** What another website cannot know. */
+    private String proof() {
+        return cookie(browser().get().uri("/api/session").exchange().expectStatus().isUnauthorized(), "XSRF-TOKEN");
+    }
+
+    private String signIn(String proof) {
+        var form = new LinkedMultiValueMap<>(Map.of(
+                "username", List.of("investigator"), "password", List.of("for-tests")));
+        return cookie(browser().post().uri("/api/login").body(form)
+                .cookie("XSRF-TOKEN", proof).header("X-XSRF-TOKEN", proof)
+                .exchange().expectStatus().isNoContent(), "SESSION");
     }
 
     private RestTestClient browser() {
