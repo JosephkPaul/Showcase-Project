@@ -20,5 +20,6 @@ ENV FASTEMBED_CACHE_PATH=/srv/model HF_HUB_OFFLINE=1
 USER nobody
 EXPOSE 8000
 # Monitoring is off until someone sets the OTEL_ variables, as deploy/monitoring.yml does.
-ENV OTEL_SDK_DISABLED=true
+# It looks for its sender even when it is off, and we install only the one for HTTP.
+ENV OTEL_SDK_DISABLED=true OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 CMD ["opentelemetry-instrument", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

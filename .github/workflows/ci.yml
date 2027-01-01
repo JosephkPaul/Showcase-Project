@@ -103,6 +103,15 @@ jobs:
             tee /tmp/traces | grep -q '/api/investigations/' || (cat /tmp/traces; exit 1)
           curl -fsS "$grafana/dashboards/uid/recall-radar" | grep -q "Price of one investigation"
           curl -fsS "$grafana/v1/provisioning/alert-rules" | grep -q "investigations-fail"
+      # Most people start the system without the monitoring, so the lines above would not see this.
+      - name: Without the monitoring, the services start without an error
+        run: |
+          for part in agent-api evidence; do
+            docker compose --file docker-compose.yml --profile live run --rm --no-deps "$part" \
+              opentelemetry-instrument python -c "print('started')" 2>&1 | tee /tmp/start
+            grep -q started /tmp/start
+            if grep -i error /tmp/start; then exit 1; fi
+          done
       - if: failure()
         run: docker compose --profile live logs
 
