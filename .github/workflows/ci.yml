@@ -77,8 +77,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # The engine of Safari needs 187 packages of the operating system, and their server is often
+      # slow. In this image, all of them are ready.
       - name: Open the public website in Chrome, Firefox and the engine of Safari
-        run: npx playwright install --with-deps firefox webkit && npm run demo && npm run demo:e2e
+        run: |
+          npm run demo
+          version=$(node -p 'require("@playwright/test/package.json").version')
+          docker run --rm --network none --ipc host --volume .:/page --workdir /page \
+            "mcr.microsoft.com/playwright:v$version-noble" npm run demo:e2e
 
   documents:
     runs-on: ubuntu-latest
