@@ -12,6 +12,8 @@ test("has the 20 warnings of the real system", async () => {
   expect(cases.map((one) => one.place)).toEqual(Array.from({ length: 20 }, (_, at) => at + 1));
   expect(cases[2]).toMatchObject({ make: "HONDA", model: "ODYSSEY", last_3_months: 40 });
   expect(cases[2].reasons[0]).toBe("how new the vehicle is");
+  expect(cases[2].context).toMatchObject({ investigation: "EA26007", model_years: [2023, 2024, 2025, 2026] });
+  expect(cases[4].context.built).toBeUndefined();
 });
 
 test("a visitor investigates and decides without any server", async () => {

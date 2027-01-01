@@ -67,7 +67,9 @@ class CaseServiceApplicationTests {
     private long newCase(String model, int place) {
         jdbc.update("""
                 INSERT INTO warnings VALUES ('TESLA', ?, 2026, 'BACK OVER PREVENTION', '2026-11-01',
-                    ?, 0.7, '["how new the vehicle is"]', 17, 31, 19, 0, 1)""", model, place);
+                    ?, 0.7, '["how new the vehicle is"]', 17, 31, 19, 0, 1, '[2025, 2026]',
+                    250000, '2026-06-30', 0.1, 'PE26001', '2026-10-01', 'The image is lost')""",
+                model, place);
         warnings.run();
         return jdbc.queryForObject("SELECT id FROM cases WHERE model = ?", Long.class, model);
     }
@@ -197,6 +199,48 @@ class CaseServiceApplicationTests {
                 .andExpect(jsonPath("$.about.last_3_months").value(25))
                 .andExpect(jsonPath("$.about.status").value("DRAFTED"))
                 .andExpect(jsonPath("$.events.length()").value(2));
+    }
+
+    @Test
+    void aWarningBelongsToTheCaseThatCoversItsModelYear() throws Exception {
+        // Nobody has worked on the case yet, so it follows the newer warning.
+        jdbc.update("UPDATE warnings SET month = '2026-12-01', model_year = 2025, last_3_months = 25");
+        warnings.run();
+        read(id)
+                .andExpect(jsonPath("$.about.model_year").value(2025))
+                .andExpect(jsonPath("$.about.last_3_months").value(25));
+
+        // Now there is a draft about 2025. The case stays as the person has seen it.
+        draft(id, 0, AGENTS);
+        jdbc.update("UPDATE warnings SET month = '2027-01-01', model_year = 2026, last_3_months = 40");
+        warnings.run();
+        read(id)
+                .andExpect(jsonPath("$.about.model_year").value(2025))
+                .andExpect(jsonPath("$.about.last_3_months").value(25));
+        assertThat(cases()).isEqualTo(1);
+
+        // The case does not cover 2028, so that is something new.
+        jdbc.update("UPDATE warnings SET model_year = 2028, model_years = '[2027, 2028]'");
+        warnings.run();
+        assertThat(cases()).isEqualTo(2);
+    }
+
+    private int cases() {
+        return jdbc.queryForObject("SELECT count(*) FROM cases", Integer.class);
+    }
+
+    @Test
+    void aPersonSeesWhatIsKnownAboutTheWarning() throws Exception {
+        read(id)
+                .andExpect(jsonPath("$.about.context.model_years").value(contains(2025, 2026)))
+                .andExpect(jsonPath("$.about.context.built").value(250000))
+                .andExpect(jsonPath("$.about.context.investigation_opened").value("2026-10-01"));
+        // Often nothing is known. Then the page gets nothing, and no empty values.
+        jdbc.update("UPDATE warnings SET month = '2026-12-01', built = NULL, investigation = NULL");
+        warnings.run();
+        read(id)
+                .andExpect(jsonPath("$.about.context.built").doesNotExist())
+                .andExpect(jsonPath("$.about.context.investigation").doesNotExist());
     }
 
     @Test

@@ -25,6 +25,12 @@ export const vehicle = (about: Pick<Case, "make" | "model" | "model_year">) =>
 
 export const part = (words: string) => words[0] + words.slice(1).toLowerCase();
 
+/** A warning can cover more model years than the one that it is named after: "also 2024, 2025". */
+export function otherYears({ model_year, context }: Pick<Case, "model_year" | "context">): string {
+  const others = (context.model_years ?? []).filter((year) => year !== model_year);
+  return others.length ? `also ${others.join(", ")}` : "";
+}
+
 const date = (day: string, form: Intl.DateTimeFormatOptions) =>
   new Date(`${day}T12:00`).toLocaleDateString("en", form);
 

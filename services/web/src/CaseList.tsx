@@ -1,5 +1,5 @@
 import type { Case } from "./api";
-import { month, part, STATUS, vehicle } from "./words";
+import { month, otherYears, part, STATUS, vehicle } from "./words";
 
 export function CaseList({ cases, open }: { cases: Case[]; open: number | null }) {
   if (!cases.length) return <p className="quiet">There are no warnings yet.</p>;
@@ -16,6 +16,8 @@ export function CaseList({ cases, open }: { cases: Case[]; open: number | null }
               <span>
                 <strong>{vehicle(one)}</strong>
                 <span>{part(one.part)}</span>
+                <small>{otherYears(one)}</small>
+                {one.context.investigation && <small>The agency is already looking at it</small>}
               </span>
               <span className="count">
                 {one.last_3_months}

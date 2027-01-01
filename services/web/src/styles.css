@@ -15,10 +15,9 @@
 body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.55 "Hanken Grotesk Variable", system-ui, sans-serif; }
 a { color: inherit; text-underline-offset: 3px; }
 h1 { font-size: clamp(30px, 4vw, 44px); font-weight: 500; line-height: 1.05; margin: 0; }
-h2, h3, h4 { font-weight: 600; line-height: 1.25; }
-h2 { font-size: 20px; margin: 0; }
-h3 { font-size: 22px; margin: 0 0 12px; }
-h4 { font-size: 16px; margin: 32px 0 8px; }
+h2, h3 { font-weight: 600; line-height: 1.25; }
+h2 { font-size: 22px; margin: 0 0 12px; }
+h3 { font-size: 16px; margin: 32px 0 8px; }
 ol, ul { margin: 0; padding: 0; list-style: none; }
 figure { margin: 0; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -42,12 +41,15 @@ header :focus-visible { outline-color: var(--ground); }
 .workspace { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 28px 0 48px; background: var(--concrete); }
 nav h2, nav p { margin: 0; padding: 0 24px; }
+nav h2 { font-size: 20px; }
 nav ol { margin-top: 16px; }
 nav a { display: grid; grid-template-columns: 28px minmax(0, 1fr) 84px 104px; gap: 12px; align-items: start; padding: 12px 24px; border-top: 1px solid var(--line); text-decoration: none; }
 nav a:hover { background: var(--line); }
 nav a[aria-current] { background: var(--ground); }
 nav strong, nav strong + span { display: block; font-weight: 600; }
 nav strong + span, .place { font-weight: 400; color: var(--quiet); }
+small { font-size: 14px; color: var(--quiet); }
+nav small { display: block; }
 .count { font-variant-numeric: tabular-nums; }
 .count i { display: block; height: 6px; background: var(--ink); }
 .status { font-size: 14px; color: var(--quiet); }
@@ -59,6 +61,8 @@ article section, article form { margin-top: 40px; }
 .back { display: none; }
 .part { margin: 6px 0 24px; font-size: 20px; }
 .part .status { margin-left: 8px; }
+.part small { display: block; }
+.known { padding: 12px 14px; border-left: 3px solid var(--ink); background: var(--concrete); }
 .hint { max-width: 420px; margin-top: 12vh; color: var(--quiet); }
 dl { display: flex; flex-wrap: wrap; gap: 20px 36px; margin: 0; }
 dt { font-size: 14px; color: var(--quiet); }

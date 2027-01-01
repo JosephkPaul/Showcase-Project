@@ -40,13 +40,13 @@ public class Cases {
 
     @Transactional(readOnly = true)
     public List<Case> all() {
-        return db.sql("SELECT * FROM cases ORDER BY month DESC, place").query(Cases::read).list();
+        return db.sql("SELECT * FROM cases ORDER BY month DESC, place").query(this::read).list();
     }
 
     @Transactional(readOnly = true)
     public CaseDetails one(long id) {
         Case found = db.sql("SELECT * FROM cases WHERE id = ?").param(id)
-                .query(Cases::read).optional().orElseThrow(NotFound::new);
+                .query(this::read).optional().orElseThrow(NotFound::new);
         JsonNode content = db.sql("SELECT content FROM drafts WHERE case_id = ? AND number = ?")
                 .params(id, found.draft()).query(String.class).optional()
                 .map(json::readTree).orElse(null);
@@ -106,7 +106,7 @@ public class Cases {
                 .query(Similar.class).list();
     }
 
-    private static Case read(ResultSet row, int number) throws SQLException {
+    private Case read(ResultSet row, int number) throws SQLException {
         return new Case(
                 row.getLong("id"), row.getString("make"), row.getString("model"),
                 row.getInt("model_year"), row.getString("part"),
@@ -114,6 +114,7 @@ public class Cases {
                 row.getDouble("score"), List.of((String[]) row.getArray("reasons").getArray()),
                 row.getInt("last_3_months"), row.getInt("last_12_months"),
                 row.getInt("crashes"), row.getInt("fires"), row.getInt("injured"),
-                Status.valueOf(row.getString("status")), row.getInt("draft"));
+                Status.valueOf(row.getString("status")), row.getInt("draft"),
+                json.readTree(row.getString("context")));
     }
 }

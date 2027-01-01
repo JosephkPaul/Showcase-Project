@@ -19,18 +19,30 @@ const AFTER: Record<Decision, Status> = { OPEN: "OPENED", CLOSE: "CLOSED", SEND_
 const SPEED = 2;
 const SIMILAR = 0.88;
 
-/** One row of the SQL file for each warning. */
+/** One row of the SQL file for each warning. The last columns are the context of a case. */
 function warnings(): Case[] {
   const columns = sql.match(/INTO warnings \(([^)]*)\)/)![1].split(",").map((name) => name.trim());
-  const values = [...sql.split("VALUES")[1].matchAll(/'((?:[^']|'')*)'|[\d.]+/g)].map(
-    ([whole, text]) => text?.replaceAll("''", "'") ?? Number(whole),
+  const values = [...sql.split("VALUES")[1].matchAll(/'((?:[^']|'')*)'|NULL|[\d.]+/g)].map(
+    ([whole, text]) => text?.replaceAll("''", "'") ?? (whole === "NULL" ? undefined : Number(whole)),
   );
   return Array.from({ length: values.length / columns.length }, (_, row) => {
     const one = Object.fromEntries(
       columns.map((name, at) => [name, values[row * columns.length + at]]),
     ) as Record<string, string & number>;
-    const reasons = JSON.parse(one.reasons) as string[];
-    return { ...one, id: one.place, part: one.component_group, reasons, status: "NEW", draft: 0 };
+    const { component_group, reasons, model_years, built, built_until, usual } = one;
+    const { investigation, investigation_opened, investigation_subject } = one;
+    return {
+      ...one,
+      id: one.place,
+      part: component_group,
+      reasons: JSON.parse(reasons) as string[],
+      status: "NEW",
+      draft: 0,
+      context: {
+        model_years: JSON.parse(model_years) as number[],
+        ...{ built, built_until, usual, investigation, investigation_opened, investigation_subject },
+      },
+    };
   }) as unknown as Case[];
 }
 

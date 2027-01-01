@@ -1,7 +1,35 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { type Decision, decide, type Details, investigate, oneCase, type Problem } from "./api";
+import {
+  type Case, type Decision, decide, type Details, investigate, oneCase, type Problem,
+} from "./api";
 import { DraftView } from "./DraftView";
-import { ACTION, moment, part, STATUS, vehicle } from "./words";
+import { ACTION, day, moment, month, otherYears, part, STATUS, vehicle } from "./words";
+
+/** What others already know. It says nothing about what the drivers wrote. */
+function Context({ last_12_months, context }: Case) {
+  const { built, built_until, usual, investigation, investigation_opened } = context;
+  const rounded = (rate: number) => rate.toLocaleString("en", { maximumSignificantDigits: 2 });
+  return (
+    <>
+      {built && (
+        <p>
+          That is <strong>{rounded((last_12_months / built) * 10_000)}</strong> complaints in 12
+          months for every 10,000 vehicles built. For this part, {rounded(usual!)} is usual for
+          vehicles of the same model year.{" "}
+          <span className="quiet">
+            The makers reported {built.toLocaleString("en")} vehicles until {month(built_until!)}.
+          </span>
+        </p>
+      )}
+      {investigation && (
+        <p className="known">
+          <strong>The agency is already investigating this.</strong> {investigation}, open since{" "}
+          {day(investigation_opened!)}: {context.investigation_subject}
+        </p>
+      )}
+    </>
+  );
+}
 
 function Investigate({ id, again, onDone }: { id: number; again: boolean; onDone: () => void }) {
   const [steps, setSteps] = useState<string[]>([]);
@@ -57,7 +85,7 @@ function Decide({ details, onDone }: { details: Details; onDone: (after: Details
 
   return (
     <form className="decide" onSubmit={submit}>
-      <h3>Your decision about draft {details.about.draft}</h3>
+      <h2>Your decision about draft {details.about.draft}</h2>
       <label>
         Why? This goes into the audit trail.
         <textarea name="note" rows={3} maxLength={2000} required />
@@ -75,7 +103,7 @@ function Decide({ details, onDone }: { details: Details; onDone: (after: Details
 function Trail({ events }: Pick<Details, "events">) {
   return (
     <section>
-      <h3>Audit trail</h3>
+      <h2>Audit trail</h2>
       <ol className="trail">
         {events.map((event) => (
           <li key={event.at + event.action}>
@@ -95,7 +123,7 @@ function Similar({ similar }: Pick<Details, "similar">) {
   if (!similar.length) return null;
   return (
     <section>
-      <h3>Similar failures that were already decided</h3>
+      <h2>Similar failures that were already decided</h2>
       <ul className="similar">
         {similar.map((one) => (
           <li key={one.id}>
@@ -132,6 +160,7 @@ export function CasePage({ id, onChange }: { id: number; onChange: () => void })
       <h1>{vehicle(about)}</h1>
       <p className="part">
         {part(about.part)} <span className={`status ${about.status}`}>{STATUS[about.status]}</span>
+        <small>{otherYears(about)}</small>
       </p>
       <dl>
         <div><dt>Complaints in 3 months</dt><dd>{about.last_3_months}</dd></div>
@@ -140,6 +169,7 @@ export function CasePage({ id, onChange }: { id: number; onChange: () => void })
         <div><dt>Fires</dt><dd>{about.fires}</dd></div>
         <div><dt>Injured people</dt><dd>{about.injured}</dd></div>
       </dl>
+      <Context {...about} />
       <p className="quiet">Place {about.place} on the list because of: {about.reasons.join(", ")}.</p>
 
       {(about.status === "NEW" || about.status === "SENT_BACK") && (

@@ -19,6 +19,20 @@ export interface Case {
   injured: number;
   status: Status;
   draft: number;
+  context: Context;
+}
+
+/** Facts for a person. They do not change the order of the list, and each one can be missing. */
+export interface Context {
+  /** All model years that this warning covers. The numbers are about `model_year`. */
+  model_years?: number[];
+  built?: number;
+  built_until?: string;
+  /** Complaints in 12 months for 10,000 vehicles, over all vehicles of this model year. */
+  usual?: number;
+  investigation?: string;
+  investigation_opened?: string;
+  investigation_subject?: string;
 }
 
 export interface Draft {
