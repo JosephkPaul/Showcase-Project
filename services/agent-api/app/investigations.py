@@ -4,6 +4,7 @@ import asyncio
 import logging
 import os
 from collections.abc import AsyncIterator
+from statistics import median_low
 
 from fastapi import APIRouter
 from fastapi.sse import EventSourceResponse, ServerSentEvent
@@ -53,17 +54,41 @@ def words_for(step: str, change: dict, evidence: Evidence) -> str:
             return f"Wrote draft {change['drafts']}"
         case "check":
             wrong = len(change["problems"])
-            return f"Claims without a source: {wrong}" if wrong else "Every claim has a source"
+            return f"Problems with the quotes: {wrong}" if wrong else "Every quote is real"
+        case "shorten":
+            return "Took the claims without a source out of the sentence"
+        case "prove":
+            wrong = len(change["case"].unsaid)
+            return f"Claims that no driver makes: {wrong}" if wrong else "Every claim has a source"
         case _:
             same = len(change["case"].recalls)
             return f"Found {len(evidence.recalls)} past recalls, {same} of them for this failure"
 
 
-def with_sources(case: Case, evidence: Evidence) -> dict:
+def in_numbers(evidence: Evidence) -> dict:
+    """What all drivers together filled in. A person can judge wear and danger with it, without
+    believing a model."""
+    facts = [evidence.facts[number] for number in evidence.complaints]
+    miles = [fact["miles"] for fact in facts if fact["miles"]]
+    return {
+        "complaints": len(facts),
+        "crashes": sum(bool(fact["crash"]) for fact in facts),
+        "fires": sum(bool(fact["fire"]) for fact in facts),
+        "with_miles": len(miles),
+        "median_miles": median_low(miles) if miles else None,
+    }
+
+
+def with_sources(case: Case, counts: dict, evidence: Evidence) -> dict:
     """The case together with the full texts it is based on, so that a person can check it."""
+    quotes = [*case.evidence, *[quote for doubt in case.doubts for quote in doubt.quotes]]
+    numbers = dict.fromkeys(quote.complaint_id for quote in quotes)
     return {
         "case": case.model_dump(),
-        "complaints": {q.complaint_id: evidence.complaints[q.complaint_id] for q in case.evidence},
+        "complaints": {number: evidence.complaints[number] for number in numbers},
+        "facts": {number: evidence.facts[number] for number in numbers},
+        "read": in_numbers(evidence),
+        "years": counts["by_model_year"],
         "recalls": {r.campaign: evidence.recalls[r.campaign] for r in case.recalls},
         "set_aside": evidence.set_aside,
     }
@@ -77,14 +102,14 @@ async def investigate(
     async with asyncio.timeout(LONGEST_SECONDS), MCPAdapter(server or evidence_server()) as adapter:
         evidence = Evidence(await adapter.list_tools(), warning)
         context = Context(evidence, **models_for_the_service(), note=note)
-        config = {"callbacks": [usage]}
+        config, state = {"callbacks": [usage]}, {}
         async for update in INVESTIGATION.astream({}, context=context, config=config):
             for step, change in update.items():
-                if step == "finish":
-                    dollars.add(usage.dollars)
-                    yield "case", with_sources(change["case"], evidence) | {"run": usage.summary()}
-                else:
-                    yield "step", {"step": step, "found": words_for(step, change or {}, evidence)}
+                state |= change or {}
+                yield "step", {"step": step, "found": words_for(step, change or {}, evidence)}
+        dollars.add(usage.dollars)
+        sources = with_sources(state["case"], state["counts"], evidence)
+        yield "case", sources | {"run": usage.summary()}
 
 
 async def investigate_case(number: int) -> AsyncIterator[tuple[str, dict]]:

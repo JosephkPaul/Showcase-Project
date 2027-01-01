@@ -6,7 +6,7 @@ from mcp import Client
 from mcp.types import TextContent
 
 from evidence.server import build_server
-from evidence.store import pattern, vehicle_word
+from evidence.store import DatabricksStore, pattern, vehicle_word
 
 VEHICLE = {"make": "FORD", "model": "FOCUS", "model_year": 2013}
 KNOWN = {"part": "ENGINE", "before": "2024-07-01"}
@@ -33,6 +33,10 @@ class FakeStore:
     def recalls(self, *asked):
         self.asked.append(asked)
         return [{"campaign": "24V001000", "reported": "2024-01-05", "parts": "ENGINE", "text": "x"}]
+
+    def other_years(self, *asked):
+        self.asked.append(asked)
+        return []
 
 
 def call(store, tool, **arguments):
@@ -62,9 +66,12 @@ def test_text_from_the_database_becomes_real_numbers_and_dates():
 
 def test_the_day_reaches_the_store_so_that_nothing_later_is_shown():
     store = FakeStore()
-    call(store, "find_recalls", **VEHICLE, before="2024-07-01", failure="The engine may stall.")
+    asked = {**VEHICLE, **KNOWN, "failure": "The engine may stall."}
+    call(store, "find_recalls", **asked)
     failure, *vehicle, before, where = store.asked[0]
     assert (failure, before, where) == ("The engine may stall.", date(2024, 7, 1), "this vehicle")
+    call(store, "find_recalls", **asked, where="same model, other years")
+    assert store.asked[1] == ("FORD", "FOCUS", 2013, "ENGINE", date(2024, 7, 1))
 
 
 @pytest.mark.parametrize("wrong", [{"limit": 500}, {"before": "tomorrow"}])
@@ -93,3 +100,14 @@ def test_search_words_cannot_change_the_pattern():
 
 def test_the_vehicle_word_is_the_one_in_the_index():
     assert vehicle_word("MERCEDES BENZ", "C-CLASS", 2015) == "2015_MERCEDES_BENZ_C_CLASS"
+
+
+def test_other_years_are_five_years_before_and_after_but_not_the_vehicle_itself():
+    class Store(DatabricksStore):
+        def query(self, statement, **values):
+            return values
+
+    asked = Store(None, "", None).other_years("RAM", "1500", 2020, "STEERING", date(2024, 7, 1))
+    others = asked["others"].split()
+    assert (others[0], others[-1], len(others)) == ("2015_RAM_1500", "2025_RAM_1500", 11)
+    assert asked["vehicle"] == "2020_RAM_1500" and asked["part"] == "STEERING"

@@ -5,6 +5,9 @@ from langchain_core.tools import StructuredTool
 
 from investigate.case import Warning
 
+# What the driver filled in besides the text.
+FACTS = ("received", "miles", "crash", "fire", "injured")
+
 
 class Evidence:
     """Ties the tools of the evidence server to one warning.
@@ -16,6 +19,7 @@ class Evidence:
     def __init__(self, tools: list[BaseTool], warning: Warning):
         self.warning = warning
         self.complaints: dict[str, str] = {}
+        self.facts: dict[str, dict] = {}
         self.recalls: dict[str, dict] = {}
         # Complaints with planted instructions. The person sees them, the language model does not.
         self.set_aside: dict[str, str] = {}
@@ -32,8 +36,10 @@ class Evidence:
             raise RuntimeError(f"{name}: {message.text}")
         found = message.artifact["structured_content"]
         for complaint in found.get("complaints", []):
-            if complaint["complaint_id"] not in self.set_aside:
-                self.complaints[complaint["complaint_id"]] = complaint["text"]
+            number = complaint["complaint_id"]
+            if number not in self.set_aside:
+                self.complaints[number] = complaint["text"]
+                self.facts[number] = {fact: complaint.get(fact) for fact in FACTS}
         for recall in found.get("recalls", []):
             where = arguments.get("where", "this vehicle")
             self.recalls[recall["campaign"]] = {**recall, "where": where}

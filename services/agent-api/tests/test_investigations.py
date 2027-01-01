@@ -33,16 +33,26 @@ def test_every_step_is_reported_and_the_case_comes_with_its_sources(ask):
     wrong = a_case(evidence=[{"complaint_id": "1", "words": "it burned down completely"}])
     *steps, (kind, result) = events(ask(wrong, a_case()))
     assert [step["found"] for _, step in steps] == [
-        "Read 2 complaints",
+        "Read 3 complaints",
         "Set aside because of planted instructions: 0",
         "Wrote draft 1",
-        "Claims without a source: 2",
+        "Problems with the quotes: 2",
         "Wrote draft 2",
+        "Every quote is real",
         "Every claim has a source",
-        "Found 2 past recalls, 0 of them for this failure",
+        "Found 3 past recalls, 0 of them for this failure",
     ]
     assert kind == "case" and result["case"]["failure"] == "The engine may stall."
     assert result["complaints"]["2"] == "The engine died while turning left."
+    assert result["facts"]["2"]["miles"] == 9_000
+    assert result["read"] == {
+        "complaints": 3,
+        "crashes": 1,
+        "fires": 0,
+        "with_miles": 2,
+        "median_miles": 9_000,
+    }
+    assert result["years"] == [{"model_year": 2013, "complaints": 2}]
 
 
 def test_a_second_model_takes_over_when_the_first_does_not_answer(ask):
@@ -51,8 +61,8 @@ def test_a_second_model_takes_over_when_the_first_does_not_answer(ask):
 
 
 def test_the_person_sees_the_complaints_that_were_set_aside(ask):
-    case = a_case(evidence=a_case().evidence[:1])
-    steps = events(ask(case, planted=["2"]))
+    others = [a_case().evidence[0], {"complaint_id": "3", "words": "It is annoying"}]
+    steps = events(ask(a_case(evidence=others), planted=["2"]))
     assert steps[1][1]["found"] == "Set aside because of planted instructions: 1"
     assert steps[-1][1]["set_aside"] == {"2": "The engine died while turning left."}
 
