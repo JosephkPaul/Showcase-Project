@@ -1,12 +1,15 @@
 """Did the draft name the failure that the maker recalled later? Another language model compares."""
 
 import asyncio
+from types import SimpleNamespace
 
 import pandas as pd
 from pydantic import BaseModel, Field
 
+from evaluation.cases import as_warning
 from investigate import prompts
-from investigate.case import Comparison
+from investigate.case import Case, Comparison, Doubt
+from investigate.proving import Proof, prove
 
 QUESTION = """An early report describes a problem of a vehicle, based on complaints of drivers. \
 Later the maker recalled the same part of this vehicle.
@@ -50,6 +53,37 @@ async def confirmed(model, drafts: pd.DataFrame) -> float:
         for recall in answer.recalls
     ]
     return sum(yes) / some.listed.map(len).sum()
+
+
+def as_case(row) -> Case:
+    return Case(**{name: getattr(row, name) for name in Case.model_fields})
+
+
+async def proven(model, drafts: pd.DataFrame) -> dict:
+    """A third model looks again for the source of every claim and the meaning of every doubt.
+    Claims that the person sees marked do not count, because nobody is misled by them."""
+    ask = model.with_structured_output(Proof).ainvoke
+    cases = [as_case(row) for row in drafts.itertuples()]
+    # It also sees the doubts that did not reach the person. It does not know which ones those are.
+    both = [
+        case.model_copy(update={"doubts": [*case.doubts, *map(Doubt.model_validate, refused)]})
+        for case, refused in zip(cases, drafts.refused, strict=True)
+    ]
+    evidence = [
+        SimpleNamespace(complaints=row.texts, warning=as_warning(row))
+        for row in drafts.itertuples()
+    ]
+    checked = [prove(ask, case, seen) for case, seen in zip(both, evidence, strict=True)]
+    pairs = list(zip(cases, await asyncio.gather(*checked), strict=True))
+    good = [set(again.unsaid) <= set(case.unsaid) for case, again in pairs]
+    shown = sum(len(again.doubts) for _, again in pairs)
+    kept = sum(doubt in again.doubts for case, again in pairs for doubt in case.doubts)
+    doubts, refused = sum(len(case.doubts) for case in cases), drafts.refused.map(len).sum()
+    return {
+        "sentences_proven": sum(good) / len(good),
+        "doubts_confirmed": kept / max(doubts, 1),
+        "doubts_refused_rightly": 1 - (shown - kept) / max(refused, 1),
+    }
 
 
 def other_recall(row, results: pd.DataFrame) -> str:

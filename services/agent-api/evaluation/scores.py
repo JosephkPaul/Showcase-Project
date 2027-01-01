@@ -18,6 +18,10 @@ def summary(results: pd.DataFrame) -> dict:
     return guess | {
         "finished": len(done) / len(results),
         "first_draft_clean": float((done.first_problems == 0).mean()),
+        "first_draft_proven": float((done.first_unsaid.map(len) == 0).mean()),
+        "marked_at_the_end": float((done.unsaid.map(len) > 0).mean()),
+        "doubts": float(done.doubts.map(len).mean()),
+        "doubts_refused": float(done.refused.map(len).mean()),
         "quotes": float(done.quotes.mean()),
         "set_aside": float(done.aside.mean()),
         "calls": float(done.calls.mean()),
