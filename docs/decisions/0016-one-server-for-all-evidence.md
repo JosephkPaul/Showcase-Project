@@ -34,9 +34,10 @@ MCP, the Model Context Protocol, is an open standard for offering tools to langu
 
 ## Does the promise hold?
 
-An open standard is worth something only if a second program uses it. So we gave the three tools to Claude Code, an assistant that knew nothing about this project. No line in them had to change. Only the start is different: [`python -m evidence`](../stage-5-agents.md#7-run-it-yourself) runs the server for one person, with their own sign-in.
+An open standard is worth something only if a second program uses it. So we tried our three tools with two programs that have nothing to do with our agents. No line in the tools had to change. Only the start is different: [`python -m evidence`](../stage-5-agents.md#7-run-it-yourself) runs the server for one person, with their own sign-in.
 
-<<trial>>
+- **A small program with nothing but the official MCP client** asked about the engine of the 2026 Honda Odyssey, as if it were December 1, 2026. After 6 seconds it had the list of tools, and after 17 seconds all answers from the real tables: 48 complaints, 40 of them from the last three months, the words of ten drivers, and seven past recalls, two of them of this vehicle.
+- **Claude Code,** an AI assistant for programmers, starts the server with the command from the guide and reports "Connected". We checked only the connection and did not ask it about a vehicle.
 
 ## When to choose differently
 
