@@ -210,4 +210,13 @@ This token is valid for one hour and is kept nowhere. Then open <http://localhos
 
 After about 20 seconds, the page shows every step and the finished case.
 
+**The same tools in your own assistant.** The evidence server is not only for our agents. Every program that speaks MCP can start it, and it uses the sign-in of your computer. For Claude Code, in `services/evidence`:
+
+```
+uv sync
+claude mcp add --env DATABRICKS_CONFIG_PROFILE=<your profile> --env DATABRICKS_WAREHOUSE_ID=<your warehouse> --transport stdio recall-radar -- uv run --directory "<full path of this folder>" python -m evidence
+```
+
+Two things are different from our agents. The assistant chooses the vehicle, the part and the day itself, so it can mix them up. And no guard reads the complaints first, although strangers wrote them. So do not let the assistant change anything on your computer while it works with these texts.
+
 **The tests** need neither an account nor a language model: `uv sync`, then `uv run pytest`, in `services/evidence` and `services/agent-api`. The questions to the tables run in a small Spark, so the first one needs Java 17 or newer.
