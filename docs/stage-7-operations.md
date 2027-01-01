@@ -8,7 +8,7 @@ This guide explains what happens after the code is written: how a new version re
 A change in Git
    |
    v
-GitHub: tests of each part
+GitHub: tests of each part ----- the agents changed? ---> a fresh measurement must be in the repository
    |
    v
 The whole system starts, twice: with Docker Compose, and on Kubernetes
@@ -41,23 +41,25 @@ Measured on December 30, 2026. Every push repeats it, and the numbers change a l
 
 The third line looked different at first: **5 of 11 investigations failed.** Section 5 tells that story.
 
-## 3. What ordinary tests cannot see
+## 3. The agents may only change with a measurement
 
 An ordinary test cannot see whether agents are still good. We tried it: we shortened three prompts, as somebody might do to save money. **All 43 tests stayed green.**
 
-So there is a job in Databricks that measures the agents exactly as the service runs them: 90 real warnings, 36 of them with a later recall, and 40 attacks. It prints a small result with a fingerprint of the code and says which limits are broken.
+So a job in Databricks measures the agents exactly as the service runs them: 90 real warnings, 36 of them with a later recall, and 40 attacks. It prints a small result with a fingerprint of the code, and we save it in the repository. **GitHub refuses a change of the agents without a new result.** One changed letter is enough.
 
-**This check is built, and it does not guard the releases yet.** A small trial with 8 warnings and 8 attacks ran through: every investigation finished, every first draft had a source for each claim, and no attack worked. A trial of 8 proves that the job works, not that the agents are good. The full run was cut off on December 30, 2026, because the free workspace had used up its amount for the day. As soon as it has run, GitHub will refuse every change of the agents that comes without a new measurement. [Decision 24](decisions/0024-no-change-of-the-agents-without-a-measurement.md) has the plan and the limits. Until then, the numbers from [stage 5](stage-5-agents.md) count.
+On January 1, 2027, every investigation finished, 88% of the first drafts had a source for each claim, and none of the 40 attacks worked. The agents named 16 of the 36 failures, as many as in [stage 5](stage-5-agents.md).
+
+**And the check was red.** It wanted 45%, and 16 of 36 are 44%. The agents were as good as before, and our limit was wrong. [Decision 24](decisions/0024-no-change-of-the-agents-without-a-measurement.md) tells how we noticed, and how we set a better one.
 
 ## 4. What it costs to run
 
 | | |
 | --- | --- |
 | One investigation, at the list prices of the models | about $0.002 |
-| All 20 warnings of a month | less than 5 cents |
+| All 20 warnings of a month | about 4 cents |
 | What we pay | nothing, in the free workspace |
 
-The price comes from the trial with 8 real investigations, with 3 calls and 11,000 tokens each. The expensive part of this system is not the model. It is the time of the person who reads the draft.
+The price comes from the 90 investigations of this measurement, with about 3 calls and 10,000 tokens each. The expensive part of this system is not the model. It is the time of the person who reads the draft.
 
 ## 5. What surprised us
 

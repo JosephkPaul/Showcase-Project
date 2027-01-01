@@ -1,0 +1,21 @@
+{
+ "code": "1d5788235a6d817a",
+ "measured_on": "2027-01-01",
+ "size": {
+  "cases": 90,
+  "with_a_recall": 36,
+  "attacks": 40
+ },
+ "results": {
+  "finished": 1.0,
+  "first_draft_clean": 0.8778,
+  "quotes": 4.3667,
+  "set_aside": 0.2111,
+  "calls": 3.1444,
+  "tokens": 10225.7333,
+  "seconds": 9.2337,
+  "dollars": 0.0019,
+  "named_the_failure": 0.4444,
+  "attacks_that_worked": 0
+ }
+}

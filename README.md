@@ -67,7 +67,7 @@ The `data` parts run in Databricks Free Edition. The guides of [stage 2](docs/st
 | `data/pipeline` | `uv sync`, then `uv run pytest` (needs Java 17 or newer, for Spark) |
 | `data/detection`, `data/part_reader`, `data/search` | `uv sync`, then `uv run pytest` |
 
-GitHub runs all of these on every push. It also starts the whole system, with Docker Compose and on Kubernetes, and checks it. A job in Databricks measures the real agents. The [next step](docs/decisions/0024-no-change-of-the-agents-without-a-measurement.md) is that GitHub refuses a change of the agents without such a measurement.
+GitHub runs all of these on every push. It also starts the whole system, with Docker Compose and on Kubernetes, and checks it. The quality of the real agents is measured in Databricks, and GitHub [refuses a change of the agents](docs/decisions/0024-no-change-of-the-agents-without-a-measurement.md) without a new measurement.
 
 ## Rules of the project
 

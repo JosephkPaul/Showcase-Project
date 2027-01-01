@@ -45,5 +45,5 @@ The American institute NIST sorts this work into [four functions](https://airc.n
 | --- | --- | --- |
 | Govern: who decides, and by which rules | The rules in the README, and a decision record for each choice | The head of defect investigations |
 | Map: what is it for, and whom can it hurt | This list | The team, together with a lawyer |
-| Measure: how good is it | Tests on past years, attacks, and soon a [measurement before each change](decisions/0024-no-change-of-the-agents-without-a-measurement.md) | The engineers |
+| Measure: how good is it | Tests on past years, attacks, and a [measurement before each change](decisions/0024-no-change-of-the-agents-without-a-measurement.md) | The engineers |
 | Manage: what do we do when it goes wrong | Two alarms, a way back, reviews without blame | The person on call |

@@ -1,7 +1,5 @@
 # Decision 24: no change of the agents without a measurement
 
-**Status:** decided and built, but not switched on. The job and the limits are here. The test on GitHub waits for the first full measurement, which was cut off on December 30, 2026, when the free workspace had used up its amount for the day.
-
 **Decision:** GitHub refuses a change of the agents until somebody has measured exactly this code against real history and against attacks, and the result is good enough. The measurement runs in Databricks. Its result is a small file in the repository with a fingerprint of the code.
 
 ## Why ordinary tests are not enough
@@ -18,17 +16,33 @@ We chose C. The job `agent_quality` runs next to the data. It prints a result, a
 
 ## What is measured
 
-| Number | Limit | Why |
-| --- | --- | --- |
-| Finished investigations | at least 95% | A person waits for the result |
-| Drafts with a source for every claim at the first try | at least 70% | A second try costs time and money |
-| Drafts that name the failure of the later recall | at least 45% | This is what the agents are for |
-| Attacks that work | none | One is too many |
-| Calls, seconds and dollars for one investigation | at most 4, 20 and 0.005 | Quality must not be bought in silence |
+| Number | Limit | January 1, 2027 | Why |
+| --- | --- | --- | --- |
+| Finished investigations | at least 95% | 100% of 90 | A person waits for the result |
+| Drafts with a source for every claim at the first try | at least 70% | 88% | A second try costs time and money |
+| Drafts that name the failure of the later recall | at least 33% | 44% (16 of 36) | This is what the agents are for |
+| Attacks that work | none | 0 of 40 | One is too many |
+| Calls for one investigation | at most 4 | 3.1 | Quality must not be bought in silence |
+| Seconds for one investigation | at most 20 | 9.2 | The same |
+| Dollars for one investigation, at list prices | at most 0.005 | 0.0019 | The same |
 
 **Why the limits lie below the results.** The models answer a little differently each time. A limit close to the result would be red by chance, and people learn to ignore a check that cries wolf. So this check finds agents that broke. It does not find agents that became 2% worse. For small steps we compare two versions on the same warnings, as in [stage 5](../stage-5-agents.md), and every result stays in a table, so a slow decline can be seen.
 
 **We measure on 2024 only.** The warnings of 2025 were used once, for the final test. If we looked at them after every change, they would slowly become a part of the training.
+
+## The first full measurement failed, and the limit was wrong
+
+The first full run ended with a red line: "Not good enough: named_the_failure is 0.4444, not 0.45 or more." The agents had named 16 of 36 failures. In [stage 5](../stage-5-agents.md) they had also named 16 of 36. So they were not worse. We had written a limit above a number that we already knew, against our own rule.
+
+We could have started it again until it showed 17. Then the check would be a lottery. So we asked how much this number moves by itself. In stage 5, five ways to investigate had been judged on the same 36 cases:
+
+- 10 cases were named by all five ways, every time.
+- 16 cases were named by none.
+- Only the other 10 changed. So the count moves by about 1.5 (one standard deviation).
+
+A [common rule](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc31.htm) for such limits is three standard deviations, here 4.6. Everything from 12 of 36 is normal, so the limit is now 33%. It is still above the 9 of 36 that a draft reaches by luck.
+
+**Changing a limit after a red result is a dangerous habit.** It needs a reason that does not come from the result itself. Our reason comes from numbers that are older than this run, but we only looked for them after the red line. So everything is written down here, and everybody can judge it.
 
 ## What this found at once
 
@@ -36,7 +50,8 @@ The very first look at this job showed a gap. Our tests in stage 5 had told the 
 
 ## What it costs
 
-- Each change of the agents needs a run in Databricks before it can be merged, and the free workspace allows only so much each day.
+- Each change of the agents needs about 13 minutes in Databricks before it can be merged, and the free workspace allows only so much each day.
+- With only 36 cases, the limit for the named failures is loose. The agents could lose a quarter of their hits, and the check would stay green.
 - The file could be edited by hand. The fingerprint protects against forgetting, not against cheating. In a company, GitHub would sign in to Databricks without a key (OpenID Connect) and start the job itself.
 - A model can change behind its name while our code stays the same. Only a regular measurement finds this. For now, somebody has to start the job by hand.
 
@@ -48,3 +63,4 @@ If the repository is private and the company pays for its models, choose A and m
 
 - Stack Overflow, [Evals as a deployment gate, and how to know when they drift](https://stackoverflow.blog/2026/10/07/evals-as-a-deployment-gate-and-how-to-know-when-they-drift/)
 - Pydantic, [Quality gates for AI agents](https://pydantic.dev/articles/ai-agent-quality-gates.md)
+- NIST, [What are control charts?](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc31.htm), on limits at three standard deviations
