@@ -28,10 +28,11 @@ Case service, Spring Boot ----- PostgreSQL: cases, drafts, audit trail
 | Sent back | A person wants a better draft, and says why | The agents try again and see the reason |
 | Opened or closed | A person decided | None. The trail stays |
 
-The same part of the same vehicle is always one case, no matter how many months it stays on the list. Only its numbers change.
+The same part of the same model is one case for neighbouring model years, no matter how many months it stays on the list. Only its numbers change. [Decision 27](decisions/0027-one-warning-for-neighbouring-years.md) explains this.
 
 ## 2. What the page shows, and why
 
+- **A number comes with something to compare it to.** 48 complaints say little. 5.8 for every 10,000 vehicles built, where 0.5 is usual, says a lot. And when the agency already investigates, the page says so before anybody spends an hour on it.
 - **Every quote is marked in the full text.** The reader sees at once what the driver wrote before and after it. A quote without its surroundings can mislead, even when it is exact.
 - **Doubts stand next to the evidence.** The page asks for a decision, and it does not push towards one.
 - **Texts that were set aside are shown.** If the guard made a mistake, only a person can notice it.
@@ -126,7 +127,7 @@ Open <http://localhost:3000> and sign in as `investigator` with the password `lo
 4. Open the **2026 Honda Pilot, steering**, and let the agents investigate. Scroll to the text that was set aside, and tell the story of the attack.
 5. In the same case, show what speaks against a defect: "Parts wear out", for a car with 600 miles. Code proves every quote, but a doubt is only the opinion of a model. That is why a person decides.
 
-Only eight cases have a recording: places 1, 2, 3, 4, 6, 8, 9 and 10. To start again with an empty trail: `docker compose down --volumes`.
+Only eight cases have a recording: places 1, 2, 3, 4, 7, 8, 9 and 10. To start again with an empty trail: `docker compose down --volumes`.
 
 **Nothing was picked.** Each of the eight is one single run with the real models, on January 1, 2027. So they also show what goes wrong:
 
