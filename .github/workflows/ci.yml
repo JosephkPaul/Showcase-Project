@@ -64,6 +64,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Open the public website in Chrome, Firefox and the engine of Safari
+        run: npx playwright install --with-deps firefox webkit && npm run demo && npm run demo:e2e
 
   security:
     runs-on: ubuntu-latest
