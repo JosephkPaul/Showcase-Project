@@ -45,6 +45,25 @@ def compare(history: History, years: list[int], per_month: int, reach: int = REA
     return pd.concat(alerts, ignore_index=True)
 
 
+def grown_old(history: History, years: list[int], ages: list[int], per_month: int) -> pd.DataFrame:
+    """What if nobody trains our model again? The same years, with weights from years before."""
+
+    def learned_before(start: int) -> Score:
+        priors = fit_priors(history, start - 1)
+        rows, answers = examples(history, range(FIRST_MONTH, start - HORIZON), priors)
+        model = risk_model().fit(rows, answers)
+        return lambda h, m: model.predict_proba(features(h, m, priors))[:, 1]
+
+    alerts = []
+    for year in years:
+        months = months_of(history, year)
+        for age in ages:
+            score = learned_before(months.start - 12 * age)
+            found = replay(history, score, months, per_month)
+            alerts.append(found.assign(way=f"{age} years old", year=year))
+    return pd.concat(alerts, ignore_index=True)
+
+
 def months_of(history: History, year: int) -> range:
     """The months of a year whose answers are complete by now."""
     start = (pd.Period(f"{year}-01", "M") - history.months[0]).n
@@ -95,6 +114,18 @@ def outcomes(alerts: pd.DataFrame, history: History) -> dict[str, pd.DataFrame]:
         "right": alerts.assign(success=alerts.months_to_recall <= HORIZON),
         "caught": pd.concat(recalls).rename(columns={"caught": "success"}),
     }
+
+
+def by_make(alerts: pd.DataFrame, history: History) -> pd.DataFrame:
+    """Does our model accuse some makes too often, or overlook others?"""
+    found = outcomes(alerts[alerts.way == "model"], history)
+    shares = {
+        measure: rows.groupby(history.cells.make.to_numpy()[rows.cell]).success.agg(
+            ["size", "mean"]
+        )
+        for measure, rows in found.items()
+    }
+    return pd.concat(shares, axis=1).sort_values(("right", "size"), ascending=False)
 
 
 def interval(rows: pd.DataFrame, history: History, way: str, other: str, rounds: int = 2000):

@@ -6,7 +6,8 @@ cd data
 uv run --project detection --with pyspark --with pyarrow --with httpx --with fsspec \
   python repeat.py --years 2015 2016 2017 2018
 
---reach 0 1 3 compares how many model years one warning covers (decision 27), and
+--reach 0 1 3 compares how many model years one warning covers (decision 27),
+--ages 0 1 3 5 shows what happens if nobody trains the model again (decision 8), and
 --false-complaints 2022 shows how many of them put a healthy car on the list (decision 28).
 
 The only difference: Databricks also knows the parts that our text model suggested. They change
@@ -33,7 +34,14 @@ from fetcher.jobs import fetch, publish  # noqa: E402
 from fetcher.sources import BASE_URL, Source, sources  # noqa: E402
 from recall_radar import cleaning, summaries  # noqa: E402
 
-from detection.compare import compare, interval, outcomes, summarize  # noqa: E402
+from detection.compare import (  # noqa: E402
+    by_make,
+    compare,
+    grown_old,
+    interval,
+    outcomes,
+    summarize,
+)
 from detection.flood import fooled  # noqa: E402
 from detection.history import History, build_history  # noqa: E402
 from detection.replay import REACH  # noqa: E402
@@ -104,6 +112,7 @@ def show(history: History, years: list[int], per_month: int, reach: int) -> pd.D
         for other in means.index.drop("model"):
             low, high = interval(rows, history, "model", other)
             print(f"{measure}, model minus {other}: {low:+.3f} to {high:+.3f}", flush=True)
+    print(by_make(alerts, history).head(15).round(3).to_string())
     return alerts[alerts.way == "model"].assign(way=f"reach {reach}")
 
 
@@ -117,11 +126,26 @@ def show_gain(history: History, alerts: list[pd.DataFrame]):
             print(f"{measure}, {' minus '.join(ways)}: {low:+.3f} to {high:+.3f}", flush=True)
 
 
+def show_ages(history: History, years: list[int], ages: list[int], per_month: int):
+    alerts = grown_old(history, years, ages, per_month)
+    print(f"\n{years}, with a model that nobody trains again")
+    measures = ["precision", "caught"]
+    results = summarize(alerts, history).pivot(index="year", columns="way", values=measures)
+    print(results.round(3).to_string())
+    young, *others = alerts.way.unique()
+    for measure, rows in outcomes(alerts, history).items():
+        print(rows.groupby("way", sort=False).success.mean().round(3).to_string())
+        for old in others:
+            low, high = interval(rows, history, old, young)
+            print(f"{measure}, {old} minus {young}: {low:+.3f} to {high:+.3f}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--years", type=int, nargs="+", action="append", default=[])
     parser.add_argument("--per-month", type=int, default=20)
     parser.add_argument("--reach", type=int, nargs="+", default=[REACH])
+    parser.add_argument("--ages", type=int, nargs="+", help="in years, such as 0 1 3 5")
     parser.add_argument("--false-complaints", type=int, help="a year, such as 2022")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
@@ -131,6 +155,8 @@ def main():
     for years in options.years:
         reaches = [show(history, years, options.per_month, reach) for reach in options.reach]
         show_gain(history, reaches)
+        if options.ages:
+            show_ages(history, years, options.ages, options.per_month)
     if options.false_complaints:
         print(fooled(history, options.false_complaints, options.per_month).round(2).to_string())
 
