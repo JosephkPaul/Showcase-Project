@@ -1,1 +1,133 @@
-{}
+{
+ "2025-toyota-tacoma-structure": {
+  "2026-bmw-x5-back-over-prevention": 0.805
+ },
+ "2026-bmw-x5-back-over-prevention": {
+  "2025-toyota-tacoma-structure": 0.805,
+  "2026-chevrolet-silverado-1500-electrical-system": 0.822,
+  "2026-chevrolet-trax-air-bags": 0.805,
+  "2026-ford-f-150-service-brakes": 0.819,
+  "2026-honda-odyssey-electrical-system": 0.819,
+  "2026-honda-odyssey-engine": 0.818,
+  "2026-honda-pilot-air-bags": 0.811,
+  "2026-jeep-grand-cherokee-engine": 0.822,
+  "2026-ram-3500-back-over-prevention": 0.841,
+  "2026-tesla-model-3-back-over-prevention": 0.838,
+  "2026-tesla-model-y-back-over-prevention": 0.883,
+  "2026-volkswagen-tiguan-back-over-prevention": 0.823
+ },
+ "2026-cadillac-escalade-engine": {
+  "2026-chevrolet-silverado-1500-engine": 0.812,
+  "2026-gmc-sierra-1500-engine": 0.864,
+  "2026-gmc-yukon-engine": 0.809
+ },
+ "2026-chevrolet-silverado-1500-electrical-system": {
+  "2026-bmw-x5-back-over-prevention": 0.822,
+  "2026-ford-f-150-service-brakes": 0.805,
+  "2026-honda-odyssey-engine": 0.806,
+  "2026-jeep-grand-cherokee-engine": 0.83
+ },
+ "2026-chevrolet-silverado-1500-engine": {
+  "2026-cadillac-escalade-engine": 0.812,
+  "2026-gmc-sierra-1500-engine": 0.87,
+  "2026-gmc-yukon-engine": 0.9,
+  "2026-jeep-grand-cherokee-engine": 0.812
+ },
+ "2026-chevrolet-trax-air-bags": {
+  "2026-bmw-x5-back-over-prevention": 0.805,
+  "2026-honda-cr-v-air-bags": 0.916,
+  "2026-honda-pilot-air-bags": 0.815,
+  "2026-volkswagen-tiguan-back-over-prevention": 0.801
+ },
+ "2026-ford-f-150-service-brakes": {
+  "2026-bmw-x5-back-over-prevention": 0.819,
+  "2026-chevrolet-silverado-1500-electrical-system": 0.805,
+  "2026-gmc-sierra-1500-engine": 0.814,
+  "2026-gmc-yukon-engine": 0.804,
+  "2026-honda-odyssey-electrical-system": 0.802,
+  "2026-honda-odyssey-engine": 0.817,
+  "2026-jeep-grand-cherokee-engine": 0.825
+ },
+ "2026-gmc-sierra-1500-engine": {
+  "2026-cadillac-escalade-engine": 0.864,
+  "2026-chevrolet-silverado-1500-engine": 0.87,
+  "2026-ford-f-150-service-brakes": 0.814,
+  "2026-gmc-yukon-engine": 0.887,
+  "2026-honda-odyssey-electrical-system": 0.806,
+  "2026-honda-odyssey-engine": 0.829,
+  "2026-jeep-grand-cherokee-engine": 0.873
+ },
+ "2026-gmc-yukon-engine": {
+  "2026-cadillac-escalade-engine": 0.809,
+  "2026-chevrolet-silverado-1500-engine": 0.9,
+  "2026-ford-f-150-service-brakes": 0.804,
+  "2026-gmc-sierra-1500-engine": 0.887,
+  "2026-jeep-grand-cherokee-engine": 0.866
+ },
+ "2026-honda-cr-v-air-bags": {
+  "2026-chevrolet-trax-air-bags": 0.916,
+  "2026-honda-pilot-air-bags": 0.806
+ },
+ "2026-honda-odyssey-electrical-system": {
+  "2026-bmw-x5-back-over-prevention": 0.819,
+  "2026-ford-f-150-service-brakes": 0.802,
+  "2026-gmc-sierra-1500-engine": 0.806,
+  "2026-honda-odyssey-engine": 0.973
+ },
+ "2026-honda-odyssey-engine": {
+  "2026-bmw-x5-back-over-prevention": 0.818,
+  "2026-chevrolet-silverado-1500-electrical-system": 0.806,
+  "2026-ford-f-150-service-brakes": 0.817,
+  "2026-gmc-sierra-1500-engine": 0.829,
+  "2026-honda-odyssey-electrical-system": 0.973
+ },
+ "2026-honda-pilot-air-bags": {
+  "2026-bmw-x5-back-over-prevention": 0.811,
+  "2026-chevrolet-trax-air-bags": 0.815,
+  "2026-honda-cr-v-air-bags": 0.806,
+  "2026-jeep-grand-cherokee-engine": 0.827,
+  "2026-ram-3500-back-over-prevention": 0.837,
+  "2026-toyota-rav4-hybrid-air-bags": 0.847
+ },
+ "2026-honda-pilot-steering": {},
+ "2026-jeep-grand-cherokee-engine": {
+  "2026-bmw-x5-back-over-prevention": 0.822,
+  "2026-chevrolet-silverado-1500-electrical-system": 0.83,
+  "2026-chevrolet-silverado-1500-engine": 0.812,
+  "2026-ford-f-150-service-brakes": 0.825,
+  "2026-gmc-sierra-1500-engine": 0.873,
+  "2026-gmc-yukon-engine": 0.866,
+  "2026-honda-pilot-air-bags": 0.827,
+  "2026-ram-3500-back-over-prevention": 0.8
+ },
+ "2026-ram-3500-back-over-prevention": {
+  "2026-bmw-x5-back-over-prevention": 0.841,
+  "2026-honda-pilot-air-bags": 0.837,
+  "2026-jeep-grand-cherokee-engine": 0.8,
+  "2026-tesla-model-3-back-over-prevention": 0.816,
+  "2026-tesla-model-y-back-over-prevention": 0.863,
+  "2026-volkswagen-tiguan-back-over-prevention": 0.894
+ },
+ "2026-tesla-model-3-back-over-prevention": {
+  "2026-bmw-x5-back-over-prevention": 0.838,
+  "2026-ram-3500-back-over-prevention": 0.816,
+  "2026-tesla-model-y-back-over-prevention": 0.869,
+  "2026-volkswagen-tiguan-back-over-prevention": 0.842
+ },
+ "2026-tesla-model-y-back-over-prevention": {
+  "2026-bmw-x5-back-over-prevention": 0.883,
+  "2026-ram-3500-back-over-prevention": 0.863,
+  "2026-tesla-model-3-back-over-prevention": 0.869,
+  "2026-volkswagen-tiguan-back-over-prevention": 0.875
+ },
+ "2026-toyota-rav4-hybrid-air-bags": {
+  "2026-honda-pilot-air-bags": 0.847
+ },
+ "2026-volkswagen-tiguan-back-over-prevention": {
+  "2026-bmw-x5-back-over-prevention": 0.823,
+  "2026-chevrolet-trax-air-bags": 0.801,
+  "2026-ram-3500-back-over-prevention": 0.894,
+  "2026-tesla-model-3-back-over-prevention": 0.842,
+  "2026-tesla-model-y-back-over-prevention": 0.875
+ }
+}

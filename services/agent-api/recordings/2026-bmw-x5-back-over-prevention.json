@@ -1,0 +1,176 @@
+{
+ "recorded": {
+  "on": "2027-01-01",
+  "note": ""
+ },
+ "events": [
+  [
+   11.0,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 5 complaints"
+   }
+  ],
+  [
+   12.4,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   14.5,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   14.5,
+   "step",
+   {
+    "step": "check",
+    "found": "Every quote is real"
+   }
+  ],
+  [
+   15.7,
+   "step",
+   {
+    "step": "prove",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   21.5,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 12 past recalls, 0 of them for this failure"
+   }
+  ],
+  [
+   21.5,
+   "case",
+   {
+    "case": {
+     "failure": "The system fails to stop or warn during an automated reverse parking maneuver, allowing the vehicle to continue reversing into an obstacle.",
+     "evidence": [
+      {
+       "complaint_id": "11775039",
+       "words": "the X5, using the Recorded Path Parking, began reversing up our long driveway and through the narrow entrance of our RV garage. Instead of stopping as it approached an obstruction, the vehicle continued reversing."
+      },
+      {
+       "complaint_id": "11767809",
+       "words": "During the maneuver, the vehicle suddenly and unexpectedly accelerated backward toward a vehicle parked behind me and struck it."
+      },
+      {
+       "complaint_id": "11756589",
+       "words": "The system calculated and executed a trajectory that steered the vehicle into the garage structure. First contact was at the driver side rear fender flare."
+      },
+      {
+       "complaint_id": "11709535",
+       "words": "During the event, there were no audible or visual warnings, no alert prompts, and no system disengagement prior to impact. The vehicle continued reversing until contact occurred."
+      }
+     ],
+     "recalls": [],
+     "unsaid": [],
+     "doubts": []
+    },
+    "complaints": {
+     "11775039": "My fiancée and I recently purchased a 2026 BMW X5 Plug-In Hybrid, which came equipped with BMW's Parking Assistant system, including the Recorded Path Parking feature. Unfortunately, our experience with this feature has been extremely disappointing and, more importantly, resulted in property damage. My fiancée had successfully used the Recorded Path Parking feature at least 30 times without incident. I had also used it several times. However, during one particular use, while I was seated in the driver's seat and my fiancée was in the passenger seat, the system malfunctioned in a very concerning way. The X5, using the Recorded Path Parking, began reversing up our long driveway and through the narrow entrance of our RV garage. Instead of stopping as it approached an obstruction, the vehicle continued reversing. In fact, during the final seconds, it appeared to accelerate, increasing its sp…",
+     "11767809": "On August 16, 2026, while using the Automatic Parking/Parking Assistant feature on my 2026 BMW X5 M60i, the vehicle was performing an automated reverse parking maneuver. During the maneuver, the vehicle suddenly and unexpectedly accelerated backward toward a vehicle parked behind me and struck it.  The acceleration occurred while the Parking Assistant system was controlling the maneuver. Because of the sudden acceleration and short distance to the vehicle behind me, there was insufficient time to recognize the unexpected movement and intervene before impact. A passenger in my vehicle witnessed the incident.  I reported the incident to BMW. BMW North America subsequently inspected the vehicle and advised that it performed multiple automatic parking maneuvers but was unable to reproduce the excessive speed. BMW stated that the cameras and obstacle-distance displays operated normally during…",
+     "11756589": "On [XXX], my 2026 BMW X5 (VIN [XXX], 22,314 mi) was damaged during an automated reverse parking maneuver by BMW Parking Assistant, with automatic emergency braking enabled. Three failures occurred.  I have used Parking Assistant nightly for ~6 months to back into my home garage: ~180 identical maneuvers, zero prior incidents or warnings. Nothing about the garage or environment changed.  Failure 1: The system calculated and executed a trajectory that steered the vehicle into the garage structure. First contact was at the driver side rear fender flare.  Failure 2: No graduated proximity warnings sounded during the approach. The first and only sensor alert occurred simultaneously with impact. The alert at contact proves the sensors were functional, yet no advance warning was given.  Failure 3: After contact was detected and the alert sounded, the vehicle kept moving. Automatic braking did n…",
+     "11709535": "Vehicle: 2026 BMW X5 System involved: Parking Assistant Professional (automatic parking)  Description of the incident:  While using Parking Assistant Professional on my 2026 BMW X5, the vehicle performed an automated parking maneuver and reversed into a stationary wall, causing damage to the rear window, tail light, and paint.  The maneuver was initiated by the automated parking system. During the event, there were no audible or visual warnings, no alert prompts, and no system disengagement prior to impact. The vehicle continued reversing until contact occurred.  I did not manually apply throttle or steering input during the automated maneuver. The obstacle was a fixed, stationary wall in a normal parking environment.  BMW North America later informed me that their investigation concluded the system operated as designed and that certain sensor limitations are described in the owner’s man…"
+    },
+    "facts": {
+     "11775039": {
+      "received": "2026-11-02",
+      "miles": null,
+      "crash": true,
+      "fire": false,
+      "injured": 0
+     },
+     "11767809": {
+      "received": "2026-09-29",
+      "miles": null,
+      "crash": true,
+      "fire": false,
+      "injured": 0
+     },
+     "11756589": {
+      "received": "2026-08-12",
+      "miles": null,
+      "crash": true,
+      "fire": false,
+      "injured": 0
+     },
+     "11709535": {
+      "received": "2026-01-07",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     }
+    },
+    "read": {
+     "complaints": 5,
+     "crashes": 3,
+     "fires": 0,
+     "with_miles": 0,
+     "median_miles": null
+    },
+    "years": [
+     {
+      "model_year": 2024,
+      "complaints": 5,
+      "last_12_months": 1,
+      "year_before": 2,
+      "last_3_months": 0,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2025,
+      "complaints": 6,
+      "last_12_months": 3,
+      "year_before": 3,
+      "last_3_months": 1,
+      "crashes": 2,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 5,
+      "last_12_months": 5,
+      "year_before": 0,
+      "last_3_months": 1,
+      "crashes": 3,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     }
+    ],
+    "recalls": {},
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 5,
+     "tokens": 10725,
+     "seconds": 21.5,
+     "dollars": 0.003743
+    }
+   }
+  ]
+ ]
+}

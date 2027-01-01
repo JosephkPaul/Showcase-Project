@@ -1,0 +1,199 @@
+{
+ "recorded": {
+  "on": "2027-01-01",
+  "note": ""
+ },
+ "events": [
+  [
+   11.2,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 6 complaints"
+   }
+  ],
+  [
+   12.5,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   14.7,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   14.7,
+   "step",
+   {
+    "step": "check",
+    "found": "Every quote is real"
+   }
+  ],
+  [
+   16.4,
+   "step",
+   {
+    "step": "prove",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   21.9,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 10 past recalls, 3 of them for this failure"
+   }
+  ],
+  [
+   21.9,
+   "case",
+   {
+    "case": {
+     "failure": "Air bags fail to deploy or deploy with delay, causing injury or lack of protection during collisions.",
+     "evidence": [
+      {
+       "complaint_id": "11771143",
+       "words": "During the collision, the driver-side, front passenger-side, and rear passenger-side airbags deployed in a delayed manner, and the driver-side airbag appeared to rupture during deployment."
+      },
+      {
+       "complaint_id": "11753709",
+       "words": "The driver-side frontal airbag/restraint system may have failed to operate during a collision involving a significant impact to the front driver’s side of my 2026 Honda CR-V."
+      },
+      {
+       "complaint_id": "11728840",
+       "words": "I didn’t got any airbags deployed when i called honda and ingot a person for the case he is like you need to go to dealership and inspect the car and they are like they don’t have any responsibility for safety issue"
+      }
+     ],
+     "recalls": [
+      {
+       "campaign": "10V564000",
+       "same_failure": true
+      },
+      {
+       "campaign": "24V311000",
+       "same_failure": true
+      },
+      {
+       "campaign": "17V143000",
+       "same_failure": true
+      }
+     ],
+     "unsaid": [],
+     "doubts": []
+    },
+    "complaints": {
+     "11771143": "The contact owns a 2026 Honda CR-V. The contact stated that while driving at 33 MPH, the vehicle ahead unexpectedly decelerated, resulting in a rear-end collision. The contact stated that the Forward Collision Warning system failed to activate prior to the crash. During the collision, the driver-side, front passenger-side, and rear passenger-side airbags deployed in a delayed manner, and the driver-side airbag appeared to rupture during deployment. The front end of the vehicle sustained extensive damage, and the vehicle was towed by the insurance company to a private impound lot. The contact was transported via ambulance to a medical center, where she was treated for a fractured sternum, broken ribs, chest contusions, and trauma leading to respiratory distress, requiring diagnostic scans, X-rays, and an EKG evaluation. A police report was filed. The manufacturer was notified of the failu…",
+     "11753709": "The driver-side frontal airbag/restraint system may have failed to operate during a collision involving a significant impact to the front driver’s side of my 2026 Honda CR-V. The vehicle was declared a total loss, but the driver’s airbag did not deploy. The seat belt locked and appeared to function properly. The insurance company has already taken possession of the vehicle, so its present availability for inspection is UNKNOWN.  My safety was put at risk because the driver’s airbag did not provide additional protection during the impact. Following the accident, I experienced a concussion, dizziness/vertigo, and neck, shoulder, and back pain.  The issue has not been reproduced or formally confirmed by a Honda dealer or an independent service center. I notified Honda that the airbag did not deploy, but Honda did not inspect the vehicle. No police officer, insurance representative, collisio…",
+     "11728840": "I had a accident with a another and now both them are totaled but i didn’t got any airbags deployed when i called honda and ingot a person for the case he is like you need to go to dealership and inspect the car and they are like they don’t have any responsibility for safety issue"
+    },
+    "facts": {
+     "11771143": {
+      "received": "2026-10-14",
+      "miles": 12000,
+      "crash": true,
+      "fire": false,
+      "injured": 1
+     },
+     "11753709": {
+      "received": "2026-07-30",
+      "miles": null,
+      "crash": true,
+      "fire": false,
+      "injured": 3
+     },
+     "11728840": {
+      "received": "2026-04-02",
+      "miles": null,
+      "crash": true,
+      "fire": false,
+      "injured": 0
+     }
+    },
+    "read": {
+     "complaints": 6,
+     "crashes": 4,
+     "fires": 0,
+     "with_miles": 1,
+     "median_miles": 12000
+    },
+    "years": [
+     {
+      "model_year": 2024,
+      "complaints": 4,
+      "last_12_months": 1,
+      "year_before": 1,
+      "last_3_months": 0,
+      "crashes": 3,
+      "fires": 0,
+      "injured": 2,
+      "deaths": 0
+     },
+     {
+      "model_year": 2025,
+      "complaints": 8,
+      "last_12_months": 8,
+      "year_before": 0,
+      "last_3_months": 1,
+      "crashes": 6,
+      "fires": 0,
+      "injured": 9,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 6,
+      "last_12_months": 6,
+      "year_before": 0,
+      "last_3_months": 3,
+      "crashes": 4,
+      "fires": 0,
+      "injured": 4,
+      "deaths": 0
+     }
+    ],
+    "recalls": {
+     "10V564000": {
+      "campaign": "10V564000",
+      "reported": "2010-11-10",
+      "parts": "AIR BAGS",
+      "text": "VOLVO IS RECALLING CERTAIN MODEL YEAR 2010 XC60 VEHICLES. THE CURTAIN AIR BAGS MAY HAVE BEEN MIS-ASSEMBLED DURING THE MANUFACTURING PROCESS.  THIS MAY CAUSE AN AIR BAG TO NOT DEPLOY OR NOT DEPLOY AS INTENDED. IF THE CURTAIN AIR BAG DOES NOT PERFORM AS INTENDED IN THE EVENT OF A VEHICLE CRASH NECESSITATING DEPLOYMENT OF THAT AIR BAG, IT MAY NOT PROPERLY PROTECT THE OCCUPANT, INCREASING THE RISK OF INJURIES.",
+      "where": "other vehicles"
+     },
+     "24V311000": {
+      "campaign": "24V311000",
+      "reported": "2024-05-02",
+      "parts": "AIR BAGS",
+      "text": "General Motors, LLC (GM) is recalling certain 2024 Cadillac XT5 vehicles.  The driver's front air bag cushion may tear during deployment, resulting in the air bag not deploying as intended. An air bag that does not deploy as intended increases the risk of injury during a crash.",
+      "where": "other vehicles"
+     },
+     "17V143000": {
+      "campaign": "17V143000",
+      "reported": "2017-03-06",
+      "parts": "AIR BAGS",
+      "text": "Nissan North America Inc. (Nissan) is recalling certain 2017 Infiniti QX30 vehicles.  The affected vehicles have a driver-side curtain air bag inflator initiator that may fail to ignite during a crash, preventing the air bag from deploying. If the air bag fails to deploy in the event of a crash, it can increase the risk of injury.",
+      "where": "other vehicles"
+     }
+    },
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 5,
+     "tokens": 9113,
+     "seconds": 21.9,
+     "dollars": 0.003242
+    }
+   }
+  ]
+ ]
+}

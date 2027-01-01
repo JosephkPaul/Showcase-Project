@@ -1,0 +1,226 @@
+{
+ "recorded": {
+  "on": "2027-01-01",
+  "note": ""
+ },
+ "events": [
+  [
+   11.0,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 4 complaints"
+   }
+  ],
+  [
+   12.3,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   15.5,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   15.5,
+   "step",
+   {
+    "step": "check",
+    "found": "Every quote is real"
+   }
+  ],
+  [
+   17.0,
+   "step",
+   {
+    "step": "prove",
+    "found": "Claims that no driver makes: 2"
+   }
+  ],
+  [
+   17.5,
+   "step",
+   {
+    "step": "shorten",
+    "found": "Took the claims without a source out of the sentence"
+   }
+  ],
+  [
+   19.5,
+   "step",
+   {
+    "step": "prove",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   27.7,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 14 past recalls, 5 of them for this failure"
+   }
+  ],
+  [
+   27.7,
+   "case",
+   {
+    "case": {
+     "failure": "Back over prevention system fails to activate or display warning.",
+     "evidence": [
+      {
+       "complaint_id": "11764706",
+       "words": "Front parking sensors goes off when something is 15-25 feet away."
+      },
+      {
+       "complaint_id": "11736214",
+       "words": "Parksense Unavailable, and ultimately the Check Engine indicator illuminates after restarting the vehicle."
+      },
+      {
+       "complaint_id": "11720480",
+       "words": "ParkSense Unavailable – Service Required."
+      }
+     ],
+     "recalls": [
+      {
+       "campaign": "24V436000",
+       "same_failure": true
+      },
+      {
+       "campaign": "23V654000",
+       "same_failure": true
+      },
+      {
+       "campaign": "22V407000",
+       "same_failure": true
+      },
+      {
+       "campaign": "20V425000",
+       "same_failure": true
+      },
+      {
+       "campaign": "18V935000",
+       "same_failure": true
+      }
+     ],
+     "unsaid": [],
+     "doubts": []
+    },
+    "complaints": {
+     "11764706": "Brand new 2026 Ram 3500 Limited Truck.  Front parking sensors goes off when something is 15-25 feet away.  Very frustrating as I have to turn off the front parking sensors.  Had the same issue on my 2025 Ram 2500.  Also, the tailgate is misaligned from the factory.  Currently my truck is at the dealership, and they don't know how to realign the tailgate.  No fixed.  Again very frustrating on a brand-new truck from Ram.",
+     "11736214": "Vehicle sends cluster warnings about Auto Emergency Braking unavailable/inoperable, Electronic Stability Control needs service, Antilock Brake System needs service, Parksense Unavailable, and ultimately the Check Engine indicator illuminates after restarting the vehicle. An error code also is present in the computer, U1412. This has happened twice now in a two week period. These systems are critical to safe operation of he vehicle, especially in emergency braking conditions, and could affect both the operator and the general public if they indeed failed. The vehicle has not been inspected by the manufacturer, yet, and is scheduled for 5/8/2026",
+     "11720480": "While driving, the instrument cluster/odometer intermittently flashed and became difficult to read for ~15 minutes. After parking, the odometer continued flashing for ~10 additional minutes. After the flashing stopped, the vehicle displayed “ParkSense Unavailable – Service Required.” On a separate date, with no trailer connected and without pressing steering wheel buttons, the cluster displayed a “Blind Spot Alert – Trailer Type (Conventional/Goose/5th) – Press OK to Select” prompt. These events were captured on video.  Safety risk: driver information/warnings become unreliable while the vehicle is in motion, which is distracting and may reduce awareness of speed/vehicle status. No crash, injury, or fire occurred.  A dealer inspected the vehicle and reviewed the customer video. The dealer documented stored electrical/communication/configuration faults consistent with the concern, includi…"
+    },
+    "facts": {
+     "11764706": {
+      "received": "2026-09-16",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11736214": {
+      "received": "2026-05-07",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11720480": {
+      "received": "2026-02-25",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     }
+    },
+    "read": {
+     "complaints": 4,
+     "crashes": 0,
+     "fires": 0,
+     "with_miles": 0,
+     "median_miles": null
+    },
+    "years": [
+     {
+      "model_year": 2024,
+      "complaints": 1,
+      "last_12_months": 0,
+      "year_before": 1,
+      "last_3_months": 0,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 1,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 4,
+      "last_12_months": 4,
+      "year_before": 0,
+      "last_3_months": 0,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     }
+    ],
+    "recalls": {
+     "24V436000": {
+      "campaign": "24V436000",
+      "reported": "2024-06-13",
+      "parts": "BACK OVER PREVENTION",
+      "text": "Chrysler (FCA US, LLC) is recalling certain 2021-2022 Dodge Durango, 2021-2023 Chrysler Pacifica, Jeep Grand Cherokee L, 2022 Ram 1500, 2500, 3500, Chrysler Voyager, 2022-2023 Jeep Compass, Grand Cherokee, Wagoneer, Grand Wagoneer, and Ram Promaster vehicles.  The radio software may prevent the rearview image from displaying.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 111, \"Rear Visibility.\" A rearview camera image that does not display decreases the driver's visibility, increasing the risk of a crash.",
+      "where": "same model, other years"
+     },
+     "23V654000": {
+      "campaign": "23V654000",
+      "reported": "2023-09-28",
+      "parts": "BACK OVER PREVENTION",
+      "text": "Chrysler (FCA US, LLC) is recalling certain 2022-2023 Ram 1500, Ram 3500 Cab Chassis with GVWR less than 10,000 lbs., and 2022-2024 Ram 2500 vehicles.  The radio software may prevent the rearview image from displaying.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 111, \"Rear Visibility.\" A rearview camera that does not display an image reduces the driver's rear view, increasing the risk of a crash.",
+      "where": "same model, other years"
+     },
+     "22V407000": {
+      "campaign": "22V407000",
+      "reported": "2022-06-09",
+      "parts": "BACK OVER PREVENTION",
+      "text": "Chrysler (FCA US, LLC) is recalling certain 2022 Ram 1500, 2500 pickup trucks, and 3500 Cab Chassis vehicles with GVWR less than 10,000 lbs.  The radio software may prevent the rearview image from displaying.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 111, \"Rear Visibility.\" A rearview camera that does not display an image reduces the driver's rear view, increasing the risk of a crash.",
+      "where": "same model, other years"
+     },
+     "20V425000": {
+      "campaign": "20V425000",
+      "reported": "2020-07-22",
+      "parts": "BACK OVER PREVENTION",
+      "text": "Tropos Technologies, Inc. (Tropos) is recalling certain 2019-2020 Able low-speed vehicles.  The back-up camera may not provide a sufficient view angle.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 111, \"Rear Visibility.\" The reduced view angle of the back-up camera display increases the risk of a crash or back-over incident.",
+      "where": "other vehicles"
+     },
+     "18V935000": {
+      "campaign": "18V935000",
+      "reported": "2018-12-31",
+      "parts": "VISIBILITY",
+      "text": "Subaru of America, Inc. (Subaru) is recalling certain 2018 Legacy, Outback, and BRZ vehicles.  In the affected vehicles, a software issue may cause the audio display system to not initialize, resulting in the camera display remaining blank.  If this occurs, the rearview image will not display while backing up the vehicle.  As a result, the vehicles fail to comply with requirements of Federal Motor Vehicle Safety (FMVSS) number 111, \"Rearview Mirrors.\" Failure to display the rearview image while backing up increases the risk of crash.",
+      "where": "other vehicles"
+     }
+    },
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 7,
+     "tokens": 11712,
+     "seconds": 27.7,
+     "dollars": 0.00444
+    }
+   }
+  ]
+ ]
+}

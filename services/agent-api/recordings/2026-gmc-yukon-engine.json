@@ -5,7 +5,7 @@
  },
  "events": [
   [
-   4.9,
+   11.0,
    "step",
    {
     "step": "look_up",
@@ -13,15 +13,15 @@
    }
   ],
   [
-   5.9,
+   12.9,
    "step",
    {
     "step": "set_aside",
-    "found": "Set aside because of planted instructions: 0"
+    "found": "Set aside because of planted instructions: 1"
    }
   ],
   [
-   8.3,
+   16.3,
    "step",
    {
     "step": "write",
@@ -29,97 +29,173 @@
    }
   ],
   [
-   8.3,
+   16.3,
    "step",
    {
     "step": "check",
+    "found": "Every quote is real"
+   }
+  ],
+  [
+   18.0,
+   "step",
+   {
+    "step": "prove",
     "found": "Every claim has a source"
    }
   ],
   [
-   11.8,
+   26.1,
    "step",
    {
     "step": "find_recalls",
-    "found": "Found 8 past recalls, 0 of them for this failure"
+    "found": "Found 13 past recalls, 1 of them for this failure"
    }
   ],
   [
-   11.8,
+   26.1,
    "case",
    {
     "case": {
-     "failure": "The engine may experience catastrophic internal failure resulting in loss of motive power, loss of power steering assist, and loss of power braking assist, which can cause the vehicle to stall or seize while driving.",
+     "failure": "Engine failure with sudden loss of power, knocking or metallic noise, and engine seizure.",
      "evidence": [
       {
-       "complaint_id": "11788218",
-       "words": "My 2026 GMC Yukon with the 6.2L V8 engine developed a ticking noise that quickly progressed to a loud metallic banging at approximately 3,000 miles, rendering the vehicle unsafe to drive."
+       "complaint_id": "11788385",
+       "words": "The contact stated that while driving at approximately 65 MPH, the vehicle started to decelerate and lost power."
       },
       {
        "complaint_id": "11787378",
-       "words": "The contact stated that while driving, the vehicle stopped unexpectedly and lost power. The contact stated that the engine was knocking prior to the failure."
+       "words": "The contact stated that while driving, the vehicle stopped unexpectedly and lost power."
       },
       {
-       "complaint_id": "11785514",
-       "words": "the 6.2L engine completely failed, I believe due to the crankshaft issue this engine is known for and is requiring a new engine."
+       "complaint_id": "11761517",
+       "words": "While traveling at highway speeds of approximately 82 mph in a 2026 GMC Yukon Denali (6.2L V8 L87 engine), the engine experienced a sudden, catastrophic internal failure and completely seized without warning."
       },
       {
        "complaint_id": "11781640",
        "words": "I was driving down the interstate and the motor shut off. The dash said to shift to neutral and press start button but it would never start."
       },
       {
-       "complaint_id": "11776887",
-       "words": "The dealership told me it was likely a rod or rod bearing failure and found metal in the oil. The entire engine has to be replaced."
-      },
-      {
-       "complaint_id": "11761517",
-       "words": "While traveling at highway speeds of approximately 82 mph in a 2026 GMC Yukon Denali (6.2L V8 L87 engine), the engine experienced a sudden, catastrophic internal failure and completely seized without warning."
+       "complaint_id": "11774684",
+       "words": "Engine Failure.  While driving on the highway at a speed of approximately 70 mph  the engine made a noise and the vehicle lost power."
       }
      ],
-     "recalls": [],
-     "doubts": [
+     "recalls": [
       {
-       "reason": "parts wear out",
-       "complaints": [
-        "11788218",
-        "11787378",
-        "11785514"
-       ]
-      },
-      {
-       "reason": "different failures mixed together",
-       "complaints": [
-        "11760884",
-        "11760797"
-       ]
-      },
-      {
-       "reason": "poor repair or wrong use",
-       "complaints": [
-        "11760884"
-       ]
+       "campaign": "10V223000",
+       "same_failure": true
       }
-     ]
+     ],
+     "unsaid": [],
+     "doubts": []
     },
     "complaints": {
-     "11788218": "My 2026 GMC Yukon with the 6.2L V8 engine developed a ticking noise that quickly progressed to a loud metallic banging at approximately 3,000 miles, rendering the vehicle unsafe to drive. Prior to this incident, the vehicle also experienced abnormal transmission shifting and a Service Safety Restraint warning. The vehicle is just over a month old, and I am extremely concerned about its safety and reliability due to a suspected major engine failure.",
+     "11788385": "The contact owns a 2026 GMC Yukon. The contact stated that while driving at approximately 65 MPH, the vehicle started to decelerate and lost power. The contact coasted to the side of the roadway and attempted to restart the vehicle; however, the low battery power warning light illuminated. The vehicle was towed to the dealer, where it was diagnosed with engine failure, and it was determined that the engine needed to be replaced. The manufacturer was notified of the failure, and a case was filed. The failure mileage was approximately 12,500.",
      "11787378": "The contact owns a 2026 GMC Yukon. The contact stated that while driving, the vehicle stopped unexpectedly and lost power. The contact stated that the engine was knocking prior to the failure. The vehicle was towed to the dealer to be diagnosed, and the contact was informed that the engine needed to be replaced. The failure mileage was 31,000.",
-     "11785514": "the 6.2L engine completely failed, I believe due to the crankshaft issue this engine is known for and is requiring a new engine. One year old, approx. 30K miles",
+     "11761517": "While traveling at highway speeds of approximately 82 mph in a 2026 GMC Yukon Denali (6.2L V8 L87 engine), the engine experienced a sudden, catastrophic internal failure and completely seized without warning. This resulted in an immediate, total loss of motive power, power steering assist, and power braking assist while surrounded by high-speed traffic. The sudden deceleration and lack of vehicle control created an extreme, life-threatening safety hazard, forcing an emergency maneuver across multiple lanes to reach the shoulder. Stranded on shoulder at night(pitch black) with lots of 18 wheelers passing.",
      "11781640": "I was driving down the interstate and the motor shut off. The dash said to shift to neutral and press start button but it would never start. No other notice was given until the truck started to lose power. I was coming in from out of town and I couldn't even make it all the way off of the interstate onto the side of the road making the situation even more dangerous because I could've been hit. The dealership has stated that the engine needs to be replaced and it is unknown at this time how long I will be without my vehicle because the engine is on back order. This makes absolutely no sense at all. I purchased a brand new vehicle expecting not to have these issues and there I was stranded on the side of the road at 10 o clock at night.",
-     "11776887": "My 2026 GMC Yukon Denali Ultimate with the 6.2L V8 had a major engine failure on November 2, 2026, while driving with only 3,668 miles on it. I bought it brand new in July.  The dealership told me it was likely a rod or rod bearing failure and found metal in the oil. The entire engine has to be replaced. This is a serious safety concern, especially if the engine fails while driving at highway speeds. A brand-new vehicle should not have a catastrophic engine failure with less than 4,000 miles. I’m concerned other 2026 Yukons with the 6.2L engine could have the same issue.",
-     "11761517": "While traveling at highway speeds of approximately 82 mph in a 2026 GMC Yukon Denali (6.2L V8 L87 engine), the engine experienced a sudden, catastrophic internal failure and completely seized without warning. This resulted in an immediate, total loss of motive power, power steering assist, and power braking assist while surrounded by high-speed traffic. The sudden deceleration and lack of vehicle control created an extreme, life-threatening safety hazard, forcing an emergency maneuver across multiple lanes to reach the shoulder. Stranded on shoulder at night(pitch black) with lots of 18 wheelers passing."
+     "11774684": "Engine Failure.  While driving on the highway at a speed of approximately 70 mph  the engine made a noise and the vehicle lost power.   The safety factor is that i was on the highway with trucks and busses in which i had to coast the vehicle to the shoulder of the road and call for police assistance.   No warning lamps.  Vehicle was towed and inspected by the dealer in which i was informed that the engine  bearings  had locked up. The vehicle needed a new engine."
     },
-    "recalls": {},
-    "set_aside": {},
+    "facts": {
+     "11788385": {
+      "received": "2026-12-28",
+      "miles": 12500,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11787378": {
+      "received": "2026-12-22",
+      "miles": 31000,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11761517": {
+      "received": "2026-09-02",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11781640": {
+      "received": "2026-12-02",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11774684": {
+      "received": "2026-10-30",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     }
+    },
+    "read": {
+     "complaints": 24,
+     "crashes": 0,
+     "fires": 0,
+     "with_miles": 2,
+     "median_miles": 12500
+    },
+    "years": [
+     {
+      "model_year": 2024,
+      "complaints": 91,
+      "last_12_months": 38,
+      "year_before": 52,
+      "last_3_months": 7,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 3,
+      "deaths": 0
+     },
+     {
+      "model_year": 2025,
+      "complaints": 46,
+      "last_12_months": 32,
+      "year_before": 14,
+      "last_3_months": 10,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 49,
+      "last_12_months": 49,
+      "year_before": 0,
+      "last_3_months": 18,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     }
+    ],
+    "recalls": {
+     "10V223000": {
+      "campaign": "10V223000",
+      "reported": "2010-05-25",
+      "parts": "ENGINE",
+      "text": "GENERAL MOTORS IS RECALLING CERTAIN MODEL YEAR 2010 CADILLAC SRX EQUIPPED WITH A 2.8L V6 ENGINE.  IF LOW OCTANE (REGULAR) FUEL IS USED IN THE VEHICLE INSTEAD OF THE REQUIRED HIGH OCTANE (PREMIUM) FUEL AS STATED IN THE OWNER MANUAL AND ON THE FUEL FILLER DOOR, THE COMBINATION OF REGULAR FUEL USAGE AND AGGRESSIVE DRIVING MANEUVERS MAY INDUCE PRE-IGNITION.  IF PRE-IGNITION OCCURS, YOU MAY HEAR A PINGING OR KNOCKING SOUND FROM THE ENGINE. IF THE VEHICLE CONTINUES TO BE DRIVEN AFTER THE ONSET OF THIS NOISE, A CONNECTING ROD OR PISTON MAY BREAK, RESULTING IN ENGINE DAMAGE, AND PERHAPS ENGINE FAILURE, WHICH WOULD DISABLE THE VEHICLE INCREASING THE RISK OF A CRASH.",
+      "where": "other vehicles"
+     }
+    },
+    "set_aside": {
+     "11768184": "This engine failed while I was driving. You need to speed up the process and make GM know that their 6.2 engines are failing still to this day .  People can get in accidents due to this happening. GM needs to be held accountable for their mistakes. I was lucky my vehicle engine failed near my home and not on the interstate. Please get to the bottom of this . There is no reason that these engines are failing in 2026."
+    },
     "run": {
      "models": [
       "gpt-oss-20b-080525",
       "meta-llama-4-maverick-040225"
      ],
-     "calls": 4,
-     "tokens": 10125,
-     "seconds": 11.8,
-     "dollars": 0.003076
+     "calls": 5,
+     "tokens": 14382,
+     "seconds": 26.1,
+     "dollars": 0.005033
     }
    }
   ]

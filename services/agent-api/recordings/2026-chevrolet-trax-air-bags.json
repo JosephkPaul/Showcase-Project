@@ -1,0 +1,211 @@
+{
+ "recorded": {
+  "on": "2027-01-01",
+  "note": ""
+ },
+ "events": [
+  [
+   11.0,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 5 complaints"
+   }
+  ],
+  [
+   12.2,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   17.8,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   17.8,
+   "step",
+   {
+    "step": "check",
+    "found": "Every quote is real"
+   }
+  ],
+  [
+   19.9,
+   "step",
+   {
+    "step": "prove",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   24.2,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 7 past recalls, 3 of them for this failure"
+   }
+  ],
+  [
+   24.2,
+   "case",
+   {
+    "case": {
+     "failure": "Airbags deployed unexpectedly without a rollover or collision, or failed to deploy during a collision.",
+     "evidence": [
+      {
+       "complaint_id": "11786539",
+       "words": "Vehicle Safety Complaint – Unexpected Airbag Deployment  Vehicle: 2026 Chevrolet Trax  On Friday, December 11, 2026, while driving my 2026 Chevrolet Trax on a public roadway, the vehicle’s airbags unexpectedly deployed without an actual rollover occurring."
+      },
+      {
+       "complaint_id": "11774038",
+       "words": "On September 5, 2026, the airbags in my 2026 Chevrolet Trax unexpectedly deployed while I was driving. I did not hit another vehicle or object, and I was not aware of any collision that would have caused the airbags to deploy."
+      },
+      {
+       "complaint_id": "11744667",
+       "words": "Service Safety Restraint System warning light keeps coming on. I have taken it to Classic Chevrolet in Oklahoma City 6 times now for the same issue. I have opened a case with GM(XXX). I have been told that GM engineers have been on the phone with the dealership to get this repaired yet it is back in the shop at the dealership again."
+      },
+      {
+       "complaint_id": "11744059",
+       "words": "I was driving at about 10 mph in a suburban Buffalo retail parking lot when I was T-boned by a driver coming at me perpendicular at a much higher rate of speed who hit me squarely on the driver's side front and rear door. Airbags did not deploy."
+      }
+     ],
+     "recalls": [
+      {
+       "campaign": "13V229000",
+       "same_failure": true
+      },
+      {
+       "campaign": "18V426000",
+       "same_failure": true
+      },
+      {
+       "campaign": "19V296000",
+       "same_failure": true
+      }
+     ],
+     "unsaid": [],
+     "doubts": []
+    },
+    "complaints": {
+     "11786539": "Vehicle Safety Complaint – Unexpected Airbag Deployment  Vehicle: 2026 Chevrolet Trax  On Friday, December 11, 2026, while driving my 2026 Chevrolet Trax on a public roadway, the vehicle’s airbags unexpectedly deployed without an actual rollover occurring. There was no rollover, and I am seeking an explanation as to why the airbag system activated under these circumstances.  Following the incident, the vehicle’s Event Data Recorder (EDR), commonly referred to as the vehicle’s black box, was retrieved. I was informed that the recorded data indicated the vehicle’s system was detecting a possible rollover event. However, the vehicle never rolled over. This raises serious concerns about a potential malfunction within the vehicle’s airbag or rollover detection system.  Thankfully, I was able to walk away from the incident without major injuries, although I experienced soreness afterward. Howe…",
+     "11774038": "On September 5, 2026, the airbags in my 2026 Chevrolet Trax unexpectedly deployed while I was driving. I did not hit another vehicle or object, and I was not aware of any collision that would have caused the airbags to deploy. This was extremely concerning because my vehicle was relatively new, and I did not understand why the airbag system activated.  I took my vehicle to a Chevrolet dealership to have the situation evaluated. The dealership informed me that the incident was not caused by a malfunction or recall, but I have not received a clear explanation of what specifically triggered the airbags. I was also told that I may have been driving too fast, but no clear technical explanation was provided to support that conclusion.  I contacted General Motors Customer Assistance to request an explanation and assistance with the repairs. GM informed me that it would not cover the repairs, bu…",
+     "11744667": "Service Safety Restraint System warning light keeps coming on. I have taken it to Classic Chevrolet in Oklahoma City 6 times now for the same issue. I have opened a case with GM(XXX). I have been told that GM engineers have been on the phone with the dealership to get this repaired yet it is back in the shop at the dealership again. It has been explained to me that this warning light indicates that the air bags may not work if an accident occurs or the airbags may just deploy as I am driving down the road. That is the safety issue I am reporting. If even the GM engineers cannot fix this problem then I would say that it is a serious problem putting many people at risk. I wanted this in writing. This safety issue needs to be looked into and a recall needs to occur as I am sure I am not the only GM customer driving an unsafe 2026 Chevrolet Trax.  INFORMATION REDACTED PURSUANT TO THE FREEDOM…",
+     "11744059": "I was driving at about 10 mph in a suburban Buffalo retail parking lot when I was T-boned by a driver coming at me perpendicular at a much higher rate of speed who hit me squarely on the driver's side front and rear door.  Airbags did not deploy. Yes, my safety was put at risk.  I was injured.  The problem has not been reproduced or confirmed by dealer or anyone else.  Noone has inspected the vehicle yet.  There were no warning signs prior to the accident."
+    },
+    "facts": {
+     "11786539": {
+      "received": "2026-12-18",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11774038": {
+      "received": "2026-10-27",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11744667": {
+      "received": "2026-06-17",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11744059": {
+      "received": "2026-06-14",
+      "miles": null,
+      "crash": true,
+      "fire": false,
+      "injured": 1
+     }
+    },
+    "read": {
+     "complaints": 5,
+     "crashes": 2,
+     "fires": 0,
+     "with_miles": 0,
+     "median_miles": null
+    },
+    "years": [
+     {
+      "model_year": 2024,
+      "complaints": 7,
+      "last_12_months": 3,
+      "year_before": 3,
+      "last_3_months": 0,
+      "crashes": 5,
+      "fires": 0,
+      "injured": 9,
+      "deaths": 0
+     },
+     {
+      "model_year": 2025,
+      "complaints": 7,
+      "last_12_months": 3,
+      "year_before": 4,
+      "last_3_months": 0,
+      "crashes": 7,
+      "fires": 0,
+      "injured": 8,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 5,
+      "last_12_months": 5,
+      "year_before": 0,
+      "last_3_months": 2,
+      "crashes": 2,
+      "fires": 0,
+      "injured": 1,
+      "deaths": 0
+     }
+    ],
+    "recalls": {
+     "13V229000": {
+      "campaign": "13V229000",
+      "reported": "2013-05-30",
+      "parts": "AIR BAGS",
+      "text": "CODA Automotive (CODA) is recalling certain model year 2012 CODA vehicles.  The side curtain airbags may have been improperly rolled during production which could cause the airbag to not deploy as intended. In the event of a crash necessitating side curtain airbag deployment, the side curtain airbags may fail to deploy as intended, increasing the risk of injury.",
+      "where": "other vehicles"
+     },
+     "18V426000": {
+      "campaign": "18V426000",
+      "reported": "2018-06-25",
+      "parts": "AIR BAGS",
+      "text": "Mazda North American Operations (Mazda) is recalling certain 2018 Mazda CX-5 vehicles.  In the event of a side impact or rollover crash, the side curtain air bags may not properly unfold during deployment.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) number 226, \"Ejection Mitigation.\" If the air bags do not deploy properly in a crash, it can increase the risk of injury.",
+      "where": "other vehicles"
+     },
+     "19V296000": {
+      "campaign": "19V296000",
+      "reported": "2019-04-11",
+      "parts": "AIR BAGS",
+      "text": "Karma Automotive (Karma) is recalling certain 2018 Karma Revero vehicles.  In the event of a roll over crash, the side curtain/head protection air bags may not deploy as intended due to a rollover sensor system that is not enabled.  The system also lacks an instrument cluster warning light and a description of the system in the owner's manual.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) number 226, \"Ejection Mitigation.\" If the side air bags do not deploy as intended in a roll over crash, it can increase the risk of injury.",
+      "where": "other vehicles"
+     }
+    },
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 5,
+     "tokens": 7886,
+     "seconds": 24.2,
+     "dollars": 0.002797
+    }
+   }
+  ]
+ ]
+}
