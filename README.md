@@ -14,7 +14,7 @@ The last test covers 2015 to 2018, four years that nobody had looked at, and its
 
 **The next test is running in public.** The 20 warnings of November 2026 were published on January 1, 2027, and do not change any more. [The website](https://josephkpaul.github.io/Showcase-Project/) counts [how many come true](docs/decisions/0034-a-test-that-everybody-can-watch.md).
 
-**How it works.** Databricks loads the real complaints, recalls and investigations, and how many vehicles of each model were built. A text model names the part when the driver did not, a second model ranks the vehicle parts, and a search finds past recalls that match a driver's story. For each warning, AI agents read the complaints and draft a case, code looks up every quote, and a past recall counts only if two models agree that it is the same failure. An investigator watches them work, reads the evidence and decides, and an audit trail keeps every step. The whole system runs with Docker Compose or on Kubernetes, with monitoring.
+**How it works.** Databricks loads the real complaints, recalls and investigations, and how many vehicles of each model were built. A text model names the part when the driver did not, a second model ranks the vehicle parts, and a search finds past recalls that match a driver's story. For each warning, AI agents read the complaints and draft a case. Code looks up every quote, a second model looks for the source of [every claim](docs/decisions/0032-every-claim-needs-a-source.md), and a past recall counts only if two models agree that it is the same failure. An investigator watches them work, reads the evidence and decides, and an audit trail keeps every step. The whole system runs with Docker Compose or on Kubernetes, with monitoring.
 
 The search for past recalls was tested on 278 real complaints in which the driver had named the recall. With that hint removed, **the right recall came first for 69% of them**, against 23% for a blind guess. When it looks for similar failures on other vehicles, 70% of the first five results are about the right part, against 8% by chance.
 
@@ -34,7 +34,7 @@ docker compose up --build
 
 Open <http://localhost:3000> and sign in as `investigator` with the password `local-dev-only`. You see 20 real warnings of November 2026. Open the Honda Odyssey, third on the list, and click **Let the agents investigate**. To stop, press `Ctrl+C`, then run `docker compose down`.
 
-This needs no account, because eight real investigations are recorded in the project. The [stage 6 guide](docs/stage-6-product.md#7-run-it-yourself) has a demonstration of three minutes, and it shows how to use the real models with a free Databricks workspace.
+This needs no account, because a real investigation of each of the 20 is recorded in the project. The [stage 6 guide](docs/stage-6-product.md#7-run-it-yourself) has a demonstration of three minutes, and it shows how to use the real models with a free Databricks workspace.
 
 ## What is inside
 
@@ -44,7 +44,7 @@ This needs no account, because eight real investigations are recorded in the pro
 | --- | --- | --- |
 | `services/web` | React, TypeScript, nginx | The investigator's page: warnings, live steps, marked quotes, decision |
 | `services/case-service` | Java, Spring Boot, Spring Security, Flyway | Cases, roles, decisions, and an audit trail that can only grow |
-| `services/agent-api` | Python, FastAPI, LangGraph, LangChain | Investigates a warning: finds planted instructions, drafts a case, looks up every quote, and lists the recalls that two models call the same failure |
+| `services/agent-api` | Python, FastAPI, LangGraph, LangChain | Investigates a warning: finds planted instructions, drafts a case, looks for the source of every quote and claim, and lists the recalls that two models call the same failure |
 | `services/evidence` | Python, Model Context Protocol (MCP) | Offers the data to agents as three tools that can only read |
 | `postgres` | PostgreSQL, pgvector | Cases, and the search for similar ones. The same tables work in Lakebase, the PostgreSQL inside Databricks |
 | `raw-archive` | SeaweedFS (S3 API) | Local S3 storage for original files |

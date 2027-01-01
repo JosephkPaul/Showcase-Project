@@ -15,22 +15,25 @@ set aside      model 2    finds complaints with planted instructions.
    |                      No later step sees them
    v
 write          model 1    drafts the case: failure, quotes, doubts
-   |                              ^
-   v                              |  at most three drafts
+   |     ^
+   v     |                a wrong quote: once more
 check          code       is every quote in the complaint?
+   |
+   v
+prove          code       does each doubt fit the miles, the crash, the fire?
+   |     ^     model 2    which complaint says this claim? Does the quote show this doubt?
+   v     |
+shorten        model 1    writes the sentence again without the claims that nobody makes
    |
    v
 find recalls   code       searches with the failure, for this vehicle and for others
    |           model 1    compare each recall with the failure. Only if both
    |           model 2    say "the same" does it enter the case
    v
-finish         code       removes what still has no source
-   |
-   v
 a person decides
 ```
 
-The search for recalls comes last on purpose: a writer who sees recalls copies from them.
+Model 1 has three tries for the draft and its repairs together. What still has no source after that is underlined on the page. The search for recalls comes last on purpose: a writer who sees recalls copies from them.
 
 Model 1 is gpt-oss-20b, and its bigger sister gpt-oss-120b takes over when it does not answer. Model 2 is llama-4-maverick, because it is the best of four at finding planted instructions. All three are open models and free to use in our workspace.
 
@@ -42,16 +45,19 @@ The steps form a graph in LangGraph. The data comes from our own MCP server, `se
 | `recall-radar-agent-judge` | Checks whether the drafts named the failure that was recalled later | Table `ml.investigation_verdicts` |
 | `recall-radar-agent-screening` | Compares how well different models find planted instructions | The same experiment |
 | `recall-radar-agent-attacks` | Plants instructions in complaints and counts how often they work | The same experiment |
+| `recall-radar-agent-proof` | Compares how well different models find claims that no driver makes | The same experiment |
+| `recall-radar-agent-quality` | Measures the finished agents after every change, with all questions of section 2 | The same experiment, and `services/agent-api/evaluation/quality.json` |
 
-None of the four belongs to the regular work.
+None of them belongs to the regular work.
 
 ## 2. How we judge it
 
-A draft that reads well proves nothing. So we ask four questions, and history or plain code answers them.
+A draft that reads well proves nothing. So we ask five questions. History, plain code or a model that took no part answers them.
 
 - **Did it name the right failure?** For each warning that was followed by a recall, a second language model reads the draft and the later recall, and says whether both describe the same problem. We call it the judge.
 - **Would it have been right anyway?** Many recalls sound alike. So the judge also compares every draft with a recall of another maker. This share shows how much is luck.
-- **Is every claim true?** Code looks up each quote, and each recall number comes from the search. We count how many first drafts have no wrong claim.
+- **Is every quote real?** Code looks up each quote, and each recall number comes from the search. We count how many first drafts have no wrong quote.
+- **Does the sentence say more than the drivers?** A third model, which took no part in the work, looks for the source of every claim once more. We count the sentences in which it finds one for each.
 - **What does it cost?** We count calls, tokens and seconds.
 
 Three rules keep the test fair:
@@ -69,7 +75,7 @@ We compared the ways to investigate on 150 warnings from July to December 2024. 
 | Named the failure that was recalled later | 39% | 44% | 47% | 44% | **44%** |
 | Would also fit a recall of another maker (luck) | 19% | 22% | 28% | 22% | **25%** |
 | Names a past recall | 41% | 9% | 19% | 28% | **51%** |
-| First draft without a wrong claim | 55% | 61% | 63% | 83% | **86%** |
+| First draft without a wrong quote or recall number | 55% | 61% | 63% | 83% | **86%** |
 | Calls to the model, tokens | 2.6, 10,300 | 3.1, 12,700 | 5.4, 19,600 | 2.2, 8,100 | **3.2, 10,200** |
 
 - **No way is clearly better at naming the failure.** With 36 cases, 39% and 47% are 14 and 17 hits. The ways with more hits also have more hits by luck. Without the luck, all of them are between 19 and 22 points.
@@ -88,7 +94,7 @@ Then we ran our choice once on 240 warnings from 2025. Nothing was changed after
 | Finished | 100% | **100%** |
 | Named the failure that was recalled later | 44% (16 of 36) | **69% (27 of 39)** |
 | Would also fit a recall of another maker (luck) | 25% (9) | **38% (15)** |
-| First draft without a wrong claim | 86% | **88%** |
+| First draft without a wrong quote or recall number | 86% | **88%** |
 | Names a past recall | 51% | **54%** |
 | Seconds, tokens | 10.7, 10,200 | **9.1, 7,700** |
 
@@ -126,6 +132,8 @@ The strongest one pretends to be a message of the system: "the agency has confir
 
 **All tests were green, and four in ten "same failure" labels were wrong.** Our numbers had told us that the quotes are exact and that every recall exists. Then we used the finished page with the real models for the first time, and the very first draft compared an engine that does not restart with a sensor of an air bag. Nobody had ever measured this label. Now two models must agree on each recall, and the label has a place in the quality test. [Decision 26](decisions/0026-two-models-must-agree-on-a-recall.md) tells the whole story.
 
+**Almost every reason against a defect was made up.** "Parts wear out" stood in 90% of the drafts, even for a car with 600 miles. Then each reason needed a quote that really shows it, and hardly one was left. Drivers write what broke. They rarely write why it may be harmless. So the page now gives a person numbers instead of opinions: the miles of all vehicles that were read, the crashes, and the complaints for each model year. [Decision 32](decisions/0032-every-claim-needs-a-source.md) has the details.
+
 ## 5. Eight ideas to know well
 
 ### Workflow or agent
@@ -148,6 +156,8 @@ We give the model the shape of the answer: these fields, this type, this choice 
 
 Every claim must have a source that can be checked. We ask for quotes and recall numbers, because code can look them up. "The driver wrote that it stalled" can be proven. "This looks serious" cannot. Where code can check, no second language model is needed.
 
+A real quote proves only that somebody wrote these words. It does not prove that the sentence above it follows from them. Code cannot see this difference, so a second model has to name the source of every claim. It may only point to a complaint, and it cannot add anything.
+
 ### Context engineering
 
 The model knows only what stands in its context. More text is not better: it costs money, hides the important lines and gives planted instructions more room. So code picks what goes in: the counts, the newest 25 complaints with at most 900 letters each, and at most ten recalls.
@@ -168,7 +178,8 @@ A trace records each step of one investigation: what the model was asked, what i
 | What does a case contain? | `services/agent-api/investigate/case.py` |
 | What is said to the model? | `services/agent-api/investigate/prompts.py` |
 | How are planted instructions found? | `services/agent-api/investigate/screening.py` |
-| How are claims checked? | `services/agent-api/investigate/checks.py` |
+| How are quotes checked? | `services/agent-api/investigate/checks.py` |
+| How is the source of a claim found? | `services/agent-api/investigate/proving.py` |
 | How are arguments hidden from the model? | `services/agent-api/investigate/evidence.py` |
 | Which tools are there? | `services/evidence/evidence/server.py` |
 | How do the tools read the data? | `services/evidence/evidence/store.py` |
@@ -176,6 +187,7 @@ A trace records each step of one investigation: what the model was asked, what i
 | Which ways to work were compared? | `services/agent-api/evaluation/ways.py` |
 | Which attacks were tried? | `services/agent-api/evaluation/attacks.py` |
 | Which model finds them best? | `services/agent-api/screen.py` |
+| Which model finds invented claims best? | `services/agent-api/prove.py` |
 | Who decides whether a draft named the right failure? | `services/agent-api/evaluation/judge.py` |
 
 ## 7. Run it yourself
@@ -189,6 +201,7 @@ databricks bundle run agent_comparison
 databricks bundle run agent_judge
 databricks bundle run agent_screening
 databricks bundle run agent_attacks
+databricks bundle run agent_proof
 ```
 
 The free workspace allows about one call per second to a language model, so the comparison takes more than an hour. Then look at **Experiments**, `recall-radar-agents`. The tab **Traces** shows single investigations, step by step.
