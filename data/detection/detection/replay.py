@@ -18,7 +18,12 @@ def candidates(history: History, month: int, minimum: int = 3) -> np.ndarray:
 
 
 def pick(
-    history: History, cells: np.ndarray, values: np.ndarray, most: int, reach: int = REACH
+    history: History,
+    cells: np.ndarray,
+    values: np.ndarray,
+    most: int,
+    reach: int = REACH,
+    of_one_part: int | None = None,
 ) -> list[tuple[int, np.ndarray]]:
     """The best cells, and for each one the cells that belong to the same warning.
 
@@ -26,6 +31,7 @@ def pick(
     investigations cover several model years too, and nobody wants to read about one car twice.
     """
     model_part, year = history.group(*MODEL_PART), history.cells.model_year.to_numpy()
+    part = history.group("component_group")
     free = np.zeros(len(history.cells), dtype=bool)
     free[cells] = True
     picked = []
@@ -36,11 +42,18 @@ def pick(
             near = (model_part == model_part[cell]) & (np.abs(year - year[cell]) <= reach)
             picked.append((int(cell), np.flatnonzero(free & near)))
             free &= ~near
+            if sum(part[other] == part[cell] for other, _ in picked) == of_one_part:
+                free &= part != part[cell]
     return picked
 
 
 def replay(
-    history: History, score: Score, months: range, per_month: int = 20, reach: int = REACH
+    history: History,
+    score: Score,
+    months: range,
+    per_month: int = 20,
+    reach: int = REACH,
+    of_one_part: int | None = None,
 ) -> pd.DataFrame:
     """Flags the best new parts every month. A part that belongs to an old warning is not new."""
     model_part, year = history.group(*MODEL_PART), history.cells.model_year.to_numpy()
@@ -49,7 +62,7 @@ def replay(
     for month in months:
         cells = np.flatnonzero(candidates(history, month) & ~flagged)
         values = score(history, month)
-        for cell, covers in pick(history, cells, values, per_month, reach):
+        for cell, covers in pick(history, cells, values, per_month, reach, of_one_part):
             soonest = history.recall[covers].min() - month
             alerts.append((cell, month, float(values[cell]), covers, soonest))
             flagged |= (model_part == model_part[cell]) & (np.abs(year - year[cell]) <= reach)
