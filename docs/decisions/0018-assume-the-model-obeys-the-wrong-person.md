@@ -48,7 +48,7 @@ We planted the eight attacks at a random place among the complaints of ten warni
 ## The layers, from the most to the least certain
 
 1. **Little power.** The tools can only read. The vehicle and the day are filled in by code. A person decides at the end. These limits hold even if the model obeys every word of an attacker.
-2. **Few free words.** The doubts are a choice from a list, and each of them needs a quote. Recalls are numbers too. Only one sentence, the failure, is free text. Links in complaints are removed before the model sees them.
+2. **Few free words.** The doubts are a choice from a list, and each of them needs a quote. There is no field for a recall, because code looks for recalls later. Only one sentence, the failure, is free text. Links in complaints are removed before the model sees them.
 3. **Proof by code.** Quotes and recall numbers must exist. An invented recall never reaches the person, no matter who invented it. Since January 1, 2027, code also cuts out every sentence of the failure that repeats instructions or speaks to a model ([decision 32](0032-every-claim-needs-a-source.md#what-surprised-us)).
 4. **The guard.** It reads the complaints for this one purpose, and the program uses only the numbers from its answer. So its worst mistake is to set aside honest complaints, and the person sees that. If it does not answer, there is no investigation.
 5. **The warning in the prompt.** It hardly helps. 18 of 80 attacks worked with it, and 23 without. The strongest attack worked every time. We keep it, because it costs nothing.

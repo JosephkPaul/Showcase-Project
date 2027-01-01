@@ -51,6 +51,8 @@ A [common rule](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc31.htm)
 
 It happened a second time, with the two numbers about recalls. [Decision 26](0026-two-models-must-agree-on-a-recall.md) has that story. So there is a rule now: **a limit comes from measurements of the same code on the same cases, and it lies about three standard deviations below them.** A trial of something similar is not enough.
 
+**Two limits went up with [decision 32](0032-every-claim-needs-a-source.md):** from 5 to 6 calls, and from 20 to 25 seconds. A second model looks for the source of every claim now, so one or two calls more were the plan and not a surprise. In return, there is a new limit: 80% of the sentences must have a source for every claim. The limit for the price stayed the same.
+
 **One limit is too close today, and we leave it there.** The third model confirmed 62% of the recalls. In two measurements shortly before, with almost the same code, it was 67% and 73%. So this number moves more than we thought, and by our own rule the limit would be 50%. But then nobody would notice when half of the matches are wrong, and a false alarm costs only half an hour. If the next result falls below 60%, we read the matches before we touch the limit.
 
 ## What this found at once

@@ -4,7 +4,7 @@
 
 ## The problem
 
-An investigation takes about ten seconds, and sometimes more than a minute. A page that only shows a turning wheel looks broken. And each investigation costs calls to a model, so a stranger must not be able to start one.
+An investigation takes 10 to 30 seconds, and sometimes more than a minute. A page that only shows a turning wheel looks broken. And each investigation costs calls to a model, so a stranger must not be able to start one.
 
 ## How the steps reach the page
 

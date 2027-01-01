@@ -74,7 +74,7 @@ The [same test](0024-no-change-of-the-agents-without-a-measurement.md) again, 90
 - **The trial had other cases.** The 30 cases that were not in it have fewer recalls, in both versions.
 - **The number moves by itself**, by about 0.15 for a test with 90 cases.
 
-The limits now follow the rule of [decision 24](0024-no-change-of-the-agents-without-a-measurement.md), three of these steps below the measured value: **1.3 recalls for each case**. That is still almost three times of what the old writer listed (43 in 90 cases). By the same rule, at least **60%** of them must be confirmed instead of 70%. The limit for the calls became stricter at the same time: five, not six.
+The limits now follow the rule of [decision 24](0024-no-change-of-the-agents-without-a-measurement.md), three of these steps below the measured value: **1.3 recalls for each case**. That is still almost three times of what the old writer listed (43 in 90 cases). By the same rule, at least **60%** of them must be confirmed instead of 70%. The limit for the calls became stricter at the same time: five, not six. ([Decision 32](0032-every-claim-needs-a-source.md) needed the sixth again.)
 
 This is the second time that we lowered a limit after a red result, so be suspicious. The explanation with the copies fits all numbers, but it is no proof: cases that were high in one test also tend to fall in the next.
 

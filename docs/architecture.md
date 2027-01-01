@@ -43,7 +43,7 @@ A border is a place where we stop trusting what comes in.
 | Decision | What we gave up |
 | --- | --- |
 | [Two services](decisions/0001-two-backends.md): the agents cannot change a case | One more service to run |
-| [Judge by replaying the past](decisions/0007-judge-by-replaying-the-past.md) | Two years of data can be used only once |
+| [Judge by replaying the past](decisions/0007-judge-by-replaying-the-past.md) | Each year of data can be a final test only once |
 | [A simple model for the ranking](decisions/0008-simple-model-for-warnings.md) | Perhaps a little quality, if there were more recalls to learn from |
 | [Fixed steps for the agents](decisions/0017-fixed-steps-and-no-verdict.md) | They cannot follow a surprise |
 | [Agents draft, people decide](decisions/0019-agents-draft-people-decide.md) | Speed |
