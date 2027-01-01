@@ -116,18 +116,6 @@ def outcomes(alerts: pd.DataFrame, history: History) -> dict[str, pd.DataFrame]:
     }
 
 
-def by_make(alerts: pd.DataFrame, history: History) -> pd.DataFrame:
-    """Does our model accuse some makes too often, or overlook others?"""
-    found = outcomes(alerts[alerts.way == "model"], history)
-    shares = {
-        measure: rows.groupby(history.cells.make.to_numpy()[rows.cell]).success.agg(
-            ["size", "mean"]
-        )
-        for measure, rows in found.items()
-    }
-    return pd.concat(shares, axis=1).sort_values(("right", "size"), ascending=False)
-
-
 def interval(rows: pd.DataFrame, history: History, way: str, other: str, rounds: int = 2000):
     """How sure is it that one way is better? The 95% range of the difference in successes.
 

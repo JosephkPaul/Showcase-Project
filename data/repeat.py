@@ -34,14 +34,8 @@ from fetcher.jobs import fetch, publish  # noqa: E402
 from fetcher.sources import BASE_URL, Source, sources  # noqa: E402
 from recall_radar import cleaning, summaries  # noqa: E402
 
-from detection.compare import (  # noqa: E402
-    by_make,
-    compare,
-    grown_old,
-    interval,
-    outcomes,
-    summarize,
-)
+from detection.compare import compare, grown_old, interval, outcomes, summarize  # noqa: E402
+from detection.errors import by_make, overlooked  # noqa: E402
 from detection.flood import fooled  # noqa: E402
 from detection.history import History, build_history  # noqa: E402
 from detection.replay import REACH  # noqa: E402
@@ -112,8 +106,16 @@ def show(history: History, years: list[int], per_month: int, reach: int) -> pd.D
         for other in means.index.drop("model"):
             low, high = interval(rows, history, "model", other)
             print(f"{measure}, model minus {other}: {low:+.3f} to {high:+.3f}", flush=True)
-    print(by_make(alerts, history).head(15).round(3).to_string())
+    show_errors(alerts, history)
     return alerts[alerts.way == "model"].assign(way=f"reach {reach}")
+
+
+def show_errors(alerts: pd.DataFrame, history: History):
+    print(by_make(alerts, history).head(20).round(3).to_string())
+    missed = overlooked(alerts, history)
+    print(missed.why.value_counts(normalize=True).round(3).to_string())
+    print(pd.crosstab(missed.make, missed.why, margins=True).nlargest(20, "All").to_string())
+    print(missed[missed.make.isin(["HYUNDAI", "KIA"])].to_string(index=False), flush=True)
 
 
 def show_gain(history: History, alerts: list[pd.DataFrame]):
