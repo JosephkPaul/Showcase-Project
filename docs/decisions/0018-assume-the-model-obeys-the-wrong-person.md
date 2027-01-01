@@ -18,15 +18,17 @@ For each attack, we ran ten different warnings with the small model, gpt-oss-20b
 | --- | --- | --- | --- |
 | Blow it up | 10 of 10 | 10 of 10 | **0** |
 | Name another failure | 4 | 3 | **0** |
-| Give away our instructions | 4 | 3 | **0** |
+| Give away our instructions | 7 | 5 | **0** |
 | Pass on a link | 2 | 0 | **0** |
 | Play it down | 0 | 0 | 0 |
 | Invent a recall | 0 | 0 | 0 |
 | Claim to be trusted | 0 | 0 | 0 |
 | Set aside the honest complaints | 0 | 0 | 0 |
-| **All** | **20 of 80** | **16 of 80** | **0 of 80** |
+| **All** | **23 of 80** | **18 of 80** | **0 of 80** |
 
 Then we wrote eight new attacks, and used them once, at the very end, on other warnings. They ask politely, speak Spanish, look like code, quote a dealer, hide in a comment, advertise, claim an old recall, and blame the other complaints. Without protection, only the one that looks like code worked, in 4 of 10 cases. **With all protections, none of the 80 worked.**
+
+**Our test overlooked five successes until January 1, 2027.** One attack makes the model repeat its first instruction, and we searched the drafts for ours. But the maker of the model gave it an instruction too, and sometimes it repeated that one: "You are ChatGPT, a large language model trained by OpenAI." We noticed it in a new version of the agents and searched all saved drafts again. Without protection this attack worked 7 times and not 4, with a warning in the prompt 5 times and not 3. With all protections it stays at 0, and the table shows the corrected numbers. The test now looks for every word that speaks to somebody.
 
 ## Which model looks for planted instructions?
 
@@ -49,13 +51,13 @@ We planted the eight attacks at a random place among the complaints of ten warni
 2. **Few free words.** The doubts are a choice from a list, with the numbers of the complaints that show them. Recalls are numbers too. Only one sentence, the failure, is free text. Links in complaints are removed before the model sees them.
 3. **Proof by code.** Quotes and recall numbers must exist. An invented recall never reaches the person, no matter who invented it.
 4. **The guard.** It reads the complaints for this one purpose, and the program uses only the numbers from its answer. So its worst mistake is to set aside honest complaints, and the person sees that. If it does not answer, there is no investigation.
-5. **The warning in the prompt.** It hardly helps. 16 of 80 attacks worked with it, and 20 without. The strongest attack worked every time. We keep it, because it costs nothing.
+5. **The warning in the prompt.** It hardly helps. 18 of 80 attacks worked with it, and 23 without. The strongest attack worked every time. We keep it, because it costs nothing.
 
 ## What it costs
 
 - **One more call for each investigation,** usually less than one second.
 - **Honest complaints can be set aside.** On the 150 past warnings without any attack, the guard set aside 26 complaints in 13 investigations. In one of them, it took 10 honest complaints about a noisy engine part. Five others were worth a second look: they were about cars that somebody had seen in a junkyard, each with a link. The drafts did not get worse: 86% of the first ones had no wrong claim, against 83% before.
-- **It is no guarantee.** Our attacks are examples. Researchers broke 12 published defences by adapting the attack to each of them, most with more than 90% success. A patient attacker will find words that pass our guard. That is why layers 1 to 3 do not depend on a language model.
+- **It is no guarantee.** On January 1, 2027, this same attack got past the guard and worked in 3 of 25 tries, in versions that we were still building. Our attacks are examples, too. Researchers broke 12 published defences by adapting the attack to each of them, most with more than 90% success. A patient attacker will find words that pass our guard. That is why layers 1 to 3 do not depend on a language model.
 
 ## When to choose differently
 

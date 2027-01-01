@@ -49,7 +49,7 @@ Each record says why we chose as we did. Most also say what else was possible, w
 | 15 | [Test the agents only on recalls they cannot know](0015-test-agents-on-what-they-cannot-know.md) | A language model does not foresee an old recall. It remembers it |
 | 16 | [One MCP server for all evidence, and hidden arguments](0016-one-server-for-all-evidence.md) | The model cannot change what it does not see, such as the vehicle and the day |
 | 17 | [Fixed steps, one model, and no verdict](0017-fixed-steps-and-no-verdict.md) | A team of agents needed twice as many calls and found nothing more |
-| 18 | [Assume the model obeys the wrong person](0018-assume-the-model-obeys-the-wrong-person.md) | Without protection, 24 of 160 planted instructions worked. With all protections, none did |
+| 18 | [Assume the model obeys the wrong person](0018-assume-the-model-obeys-the-wrong-person.md) | Without protection, 27 of 160 planted instructions worked. With all protections, none did |
 | 19 | [Agents draft, people decide, and the database remembers](0019-agents-draft-people-decide.md) | "The AI said so" is no answer when somebody asks months later |
 | 24 | [No change of the agents without a measurement](0024-no-change-of-the-agents-without-a-measurement.md) | One sentence less in a prompt breaks no test, and it can halve the quality |
 | 26 | [Two models must agree before we write "same failure"](0026-two-models-must-agree-on-a-recall.md) | 17 of 43 such labels were wrong. In our trial, it was 4% afterwards |

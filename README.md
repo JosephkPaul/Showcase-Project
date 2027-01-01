@@ -17,7 +17,7 @@ Recall Radar looks for unusual patterns in the complaints that the US road safet
 | [Warnings](docs/stage-3-detection.md#3-the-result) that were followed by a recall of that part within 12 months | **1 in 8** | 1 in 29 by chance, and 1 in 13 for the parts with the most complaints |
 | [Search](docs/stage-4-retrieval.md#3-the-result): the right past recall came first, for 278 real complaints | **69%** | 23% for a blind guess |
 | [Agents](docs/stage-5-agents.md#3-the-result): their case named the failure that was recalled later | **27 of 39** | 15 of 39 by luck, because many recalls sound alike |
-| [Instructions planted in complaints](docs/decisions/0018-assume-the-model-obeys-the-wrong-person.md) that worked | **0 of 160** | 24 of 160 without protection |
+| [Instructions planted in complaints](docs/decisions/0018-assume-the-model-obeys-the-wrong-person.md) that worked | **0 of 160** | 27 of 160 without protection |
 | [Clicks that failed](docs/stage-7-operations.md#2-what-we-broke-on-purpose-and-what-a-person-noticed) while one good and two broken versions were released | **0 of 2,356** | 2 of 66 when the only database dies |
 
 **What did not work as we hoped.** A formula with one line warns [almost as well](docs/stage-3-detection.md#3-the-result) as our model. [Seven more sources of data](docs/decisions/0029-signals-that-did-not-help.md) did not help, and [a team of agents](docs/decisions/0017-fixed-steps-and-no-verdict.md) found no more than fixed steps.
