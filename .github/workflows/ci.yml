@@ -131,7 +131,8 @@ jobs:
             'q={ resource.service.name = "agent-api" } && { resource.service.name = "case-service" }' |
             tee /tmp/traces | grep -q '/api/investigations/' || (cat /tmp/traces; exit 1)
           curl -fsS "$grafana/dashboards/uid/recall-radar" | grep -q "Price of one investigation"
-          curl -fsS "$grafana/v1/provisioning/alert-rules" | grep -q "investigations-fail"
+          curl -fsS "$grafana/v1/provisioning/alert-rules" | tee /tmp/alarms | grep -q "investigations-fail"
+          grep -q "day-too-expensive" /tmp/alarms
       # Most people start the system without the monitoring, so the lines above would not see this.
       - name: Without the monitoring, the services start without an error
         run: |
@@ -169,12 +170,13 @@ jobs:
           kubectl apply -f deploy/namespace.yaml
           helm install recall-radar deploy/recall-radar --namespace recall-radar --rollback-on-failure --wait --timeout 4m
           kubectl --namespace recall-radar logs job/check
-      - name: The agents cannot reach the database, even if they wanted to
+      - name: The agents cannot reach the database or the outside, even if they wanted to
         run: |
           try() { kubectl --namespace recall-radar exec deploy/agent-api -- python -c \
             "import socket; socket.create_connection(('$1', $2), 5)"; }
           try case-service 8080
           if try postgres 5432; then echo "They can!" && exit 1; fi
+          if try github.com 443; then echo "They can send something away!" && exit 1; fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: "22", cache: npm, cache-dependency-path: services/web/package-lock.json }
       - name: A real browser goes the whole way, now on Kubernetes
@@ -183,6 +185,9 @@ jobs:
       - name: Release good and bad versions while a person works, then break things
         shell: bash
         run: python deploy/rehearse.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Lose the database, and get it back from the backup
+        shell: bash
+        run: python deploy/restore.py | tee -a "$GITHUB_STEP_SUMMARY"
       - if: failure()
         run: |
           kubectl --namespace recall-radar get pods,events

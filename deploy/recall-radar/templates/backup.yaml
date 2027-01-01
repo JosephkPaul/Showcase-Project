@@ -1,0 +1,61 @@
+# A copy of the database every night, kept for a week. It lies on a volume of its own, so it
+# survives a lost database. It does not survive a lost machine: a company would send it to another
+# place, or use a database that somebody else looks after.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backup
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 1Gi } }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup
+spec:
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels: { app: backup }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            fsGroup: 999
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: backup
+              image: pgvector/pgvector:pg17
+              env:
+                - { name: PGHOST, value: postgres }
+                - { name: PGDATABASE, value: recall_radar }
+                - { name: PGUSER, value: recall }
+                - { name: PGPASSWORD, valueFrom: { secretKeyRef: { name: passwords, key: database } } }
+              command: [sh, -euc]
+              args:
+                - |
+                  file=/backup/$(date -u +%Y-%m-%dT%H-%M-%S).dump
+                  pg_dump --format=custom --file="$file.part"
+                  # Half a copy never gets the name of a whole one.
+                  pg_restore --list "$file.part" | grep -q "TABLE DATA public events"
+                  mv "$file.part" "$file"
+                  ls -l "$file"
+                  ls -1t /backup/*.dump | tail -n +8 | xargs -r rm
+              resources:
+                requests: { cpu: 50m, memory: 64Mi }
+                limits: { memory: 128Mi }
+              securityContext: {{- include "container-rights" . | nindent 16 }}
+              volumeMounts:
+                - { name: backup, mountPath: /backup }
+                - { name: tmp, mountPath: /tmp }
+          volumes:
+            - { name: backup, persistentVolumeClaim: { claimName: backup } }
+            - { name: tmp, emptyDir: {} }
