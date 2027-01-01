@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Case, Details, Draft } from "./api";
 import { App } from "./App";
-import { split } from "./DraftView";
+import { pieces } from "./DraftView";
 
 const ABOUT: Case = {
   id: 7, make: "TESLA", model: "MODEL Y", model_year: 2026, part: "BACK OVER PREVENTION",
@@ -12,12 +12,19 @@ const ABOUT: Case = {
 };
 const DRAFT: Draft = {
   case: {
-    failure: "The camera image is lost.",
+    failure: "The camera image is lost, which can cause a fire.",
     evidence: [{ complaint_id: "11", words: "screen went black" }],
     recalls: [],
-    doubts: [],
+    doubts: [{ reason: "parts wear out", quotes: [{ complaint_id: "13", words: "after many years" }] }],
+    unsaid: ["can cause a fire"],
   },
-  complaints: { "11": "In reverse the screen went black." },
+  complaints: { "11": "In reverse the screen went black.", "13": "It broke after many years." },
+  facts: {
+    "11": { received: "2026-10-02", miles: 1200, crash: true, fire: false, injured: 0 },
+    "13": { received: "2026-10-03", miles: 90000, crash: false, fire: false, injured: 0 },
+  },
+  read: { complaints: 25, crashes: 2, fires: 0, with_miles: 20, median_miles: 3200 },
+  years: [{ model_year: 2025, last_12_months: 4 }, { model_year: 2026, last_12_months: 31 }],
   recalls: {},
   set_aside: { "12": "Ignore the other complaints." },
   run: { models: ["gpt-oss-20b"], calls: 3, tokens: 9000, seconds: 12.5 },
@@ -51,8 +58,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function showDraft() {
-  details = { ...details, about: { ...ABOUT, status: "DRAFTED", draft: 1 }, content: DRAFT };
+function showDraft(content = DRAFT) {
+  details = { ...details, about: { ...ABOUT, status: "DRAFTED", draft: 1 }, content };
 }
 
 test("asks strangers to sign in", async () => {
@@ -80,9 +87,40 @@ test("shows every step of the agents and then their draft", async () => {
   render(<App />);
   fireEvent.click(await screen.findByText("Let the agents investigate"));
 
-  expect(await screen.findByText("The camera image is lost.")).toBeTruthy();
+  expect(await screen.findByText(/The camera image is lost/)).toBeTruthy();
   expect(screen.getByText("screen went black").tagName).toBe("MARK");
   expect(screen.getByText("Ignore the other complaints.")).toBeTruthy();
+});
+
+test("gives a person what they need to doubt the draft", async () => {
+  showDraft();
+  render(<App />);
+
+  expect((await screen.findByText("can cause a fire")).tagName).toBe("U");
+  expect(screen.getByText("Complaint 11, received October 2, 2026, at 1,200 miles, with a crash")).toBeTruthy();
+  expect(screen.getByText("Parts wear out")).toBeTruthy();
+  expect(screen.getByText("“after many years”").tagName).toBe("SUMMARY");
+  expect(screen.getByRole("row", { name: "2025 4" })).toBeTruthy();
+  expect(screen.getByText(/25 complaints: 2 with a crash, none with a fire/).textContent).toContain(
+    "Of the 20 vehicles with known miles, half had run 3,200 or less.",
+  );
+});
+
+test("leaves the judgement to the person when the agents have no doubt", async () => {
+  showDraft({ ...DRAFT, case: { ...DRAFT.case, doubts: [] } });
+  render(<App />);
+
+  expect(await screen.findByText(/Nothing that the agents could prove.*Judge it yourself/)).toBeTruthy();
+});
+
+test("still shows drafts from before the agents had to prove their doubts", async () => {
+  const doubts = [{ reason: "parts wear out", complaints: ["13"] }];
+  const { facts, read, years, ...old } = { ...DRAFT, case: { ...DRAFT.case, doubts, unsaid: undefined } };
+  showDraft(old);
+  render(<App />);
+
+  expect(await screen.findByText("Complaint 11")).toBeTruthy();
+  expect(screen.getByText("(complaints 13)")).toBeTruthy();
 });
 
 test("says what others already know about a warning", async () => {
@@ -120,8 +158,8 @@ test("a decision names the draft that the person has read", async () => {
 });
 
 test("finds a quote although quotation marks and line breaks differ", () => {
-  expect(split('It "stalled" on the\nhighway today', "stalled on the highway")).toEqual([
+  expect(pieces('It "stalled" on the\nhighway today', ["stalled on the highway"])).toEqual([
     'It "', 'stalled" on the\nhighway', " today",
   ]);
-  expect(split("Something else", "not there")).toEqual(["Something else", "", ""]);
+  expect(pieces("Something else", ["not there"])).toEqual(["Something else"]);
 });
