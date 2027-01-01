@@ -51,7 +51,7 @@ This needs no account, because eight real investigations are recorded in the pro
 | `services/web` | React, TypeScript, nginx | The investigator's page: warnings, live steps, marked quotes, decision |
 | `services/case-service` | Java, Spring Boot, Spring Security, Flyway | Cases, roles, decisions, and an audit trail that can only grow |
 | `services/agent-api` | Python, FastAPI, LangGraph, LangChain | Investigates a warning: finds planted instructions, drafts a case, looks up every quote, and lists the recalls that two models call the same failure |
-| `services/evidence` | Python, Model Context Protocol (MCP) | Offers the data to agents as three tools that can only read |
+| `services/evidence` | Python, Model Context Protocol (MCP) | Offers the data as three tools that can only read, to our agents or to [your own assistant](docs/stage-5-agents.md#7-run-it-yourself) |
 | `postgres` | PostgreSQL, pgvector | Cases, and the search for similar ones. The same tables work in Lakebase, the PostgreSQL inside Databricks |
 | `raw-archive` | SeaweedFS (S3 API) | Local S3 storage for original files |
 | `deploy/recall-radar` | Kubernetes, Helm | Two copies of each service, releases without a pause, network rules, a nightly backup, and the way back when a release fails |

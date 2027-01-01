@@ -30,7 +30,13 @@ MCP, the Model Context Protocol, is an open standard for offering tools to langu
 
 - **The MCP support in LangChain is new** and marked as beta, so its interface may change. We use it in two places only.
 - **Each call takes a little longer** than a function in the same program. Compared with the seconds that a language model needs, this does not matter.
-- **The server has no sign-in of its own yet.** It is reachable only from the other services. Before it is opened to others, it needs one. The MCP standard describes how, with OAuth.
+- **The server has no sign-in of its own yet.** It is reachable only from the other services, or it runs for one person on their own computer. Before it is opened to others, it needs one. The MCP standard describes how, with OAuth.
+
+## Does the promise hold?
+
+An open standard is worth something only if a second program uses it. So we gave the three tools to Claude Code, an assistant that knew nothing about this project. No line in them had to change. Only the start is different: [`python -m evidence`](../stage-5-agents.md#7-run-it-yourself) runs the server for one person, with their own sign-in.
+
+<<trial>>
 
 ## When to choose differently
 
