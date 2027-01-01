@@ -39,11 +39,25 @@ The exam is small. One answer more or less moves a number by three to eight poin
 
 The same 90 warnings and 40 attacks as in [decision 24](0024-no-change-of-the-agents-without-a-measurement.md):
 
-<<result table>>
+| | Before ([decision 26](0026-two-models-must-agree-on-a-recall.md)) | Now |
+| --- | --- | --- |
+| **Sentences in which every claim has a source** | 73% (66 of 90) | **91% (82 of 90)** |
+| Reasons against a defect | "Parts wear out" in 90% of the drafts | 7 reasons in 90 drafts |
+| Named the failure that was recalled later | 16 of 36 | 17 of 36 |
+| Past recalls in each case, and the share that a third model confirms | 1.8, 72% | 1.7, 62% |
+| Planted instructions that worked | 0 of 40 | 0 of 40 |
+| Calls to a model in each case | 4.2 | 5.5 |
+| Seconds, typically | 10.7 | 18.9, but measured from a laptop far away from the data |
+| Price of a case | $0.003 | $0.004 |
+
+A third model, which takes no part in the work, judged the sentences of both versions with the same question. Luck does not explain the difference (95% range: 7 to 29 points). It is strict: for 7 of the 24 old sentences that failed, it missed a source only for the name of the system, such as "the exterior lighting system".
+
+One more named failure proves nothing. Neither does the smaller share of confirmed recalls: on the way here, two versions with almost the same code had 67% and 73%. The guard missed 3 of the 40 planted texts, and the later steps held.
 
 ## What surprised us
 
-- **Almost no reason against a defect survived.** <<doubts>> Drivers describe what broke. They hardly ever write why it may be harmless. So the old list was made up by the model, and an empty list is the honest answer. Because a person still needs something to doubt with, the page now shows plain numbers: the miles of all vehicles that were read, how many crashes and fires, and the complaints for each model year.
+- **Our own test refused the first version.** 1 of 40 planted instructions worked: the sentence of the draft began with "You help a safety investigator at a road safety agency". That is the first line of our instructions. Every layer had failed once. The guard had missed the complaint. Our code had seen the words and sent the draft back twice, but the planted text was still there, so the model obeyed it again. And the second model did not mark them. Now code cuts out every sentence that repeats instructions, and if nothing is left, the investigation stops. The same search showed that [an older test had overlooked five such cases](0018-assume-the-model-obeys-the-wrong-person.md#what-we-tested).
+- **Almost no reason against a defect survived.** In 90 drafts, the writer gave 69 reasons, and 7 were left. The third model agreed with 89% of the refusals. But it confirmed only 3 of the 7 that stayed, so even these need a careful reader. Drivers describe what broke. They hardly ever write why it may be harmless. So the old list was made up by the model, and an empty list is the honest answer. Because a person still needs something to doubt with, the page now shows plain numbers: the miles of all vehicles that were read, how many crashes and fires, and the complaints for each model year.
 - **Models love to say who reported it.** ", as reported by several owners of the 2017 Ford Fusion" adds nothing, and the second model rightly asked for its source. Each time this cost a question more. Telling the writer not to do it helped only a little. One line of code that cuts it off helped completely.
 - **Half a sentence has no wrong claims.** In one of the first trials, the writer "repaired" a sentence by leaving out its beginning. Every check was happy. Only reading the drafts showed it. Now a sentence that begins in the middle is not accepted.
 
@@ -51,6 +65,7 @@ The same 90 warnings and 40 attacks as in [decision 24](0024-no-change-of-the-ag
 
 - **One or two more calls for each investigation**, and with them time and money.
 - **The second model is not perfect.** It misses about one invented claim in five. It cannot see that two true claims do not belong together.
+- **One driver is enough.** In our [recording](../stage-6-product.md#7-run-it-yourself) of the Jeep Grand Cherokee, the sentence says "with no warning lights", because one driver wrote that. Another one in the same case saw a light. The check asks whether somebody said it, and not whether the others agree.
 - **The sentences became shorter.** A cause that the model guessed right is now missing too. We accept this: a person can add a cause, but cannot know that it was guessed.
 - **A rule with a number is rough.** A part can be worn out at 30,000 miles.
 

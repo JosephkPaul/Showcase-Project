@@ -52,7 +52,7 @@ On every push, 200 people work while somebody guesses as fast as possible. If 95
 
 ## When to choose differently
 
-If many people come, keep the connections open first, and then add copies. For live investigations, the limit is another one: the free workspace allows about one question a second to a language model, and one investigation needs six or seven. That is about ten investigations a minute, for everybody together.
+If many people come, keep the connections open first, and then add copies. For live investigations, the limit is another one: the free workspace allows about one question a second to a language model, and one investigation needs five to seven. That is about ten investigations a minute, for everybody together.
 
 ## Sources
 

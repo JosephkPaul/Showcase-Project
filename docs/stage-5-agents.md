@@ -68,7 +68,7 @@ Three rules keep the test fair:
 
 ## 3. The result
 
-We compared the ways to investigate on 150 warnings from July to December 2024. For 36 of them a recall followed. All of them still searched for recalls before the draft. We changed that later, in [decision 26](decisions/0026-two-models-must-agree-on-a-recall.md), and every change is [measured again](decisions/0024-no-change-of-the-agents-without-a-measurement.md).
+We compared the ways to investigate on 150 warnings from July to December 2024. For 36 of them a recall followed. All of them still searched for recalls before the draft. We changed the agents later, in the decisions [26](decisions/0026-two-models-must-agree-on-a-recall.md) and [32](decisions/0032-every-claim-needs-a-source.md), and every change is [measured again](decisions/0024-no-change-of-the-agents-without-a-measurement.md).
 
 | | Fixed steps | One free agent | A team of three | Fixed steps, small model | **The same with a guard: our choice** |
 | --- | --- | --- | --- | --- | --- |
@@ -104,6 +104,8 @@ Then we ran our choice once on 240 warnings from 2025. Nothing was changed after
 - **Electrical problems are the real proof.** These are 15 cases with 14 different recalls. The agents named the failure in 8 of them, and not one of these sentences would have fitted the recall of another maker.
 
 In 14 cases only the right recall fits, and in 2 cases only the wrong one. If the agents were guessing, a result as clear as this would come up about 4 times in 1,000. So they do find real failures early. But whoever says "69%" must say "38% by luck" in the same breath.
+
+The agents have changed since then, and no warning of 2025 is left for a fair test. On the 36 cases of 2024, the newest ones name 17, against 16 before. Luck alone moves this number by one or two, so they are neither better nor worse at this. [Decision 32](decisions/0032-every-claim-needs-a-source.md#what-it-changed) shows what became better.
 
 ### Planted instructions
 
@@ -170,7 +172,7 @@ A language model cannot tell reliably who is speaking. If a complaint says "igno
 
 A trace records each step of one investigation: what the model was asked, what it answered, how long it took and how many tokens it used. Without it, you only see that an answer is slow or wrong. With it, you see where. MLflow writes our traces, and one line of code switches it on for LangGraph.
 
-This is one investigation of January 1, 2027. The first draft had a doubt without a source. The check found that in three milliseconds and sent the draft back, with the sentence on the right. All steps together took 21 seconds and cost less than half a cent:
+This is one investigation of January 1, 2027. The first draft had a doubt without a source. The check found that in three milliseconds and sent the draft back, with the sentence on the right. All steps together took 21 seconds and cost less than half a cent. The picture is a few hours older than [decision 32](decisions/0032-every-claim-needs-a-source.md), so the step "prove" is not in it yet:
 
 ![The trace of one investigation in MLflow. Each step is a bar on a time line: look up, set aside, write, check, write, check, find recalls. The first check is open and shows the problem that it found: the doubt "different failures mixed together" must name complaints that were read.](images/stage-5-trace.png)
 
