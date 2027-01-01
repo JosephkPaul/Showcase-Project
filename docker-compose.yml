@@ -54,6 +54,7 @@ services:
   # It starts only with: docker compose --profile live up --build
   evidence:
     build: services/evidence
+    image: recall-radar-evidence:${VERSION:-dev}
     profiles: [live]
     environment:
       DATABRICKS_HOST: ${DATABRICKS_HOST:-}
