@@ -5,7 +5,16 @@ import pandas as pd
 import pytest
 from worlds import steady, tables
 
-from detection.compare import compare, interval, months_of, outcomes, summarize, ways_to_rank
+from detection.compare import (
+    by_make,
+    compare,
+    grown_old,
+    interval,
+    months_of,
+    outcomes,
+    summarize,
+    ways_to_rank,
+)
 from detection.flood import NUMBERS, fooled
 from detection.history import build_history
 from detection.replay import evaluate, replay
@@ -66,6 +75,36 @@ def test_every_way_gets_the_same_months_and_the_same_number_of_warnings(world):
     right = results.precision.groupby("way").mean()
     for way in ("growth", "surge", "trees", "model"):
         assert right[way] > 2 * right["chance"], way
+
+
+def test_an_old_model_knows_nothing_of_the_years_after_it(world):
+    monthly, recalls = world
+    history = build_history(monthly, recalls)
+    alerts = grown_old(history, [2021], [0, 1], per_month=2)
+    young, old = (rows.reset_index(drop=True) for _, rows in alerts.groupby("way"))
+    today = compare(history, [2021], per_month=2)
+    same = ["cell", "month", "score"]
+    pd.testing.assert_frame_equal(
+        young[same], today[today.way == "model"][same].reset_index(drop=True)
+    )
+    # It learned when the year 2020 had not begun, and ranks with the numbers of 2021.
+    last = SIX_YEARS[JANUARY_2021 - 13].to_timestamp()
+    past = build_history(monthly[monthly.month <= last], recalls[recalls.first_recall_date <= last])
+    score = ways_to_rank(past, JANUARY_2021 - 12)["model"]
+    expected = replay(history, score, months_of(history, 2021), per_month=2)
+    pd.testing.assert_frame_equal(old[same], expected[same])
+
+
+def test_each_make_gets_its_own_result(world):
+    def with_makes(rows):
+        return rows.assign(make=np.where(rows.model.str[1:].astype(int) % 2, "ODD", "EVEN"))
+
+    history = build_history(*map(with_makes, world))
+    table = by_make(compare(history, [2021], per_month=2), history)
+    # Only the even ones are ever recalled, seven of them in this year.
+    assert table["right"]["size"].sum() == 24
+    assert table["right"]["mean"]["ODD"] == 0 < table["right"]["mean"]["EVEN"]
+    assert table["caught"]["size"].dropna().to_dict() == {"EVEN": 7}
 
 
 def test_a_year_ends_when_its_answers_end(world):
