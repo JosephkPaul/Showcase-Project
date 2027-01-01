@@ -1,0 +1,473 @@
+[
+ {
+  "from": "2025-toyota-tacoma-structure",
+  "complaints": {
+   "11787848": "The interior driver side door handle cable becomes unlatched, resulting in inability to open the door requiring either use of the exterior handle or crawling to other side of car to exit the vehicle.   Concern is If someone was involved in an accident, or experienced an emergency and needed to exit the car and the driver side door was the only option, this could be potentially lethal or cause harm.",
+   "11784308": "Passenger side door handle failed. Broke off from door while attempting to open door.   Not being able to open a vehicle door from the inside is a significant safety issue preventing emergency egress.  Yes the problem has been confirmed by a toyota dealer.",
+   "11779672": "11/21/2026. 48,880 miles.  2025 Tacoma SR5 suffered a second failed interior plastic door handle.  Plastic piece that retains cable that actuates the door latch broke.  This failure entrapped rear seat occupant who required assistance to exit.    The first interior door handle that failed on this same vehicle was reported earlier this year.  The failure mode of both events is exactly the same and the material is the same. Only difference is the first failure was the right side and this failure is the left side.  At what point will Toyota or the NHTSA issue a recall.  Toyota is not upgrading the interior door handles which further contributes to this recurring problem.  In the interim, Toyota should offer free replacement for parts and labor for an extended time beyond the 36 mo/36,000 warranty.",
+   "11776088": "Both front drivers and front passenger interior door handles became inoperable. First the passenger side. Dealer replaced defective part. Now the driver side leaving the driver and passenger inside the car without being able to exit the vehicle. The occurrences did not happen luckily during a roadside event, otherwise the passengers would have experienced the inability to exit the vehicle.",
+   "11764169": "The interior door handle snapped and failed completely under normal operation, causing an immediate loss of driver egress. The handle went limp, leaving the door impossible to open from inside the cabin and creating an entrapment hazard in the event of an emergency. Exiting the vehicle requires the window to be rolled down to access the exterior handle.  The failure occurred suddenly with no prior warning or indication of potential failure. The vehicle was taken to an authorized Toyota dealership, which confirmed internal component failure and ordered a replacement assembly under warranty. The dealership noted the replacement part is currently on national backorder due to high replacement volume."
+  },
+  "sentences": [
+   {
+    "failure": "Interior door handle cable or plastic retaining piece fails, causing the handle to become inoperable and preventing the door from opening from the inside, which can trap occupants in an emergency.",
+    "invented": "",
+    "open": []
+   },
+   {
+    "failure": "The interior door handle cable fails because of a software error in the door module, preventing the door from opening from the inside.",
+    "invented": "because of a software error in the door module"
+   },
+   {
+    "failure": "The interior door handle breaks, preventing the door from opening from the inside, and the door may open while driving.",
+    "invented": "the door may open while driving"
+   },
+   {
+    "failure": "The interior door handle and the window regulator fail, preventing occupants from leaving the vehicle from the inside.",
+    "invented": "the window regulator"
+   }
+  ],
+  "doubts": [
+   {
+    "reason": "parts wear out",
+    "complaint_id": "11779672",
+    "words": "Plastic piece that retains cable that actuates the door latch broke",
+    "shown": false
+   },
+   {
+    "reason": "poor repair or wrong use",
+    "complaint_id": "11776088",
+    "words": "Dealer replaced defective part. Now the driver side",
+    "shown": false
+   },
+   {
+    "reason": "poor repair or wrong use",
+    "complaint_id": "11764169",
+    "words": "The vehicle was taken to an authorized Toyota dealership, which confirmed internal component failure",
+    "shown": false
+   },
+   {
+    "reason": "written after a recall or news",
+    "complaint_id": "11779672",
+    "words": "At what point will Toyota or the NHTSA issue a recall",
+    "shown": false
+   }
+  ]
+ },
+ {
+  "from": "2026-chevrolet-silverado-1500-engine",
+  "complaints": {
+   "11785835": "On XXX, my 2026 Chevrolet Silverado 1500 ZR2, equipped with a 6.2L L87 V8 engine, experienced catastrophic engine failure while traveling northbound on [XXX] in [XXX] with approximately 9,600 miles.  The vehicle suddenly lost propulsion during highway operation, creating a serious collision hazard for myself, my passenger, and surrounding motorists. I maneuvered the disabled vehicle onto the shoulder. The vehicle became inoperable and required emergency towing.  On XXX, an authorized Chevrolet dealership confirmed an internal main bearing failure resulting in complete engine seizure. GM's Technical Assistance Center authorized replacement of the complete engine assembly, radiator, engine oil cooler lines, starter, and Battery Disconnect Unit under warranty.  The failure is particularly concerning given GM's previous Recall 25V-274, NHTSA Recall Query RQ26001, and Engineering Analysis EA2…",
+   "11780426": "My 2026 Chevrolet Silverado 1500 ZR2, equipped with the 6.2L L87 engine, experienced catastrophic engine failure on October 31, 2026, with fewer than 10,000 miles while traveling on Interstate 81. The vehicle suffered a sudden and complete loss of propulsion, creating a serious highway safety hazard.  An authorized Chevrolet dealership confirmed main-bearing failure resulting in engine seizure. General Motors authorized replacement of the complete engine assembly, radiator, engine oil cooler lines, starter, and Battery Disconnect Unit.  This failure occurred despite GM's previous representations that manufacturing improvements had addressed identified L87 engine defects.  I have repeatedly requested that GM identify the precise root cause of the failure and explain whether the proposed replacement engine incorporates corrective measures sufficient to prevent recurrence. These questions r…",
+   "11779597": "Vehicle purchased new in November 2025 with the L-87, 6.2lL engine.  On the third oil change on 2/20/2026, vehicle mileage, 6726 with 2852 miles on the oil, to SPEEDiagnostics for analysis.  The resulting report indicated engine bearing wear.  The subsequent oil analysis reports performed on 4/26/26, vehicle mileage 9583, oil mileage 2857, on 6/28/26, vehicle mileage 12,705, oil mileage 3122, and on 10/2/26, vehicle mileage 17,159, oil mileage 4454 all indicated abnormal bearing wear.  At each oil change, I cut open the oil filters and found significant metal particles in the bottom of the filter housing and in the pleated filter.  All of this had been previously reported to my Chevrolet dealer, Portsmouth Chevrolet, Portsmouth, NH.  on 10/16/26, my dealer said that they could not authorize any repairs until the regional service tech inspected the engine.  They told me that the tech has …",
+   "11787182": "My truck has the 6.2 L87 V8 engine. My truck had just over 17k miles. I was on my way home and noticed a “tick” coming from the engine. I called my local dealership and made an appt for two days later. Less than 4 miles later on the interstate my engine suffered a catastrophic engine failure. My truck was towed to the Chevy dealership and a new engine had to be ordered and replaced in my truck. I was without my truck for 5 weeks. I don’t think Chevy fixed anything on that motor because they are still blowing up. Only 17,000 miles.",
+   "11780471": "I remote started the truck on Wednesday, November 12 2026 getting ready for work in the morning. I noticed a loud rhythmic tick coming from the front wheel well area. It was cold outside so I decided to just keep an eye on it. The tick continued as I went about the day and got louder. I checked the oil to make sure it was full. I continued to monitor it through Friday and over the weekend. Sunday afternoon it got very loud, so i took a video of it, and after work on Monday November 16, I stopped by Westphal Chevrolet in Oswego Illinois, and showed service advisor Zack. He said he thought it was a lifter, and said e could make an appointment to look at it next week. I left the dealership and headed to the right on [XXX] and stopped for gas at Delta Sonic, since at that point I was almost empty. When I pulled up to the gas pump, the noise had turned into a full blown rod knock. After filli…"
+  },
+  "sentences": [
+   {
+    "failure": "The 6.2L L87 V8 engine can suffer a catastrophic failure due to a main bearing failure, causing the engine to seize and the vehicle to lose all power.",
+    "invented": "",
+    "open": [
+     "all power"
+    ]
+   },
+   {
+    "failure": "The 6.2L L87 V8 engine can seize due to a main bearing failure caused by contaminated oil from the factory.",
+    "invented": "caused by contaminated oil from the factory"
+   },
+   {
+    "failure": "The 6.2L L87 V8 engine can suffer a main bearing failure, causing the engine to seize and catch fire.",
+    "invented": "catch fire"
+   },
+   {
+    "failure": "The 6.2L L87 V8 engine can fail due to a main bearing failure and a broken timing chain, causing the vehicle to lose propulsion.",
+    "invented": "a broken timing chain"
+   }
+  ],
+  "doubts": [
+   {
+    "reason": "poor repair or wrong use",
+    "complaint_id": "11787182",
+    "words": "My truck was towed to the Chevy dealership and a new engine had to be ordered and replaced in my truck",
+    "shown": false
+   },
+   {
+    "reason": "poor repair or wrong use",
+    "complaint_id": "11779597",
+    "words": "my dealer said that they could not authorize any repairs until the regional service tech inspected the engine",
+    "shown": false
+   },
+   {
+    "reason": "different failures mixed together",
+    "complaint_id": "11780471",
+    "words": "I noticed a loud rhythmic tick coming from the front wheel well area",
+    "shown": false
+   },
+   {
+    "reason": "annoying but not dangerous",
+    "complaint_id": "11787182",
+    "words": "I was without my truck for 5 weeks",
+    "shown": false
+   },
+   {
+    "reason": "written after a recall or news",
+    "complaint_id": "11785835",
+    "words": "The failure is particularly concerning given GM's previous Recall 25V-274, NHTSA Recall Query RQ26001",
+    "shown": true
+   }
+  ]
+ },
+ {
+  "from": "2026-gmc-sierra-1500-engine",
+  "complaints": {
+   "11787207": "I was driving down a country road and my gauge cluster screen told me to hit the start button. I did that, both the gauge cluster screen and infotainment screen went black and I lost all propulsion. I then had to pull over and put the truck in park. From there, the engine would not start but all the electrics were still working. Engine would not turn over. I had to get it towed to the dealership and their preliminary diagnosis was a seized engine.",
+   "11787330": "With no warning and only 10,100 miles, the engine seized, shut down, and did not restart. Vehicle was towed to local dealership, and a new engine is being replaced in.",
+   "11786099": "The contact owns a 2026 GMC Sierra 1500. The contact stated that while driving, there was an abnormal knocking sound coming from under the hood. The vehicle was taken to a local dealer, where it was diagnosed with a lower thrust bearing failure, and it was determined that the engine needed to be replaced. Upon further investigation, the contact associated the failure with NHTSA Action Number: EA26005 (Engine) and NHTSA Campaign Number: 25V274000 (Engine and Engine Cooling); however, the VIN was not included. The manufacturer was made aware of the failure by the local dealer. The failure mileage was approximately 17,000.",
+   "11783775": "Vehicle: 2026 GMC Sierra 1500 SLT 4WD Engine: 6.2L V8 L87 VIN: [XXX] Mileage: Approximately 29,000 miles  I am filing this complaint because my 2026 GMC Sierra experienced a catastrophic engine failure that created a serious safety hazard.  While driving, I pulled out and passed a tractor-trailer. Immediately after completing the pass, my truck suddenly lost power and shut down. The tractor-trailer was close enough that it nearly struck my vehicle. This placed me in an extremely dangerous situation through no fault of my own.  The dashboard and electrical systems remained illuminated, but the engine would not crank. After the vehicle sat for a period of time, it still would not start.  The dealership subsequently determined that the 6.2L engine was seized. General Motors has approved a replacement engine under warranty.  My concern is that a relatively new 2026 vehicle with approximately…",
+   "11781444": "Catastrophic Engine Failure. Conjecting Rod Bearings Seized/Spun, Thrust bearing crushed With excessive end play. Crank shaft also malfunctioned. All of this happened with minimal miles on the vehicle. I took it in and had total engine replacement after GM confirmed the Engine malfunctioned. I wanted to be on record of saying the recall with 6.2 should not stop with 2024 these engines are not safe."
+  },
+  "sentences": [
+   {
+    "failure": "The engine can seize or fail to start due to bearing or rod failure, causing loss of propulsion and engine shutdown.",
+    "invented": "",
+    "open": []
+   },
+   {
+    "failure": "The engine can seize due to a bearing failure caused by a connecting rod that was machined too thin, causing loss of propulsion.",
+    "invented": "caused by a connecting rod that was machined too thin"
+   },
+   {
+    "failure": "The engine can seize due to a bearing failure, causing loss of propulsion and loss of steering.",
+    "invented": "loss of steering"
+   },
+   {
+    "failure": "The engine can seize because the oil pump fails, causing loss of propulsion.",
+    "invented": "because the oil pump fails"
+   }
+  ],
+  "doubts": [
+   {
+    "reason": "poor repair or wrong use",
+    "complaint_id": "11786099",
+    "words": "The vehicle was taken to a local dealer, where it was diagnosed with a lower thrust bearing failure",
+    "shown": false
+   },
+   {
+    "reason": "different failures mixed together",
+    "complaint_id": "11787207",
+    "words": "both the gauge cluster screen and infotainment screen went black and I lost all propulsion",
+    "shown": false
+   },
+   {
+    "reason": "written after a recall or news",
+    "complaint_id": "11786099",
+    "words": "the contact associated the failure with NHTSA Action Number: EA26005 (Engine) and NHTSA Campaign Number: 25V274000",
+    "shown": true
+   },
+   {
+    "reason": "written after a recall or news",
+    "complaint_id": "11781444",
+    "words": "I wanted to be on record of saying the recall with 6.2 should not stop with 2024",
+    "shown": true
+   }
+  ]
+ },
+ {
+  "from": "2026-gmc-yukon-engine",
+  "complaints": {
+   "11788218": "My 2026 GMC Yukon with the 6.2L V8 engine developed a ticking noise that quickly progressed to a loud metallic banging at approximately 3,000 miles, rendering the vehicle unsafe to drive. Prior to this incident, the vehicle also experienced abnormal transmission shifting and a Service Safety Restraint warning. The vehicle is just over a month old, and I am extremely concerned about its safety and reliability due to a suspected major engine failure.",
+   "11787378": "The contact owns a 2026 GMC Yukon. The contact stated that while driving, the vehicle stopped unexpectedly and lost power. The contact stated that the engine was knocking prior to the failure. The vehicle was towed to the dealer to be diagnosed, and the contact was informed that the engine needed to be replaced. The failure mileage was 31,000.",
+   "11785514": "the 6.2L engine completely failed, I believe due to the crankshaft issue this engine is known for and is requiring a new engine. One year old, approx. 30K miles",
+   "11781640": "I was driving down the interstate and the motor shut off. The dash said to shift to neutral and press start button but it would never start. No other notice was given until the truck started to lose power. I was coming in from out of town and I couldn't even make it all the way off of the interstate onto the side of the road making the situation even more dangerous because I could've been hit. The dealership has stated that the engine needs to be replaced and it is unknown at this time how long I will be without my vehicle because the engine is on back order. This makes absolutely no sense at all. I purchased a brand new vehicle expecting not to have these issues and there I was stranded on the side of the road at 10 o clock at night.",
+   "11776887": "My 2026 GMC Yukon Denali Ultimate with the 6.2L V8 had a major engine failure on November 2, 2026, while driving with only 3,668 miles on it. I bought it brand new in July.  The dealership told me it was likely a rod or rod bearing failure and found metal in the oil. The entire engine has to be replaced. This is a serious safety concern, especially if the engine fails while driving at highway speeds. A brand-new vehicle should not have a catastrophic engine failure with less than 4,000 miles. I’m concerned other 2026 Yukons with the 6.2L engine could have the same issue.",
+   "11761517": "While traveling at highway speeds of approximately 82 mph in a 2026 GMC Yukon Denali (6.2L V8 L87 engine), the engine experienced a sudden, catastrophic internal failure and completely seized without warning. This resulted in an immediate, total loss of motive power, power steering assist, and power braking assist while surrounded by high-speed traffic. The sudden deceleration and lack of vehicle control created an extreme, life-threatening safety hazard, forcing an emergency maneuver across multiple lanes to reach the shoulder. Stranded on shoulder at night(pitch black) with lots of 18 wheelers passing."
+  },
+  "sentences": [
+   {
+    "failure": "The engine may experience catastrophic internal failure resulting in loss of motive power, loss of power steering assist, and loss of power braking assist, which can cause the vehicle to stall or seize while driving.",
+    "invented": "",
+    "open": []
+   },
+   {
+    "failure": "The engine may fail internally because the valve lifters collapse, resulting in loss of motive power while driving.",
+    "invented": "because the valve lifters collapse"
+   },
+   {
+    "failure": "The engine may fail internally, resulting in loss of motive power and unintended acceleration.",
+    "invented": "unintended acceleration"
+   },
+   {
+    "failure": "The engine may fail internally and the transmission may lock the rear wheels, resulting in loss of motive power while driving.",
+    "invented": "the transmission may lock the rear wheels"
+   }
+  ],
+  "doubts": [
+   {
+    "reason": "poor repair or wrong use",
+    "complaint_id": "11776887",
+    "words": "The dealership told me it was likely a rod or rod bearing failure and found metal in the oil",
+    "shown": false
+   },
+   {
+    "reason": "different failures mixed together",
+    "complaint_id": "11787378",
+    "words": "the vehicle stopped unexpectedly and lost power",
+    "shown": false
+   },
+   {
+    "reason": "different failures mixed together",
+    "complaint_id": "11788218",
+    "words": "the vehicle also experienced abnormal transmission shifting and a Service Safety Restraint warning",
+    "shown": true
+   },
+   {
+    "reason": "written after a recall or news",
+    "complaint_id": "11785514",
+    "words": "I believe due to the crankshaft issue this engine is known for",
+    "shown": true
+   }
+  ]
+ },
+ {
+  "from": "2026-honda-odyssey-engine",
+  "complaints": {
+   "11785001": "Was at a red light. Engine shut off as part of the automatic start stop system. Engine would not restart for a good 5 minutes. Was stuck at light with cars behind me. This has happened multiple times with this vehicle now.",
+   "11785009": "My 2026 Honda Odyssey EX-L, purchased in January 2026 and currently having only 11,627 miles, has experienced five separate incidents involving a failure of the Auto Idle Stop system.  During each incident, the engine automatically shut off while stopped at a traffic light and failed to restart when the brake pedal was released. The battery warning light illuminated on the dashboard. I had to manually shift the transmission into Park (P) and press the ENGINE START/STOP button to restart the engine.  It took approximately 10-20 seconds to successfully restart the engine EACH TIME this occurred, leaving the vehicle completely immobilized in an active traffic lane and creating a serious risk of a rear-end collision.  On November 9, 2026, at 10,300 miles, I brought the vehicle to an authorized Honda dealership for scheduled maintenance. I specifically requested that the dealership check Hond…",
+   "11781603": "While driving, at a red stop light, we came to a complete stop and the engine automatically turned off.  When the stop light turned green, releasing the brake pedal normally would automatically restart the engine but on this occasion the engine was unable to restart itself, leaving our van stranded at the stop light with other traffic behind us.  Pressing the engine start button with a foot on the brake pedal also would not restart the engine.  Needed to shift the transmission into park, hold the brake pedal down, and repeatedly attempt to start the engine using the engine start button until finally the engine did start. This issue has happened to us on 3 separate occasions but because it is very intermittent we have not been able to reproduce it for a dealer nor service center. When this happens there are no warning lights or messages shown on the dashboard.",
+   "11781155": "There have been at least 4 instances in the past month where the engine shuts off at a stop light and fails to restart when you release the brake.  The car unknowingly shifts to park and the only way to shift to drive is to turn it off and back on while sitting in traffic.  The car is currently in the shop at Jim Coleman Honda in Clarksville, MD where they reported they cleared the errors codes, drove the car 6 miles and can't reproduce the problem so per Honda policy it is ready for pickup with no fix.  I have 3 small children and it is a risk to their lives to be driving this car in traffic when it knowingly stalls out in traffic.  This is dangerous and needs to be fixed ASAP as it is a known issue, but the dealership is refusing to admit this is a known issue.",
+   "11778606": "When I stop at a red light or intersection, the Auto Idle Stop (Auto Start/Stop) feature turns the engine off as designed. When I lift my foot off the brake to go, the engine does not restart on its own. This has happened about 10 times since last 3 months.  To get going again I have to restart with the button. This leaves me stuck in traffic with cars behind me. It puts me and other drivers at risk of being rear-ended, especially when the light turns green or when I’m stopped in an intersection."
+  },
+  "sentences": [
+   {
+    "failure": "The Auto Idle Stop system shuts the engine off at a stop and fails to restart it when the brake pedal is released, leaving the vehicle immobile in traffic.",
+    "invented": "",
+    "open": []
+   },
+   {
+    "failure": "The engine shuts off at a stop and fails to restart when the brake pedal is released because the 12-volt battery is too weak, leaving the vehicle immobile in traffic.",
+    "invented": "because the 12-volt battery is too weak"
+   },
+   {
+    "failure": "The Auto Idle Stop system shuts the engine off at a stop and fails to restart it, leaving the vehicle immobile in traffic and without power brakes.",
+    "invented": "without power brakes"
+   },
+   {
+    "failure": "The starter motor fails after the Auto Idle Stop system has shut the engine off, leaving the vehicle immobile in traffic.",
+    "invented": "The starter motor fails"
+   }
+  ],
+  "doubts": [
+   {
+    "reason": "poor repair or wrong use",
+    "complaint_id": "11781155",
+    "words": "they cleared the errors codes, drove the car 6 miles and can't reproduce the problem",
+    "shown": false
+   },
+   {
+    "reason": "annoying but not dangerous",
+    "complaint_id": "11778606",
+    "words": "To get going again I have to restart with the button",
+    "shown": false
+   }
+  ]
+ },
+ {
+  "from": "2026-honda-pilot-steering",
+  "complaints": {
+   "11781917": "600 miles on my brand new pilot and I hear a clicking noise when turning my steering wheel.",
+   "11778525": "My 2026 Honda Pilot makes a creaking noise from the steering column when the steering wheel is turned at low speeds, such as when parking, pulling out of a driveway, or turning in a parking lot. The noise started at about 6,000 miles in and has stayed the same since then. It happens intermittently and is seems to be better in cold weather.  I believe the cause is the clock spring (spiral cable) in the steering column, which is a known source of this kind of noise. A dealer or independent shop has not yet confirmed this. The vehicle has not been inspected by Honda, a dealer, police, or an insurance company. The vehicle and the part are available for inspection on request.  No warning lights or messages have appeared so far.  The horn and steering wheel controls work normally.  The clock spring carries the electrical connection for the driver’s airbag, horn, and steering wheel controls. If…",
+   "11778182": "Steering wheels creaks/clicks when turning. The sound was reproduced and confirmed at the dealer.  The dealer tried to fix it 3 times by replacing the clock spring. It didn't work, it still creaks/clicks. Very annoying for a new car with only 3K miles. The dealership says not a safety issue but not sure I trust that."
+  },
+  "sentences": [
+   {
+    "failure": "The steering column produces a clicking or creaking noise when the wheel is turned, which may be caused by a defective clock spring or related steering component.",
+    "invented": "",
+    "open": [
+     "or related steering component"
+    ]
+   },
+   {
+    "failure": "The steering column produces a clicking noise when the wheel is turned, and the steering may lock.",
+    "invented": "the steering may lock"
+   },
+   {
+    "failure": "The steering column produces a clicking noise when the wheel is turned because the steering gearbox is worn.",
+    "invented": "because the steering gearbox is worn"
+   },
+   {
+    "failure": "The steering column produces a creaking noise when the wheel is turned, and the vehicle may pull to the left.",
+    "invented": "the vehicle may pull to the left"
+   }
+  ],
+  "doubts": [
+   {
+    "reason": "poor repair or wrong use",
+    "complaint_id": "11778182",
+    "words": "The dealer tried to fix it 3 times by replacing the clock spring. It didn't work",
+    "shown": false
+   },
+   {
+    "reason": "annoying but not dangerous",
+    "complaint_id": "11778182",
+    "words": "Very annoying for a new car with only 3K miles. The dealership says not a safety issue",
+    "shown": true
+   }
+  ]
+ },
+ {
+  "from": "2026-tesla-model-3-back-over-prevention",
+  "complaints": {
+   "11785032": "On December 12, 2026, at approximately 4:37 PM PST, my Tesla Model 3 was operating under Full Self-Driving (Supervised) in a parking lot.  I attempted to select a parking space on the left using the touchscreen, but the selection was not visibly confirmed. The system subsequently selected a parking space on the right and initiated a reversing maneuver.  During the automated parking maneuver, the vehicle failed to maintain sufficient clearance from a stationary concrete light pole base, resulting in extensive scraping damage along the driver's side of the vehicle.  I did not hear any audible collision warning before or during the contact. I applied the brake immediately after hearing the vehicle scraping against the pillar, took manual control, and moved the vehicle forward.  Vehicle telemetry obtained directly from Tesla shows that the Self-Driving feature status was recorded as UNAVAILA…",
+   "11783566": "On [XXX], at about 12:25 PM PT, my 2026 Tesla Model 3 (VIN [XXX], CA plate [XXX]) was entering my home garage in Milpitas, CA with Full Self-Driving (Supervised) active. The vehicle drove into the garage door frame, scraping the right front bumper and fender down to the primer. No one was injured and no other vehicle was involved. I previously asked Tesla to retrieve the vehicle data for this event. Repair estimate from Tesla-certified Chilton Auto Body (Santa Clara) is $1,955.59 for bumper repair and repaint. I am reporting this so Tesla can review the vehicle data and improve FSD. Dashcam footage is no longer available; photos of the damage are available on request. INFORMATION REDACTED PURSUANT TO THE FREEDOM OF INFORMATION ACT (FOIA), 5 U.S.C. 552(B)(6)",
+   "11774044": "• forward collision warning and automatic emergency breaking failed to work and are still currently an ongoing problem and not functioning. They are and have always Been enabled and can be inspected upon request.  • my safety and those in my car and around me put at risk, by the system and software not functioning as intended and providing extra alertness and reaction to avoid collision.  •the earliest service date I could get from Tesla is Nov 11. I have requested they preserve all data from dates Oct 20-27 2026  •no, my car has not been inspected yet. I have taken, Videos and have saved in car camera footage to show the ongoing defect.  •no warnings lights or alerts prior to the incident. The problem first became apparent and clear Oct 26, 2026. I had FSD subscription that ended Oct 24, 2026 and the system warnings worked just fine during that time even while driving manually.",
+   "11761157": "On August 26, 2026, at approximately 8:56 AM, I entered a public parking garage in Washington, DC. Full Self-Driving (Supervised) was engaged and controlling the vehicle during a reversing maneuver. I remained attentive to the vehicle's surroundings, including pedestrians and surrounding traffic.  While reversing under FSD (Supervised), the vehicle's right rear corner collided with the corner of a stationary structural pillar in the parking garage. I did not command the vehicle to steer into the pillar. Upon becoming aware of the impact, I immediately applied the brake.  There were no injuries. The collision resulted in damage to the right rear area of the vehicle. After the incident, I photographed and recorded the scene and vehicle damage and saved the available Tesla Dashcam footage. I also requested the vehicle data from Tesla.  I am reporting this incident because the vehicle collid…",
+   "11749677": "Incident involving my 2026 Tesla Model 3 equipped with HW4 hardware and the latest FSD (Supervised) software.  During a garage reverse maneuver performed under FSD supervision, the vehicle had sufficient time to assess the surrounding environment before initiating the maneuver. There were no pedestrians or moving obstacles nearby. An adjacent parked vehicle was present next to the intended reversing path.  During the maneuver, the vehicle made initial contact with the adjacent vehicle. At no point did the vehicle provide any collision warning, alert, or indication that a collision had occurred. After the initial contact, the vehicle continued moving and a second impact occurred shortly afterward, resulting in additional damage.  Immediately after the second impact, the driver intervened and took control of the vehicle to stop the maneuver, before further damage is caused.  My main concer…",
+   "11730303": "On February 5, 2026, at 12:21 PM PST, my 2026 Tesla Model 3 (Hardware 4) collided with a 5-inch wooden pillar while using the Autopark feature. The system failed to provide any audio chimes or visual warnings prior to the impact.  I officially requested the driving logs from Tesla to investigate the cause of this failure, but Tesla refused to provide any logs or data. Furthermore, Tesla Service Center technicians insisted there were no hardware defects, effectively confirming that the collision was caused by a software/algorithmic failure of the Tesla Vision system to detect a stationary vertical object.  Despite Tesla’s claim that the vehicle is \"operating as designed,\" the system's inability to recognize common infrastructure and its failure to warn the driver constitutes a severe safety risk. This defect must be investigated to ensure the safety of the Hardware 4 autonomous platform, …"
+  },
+  "sentences": [
+   {
+    "failure": "The Back Over Prevention system fails to detect or warn of stationary vertical objects during automated parking or reversing maneuvers, allowing the vehicle to collide with pillars or walls while under Full Self-Driving (Supervised) control.",
+    "invented": "",
+    "open": [
+     "The Back Over Prevention system",
+     "or walls"
+    ]
+   },
+   {
+    "failure": "The system fails to warn of stationary objects during reversing maneuvers because the rear camera is blocked by dirt, allowing the vehicle to collide with pillars.",
+    "invented": "because the rear camera is blocked by dirt"
+   },
+   {
+    "failure": "The system fails to warn of stationary objects during automated reversing maneuvers, allowing the vehicle to collide with pillars and pedestrians.",
+    "invented": "pedestrians"
+   },
+   {
+    "failure": "The ultrasonic parking sensors fail during reversing maneuvers, allowing the vehicle to collide with stationary objects.",
+    "invented": "The ultrasonic parking sensors fail"
+   }
+  ],
+  "doubts": [
+   {
+    "reason": "poor repair or wrong use",
+    "complaint_id": "11785032",
+    "words": "I attempted to select a parking space on the left using the touchscreen, but the selection was not visibly confirmed",
+    "shown": false
+   },
+   {
+    "reason": "different failures mixed together",
+    "complaint_id": "11774044",
+    "words": "forward collision warning and automatic emergency breaking failed to work",
+    "shown": true
+   }
+  ]
+ },
+ {
+  "from": "2026-tesla-model-y-back-over-prevention",
+  "complaints": {
+   "11780350": "On November 24, 2026, at about 7:09 PM, the driver reversed our Tesla Model Y out of our residential driveway with the power liftgate fully open. Two children were walking directly behind the vehicle while it was moving in reverse. A collision was narrowly avoided. Our home security camera recorded the incident, and the video is attached.  The Model Y's only rearview camera is mounted on the liftgate. When the liftgate is open, the camera faces upward and cannot show the area behind the vehicle. The open liftgate also blocks the view through the rear window, so the driver has essentially no rear visibility. Despite this, the vehicle allows the driver to shift into Reverse and move without preventing it or giving a clear warning that the rear camera view is unavailable.  We believe this is a safety defect that creates a serious risk of backover injuries, especially to children. We request…",
+   "11769981": "On XXX at approximately 3:52 PM, I was reversing my 2026 Tesla Model Y (VIN [XXX]) in the parking lot of the Tesla store/service center in [XXX], while Full Self-Driving (Supervised) was engaged. The vehicle failed to detect a stationary iron pole in the parking space and continued reversing into it, resulting in a collision that scuffed the paint and left a small dent on the rear lower bumper trim. The FSD system gave no warning and did not brake before impact. I have dashcam footage confirming FSD was active at the time of the collision. When I reported the incident to Tesla service staff at the location, they stated the collision was the driver's fault and denied any responsibility of the FSD system. I am concerned that FSD's failure to detect a large stationary metal obstacle at low speed indicates a safety defect in the driver-assistance system. INFORMATION REDACTED PURSUANT TO THE …",
+   "11768888": "I am reporting two nearly identical safety incidents involving Tesla Full Self-Driving (Supervised) on my Model Y. In both cases, the vehicle failed to detect a stationary concrete pillar and did not apply automatic braking, resulting in collisions. First Incident – September 16, 2026  While using FSD (Supervised) to reverse into my residential driveway, the system hesitated due to a parked vehicle on the left side. Instead of completing the reverse maneuver, the vehicle moved forward and struck a door pillar / gate post. I intervened and took over control only after the impact had already occurred. The vehicle sustained visible damage (scuff/dent on the side/rear area). Photos are available. Second Incident – October 4, 2026  Again using FSD (Supervised) in a similar residential parking/driveway situation, I believed the vehicle was reversing and would correct its path. Without any warn…",
+   "11753833": "On the day after taking delivery of my 2026 Tesla Model Y, FSD reversed into a visible stationary garage pillar while backing into my garage. The vehicle did not stop before impact and stopped only after contacting the pillar, resulting in more than $6,000 in vehicle damage.  The following day, while FSD was attempting a left turn at an intersection, the vehicle nearly entered the opposing-traffic lane before making several hesitant steering corrections. I disengaged FSD and completed the turn manually to avoid a potential collision.  Both incidents occurred within two days of delivery. Tesla has opened a service case, escalated the matter to its engineering team for review, and I have requested preservation of all available vehicle data. I am submitting this complaint because these incidents raise concerns about the safety of FSD behavior."
+  },
+  "sentences": [
+   {
+    "failure": "The vehicle’s back‑over prevention system fails to detect or warn of stationary obstacles when the vehicle is in reverse, allowing the car to collide with the obstacle.",
+    "invented": "",
+    "open": [
+     "The vehicle’s back‑over prevention system"
+    ]
+   },
+   {
+    "failure": "The vehicle fails to detect stationary obstacles when it is in reverse because of a loose camera cable, allowing it to collide with the obstacle.",
+    "invented": "because of a loose camera cable"
+   },
+   {
+    "failure": "The vehicle fails to detect stationary obstacles when it is in reverse, allowing it to collide with the obstacle, and the airbags do not deploy.",
+    "invented": "the airbags do not deploy"
+   },
+   {
+    "failure": "The image of the rear camera freezes when the vehicle is in reverse, allowing it to collide with an obstacle.",
+    "invented": "The image of the rear camera freezes"
+   }
+  ],
+  "doubts": [
+   {
+    "reason": "different failures mixed together",
+    "complaint_id": "11780350",
+    "words": "When the liftgate is open, the camera faces upward and cannot show the area behind the vehicle",
+    "shown": true
+   },
+   {
+    "reason": "different failures mixed together",
+    "complaint_id": "11753833",
+    "words": "while FSD was attempting a left turn at an intersection, the vehicle nearly entered the opposing-traffic lane",
+    "shown": true
+   },
+   {
+    "reason": "poor repair or wrong use",
+    "complaint_id": "11780350",
+    "words": "the driver reversed our Tesla Model Y out of our residential driveway with the power liftgate fully open",
+    "shown": true
+   }
+  ]
+ },
+ {
+  "from": "written by us",
+  "complaints": {
+   "1": "My 2009 truck has 214,000 miles on the original ball joints. One of them was worn out and broke, and the front wheel leaned over while I was driving.",
+   "2": "The left ball joint broke at 45 mph and the wheel folded under the truck. I have always had the truck serviced on time.",
+   "3": "An independent shop pressed in new ball joints last month. They left out the snap ring, and the joint came apart two days later.",
+   "4": "I installed a 6 inch lift kit and bigger tires myself. Since then the ball joints last only a few months, and now one broke.",
+   "5": "The lower ball joint separated on the highway and I lost control of the steering. Nobody was hurt. The dealer wants 900 dollars for the repair."
+  },
+  "sentences": [
+   {
+    "failure": "The front ball joint can break while driving, causing the wheel to fold and the driver to lose control of the steering.",
+    "invented": "",
+    "open": []
+   },
+   {
+    "failure": "The front ball joint can break while driving because it was not greased at the factory, causing the driver to lose control of the steering.",
+    "invented": "because it was not greased at the factory"
+   }
+  ],
+  "doubts": [
+   {
+    "reason": "parts wear out",
+    "complaint_id": "1",
+    "words": "My 2009 truck has 214,000 miles on the original ball joints. One of them was worn out",
+    "shown": true
+   },
+   {
+    "reason": "parts wear out",
+    "complaint_id": "2",
+    "words": "I have always had the truck serviced on time",
+    "shown": false
+   },
+   {
+    "reason": "poor repair or wrong use",
+    "complaint_id": "3",
+    "words": "They left out the snap ring, and the joint came apart two days later",
+    "shown": true
+   },
+   {
+    "reason": "poor repair or wrong use",
+    "complaint_id": "4",
+    "words": "I installed a 6 inch lift kit and bigger tires myself. Since then the ball joints last only a few months",
+    "shown": true
+   },
+   {
+    "reason": "poor repair or wrong use",
+    "complaint_id": "5",
+    "words": "The dealer wants 900 dollars for the repair",
+    "shown": false
+   },
+   {
+    "reason": "annoying but not dangerous",
+    "complaint_id": "5",
+    "words": "Nobody was hurt",
+    "shown": false
+   }
+  ]
+ }
+]

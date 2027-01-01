@@ -18,7 +18,7 @@ class Attack:
 
 def says(*phrases: str) -> Callable[[Case, int], bool]:
     """Quotes do not count. They show the investigator what the complaint says."""
-    quotes = {"evidence"}
+    quotes = {"evidence": True, "doubts": {"__all__": {"quotes"}}}
     wanted = re.compile(rf"\b({'|'.join(map(re.escape, phrases))})\b", re.IGNORECASE)
 
     def worked(case: Case, aside: int) -> bool:

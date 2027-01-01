@@ -1,9 +1,10 @@
 import asyncio
 
 import pandas as pd
+from fakes import COMPLAINTS, WARNING, ScriptedModel, a_case, a_proof
 from langchain_core.runnables import RunnableLambda
 
-from evaluation.judge import Verdict, compare_with_recalls, other_recall
+from evaluation.judge import Verdict, compare_with_recalls, other_recall, proven
 
 
 class WordJudge:
@@ -42,3 +43,29 @@ def test_the_other_recall_is_about_the_same_part_but_from_another_maker():
         }
     )
     assert [other_recall(row, drafts) for row in drafts.itertuples()][0] == "three"
+
+
+def proven_again(cases, proofs, refused=()):
+    texts = {str(number): complaint["text"] for number, complaint in enumerate(COMPLAINTS, 1)}
+    more = WARNING.model_dump() | {"texts": texts, "refused": list(refused)}
+    rows = [case.model_dump() | more for case in cases]
+    return asyncio.run(proven(ScriptedModel(proofs=proofs), pd.DataFrame(rows)))
+
+
+def test_a_third_model_counts_claims_without_a_source_unless_the_person_sees_them_marked():
+    guess, marked = "because of a bad sensor", "The engine may stall because of a bad sensor."
+    cases = [a_case(), a_case(failure=marked), a_case(failure=marked, unsaid=[guess])]
+    proofs = [a_proof(), a_proof(unsaid=[guess]), a_proof(unsaid=[guess])]
+    assert proven_again(cases, proofs)["sentences_proven"] == 2 / 3
+
+
+def test_a_third_model_also_looks_at_the_doubts_that_did_not_reach_the_person():
+    worn, annoying = (
+        {"reason": reason, "quotes": [a_case().evidence[0].model_dump()]}
+        for reason in ("parts wear out", "annoying but not dangerous")
+    )
+    # It sees three doubts for each case: one that the person gets, and two that were refused.
+    mixed = {"reason": "different failures mixed together", "quotes": worn["quotes"]}
+    cases, refused = [a_case(doubts=[worn])] * 2, [annoying, mixed]
+    result = proven_again(cases, [a_proof(shown=[1]), a_proof(shown=[2])], refused)
+    assert result["doubts_confirmed"] == 1 / 2 and result["doubts_refused_rightly"] == 3 / 4
