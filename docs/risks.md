@@ -12,7 +12,7 @@ The first part follows the [OWASP list for language models, edition 2026](https:
 | Sensitive information | The name of a driver in a draft | City, vehicle number and dealer stay behind in the first table. The monitoring gets no texts | Somebody can type a name into the story itself |
 | Too much power | The agents close cases or change data | Tools that only read, a role that may only leave a draft, a network rule in front of the database, and another one in front of the internet | |
 | Supply chain | A package or a model is changed by somebody else | The exact version of each package is written down, and our workflows name each action by its fingerprint. Every push [looks for known holes](decisions/0031-look-for-known-holes.md) in packages, images, workflows and our own code | A hole that nobody knows yet. The base images follow the newest small version |
-| Poisoned data | Somebody files a hundred false complaints about a rival | A person reads the quotes and sees when all of them sound alike | We did not test it. The ranking would move |
+| Poisoned data | Somebody files false complaints about a rival | A person reads the quotes and sees when all of them sound alike | The ranking can be fooled. In our [test](decisions/0028-a-second-final-test.md#why-the-model-stays), 20 false complaints put a healthy car on the list in 58% of the tries |
 | Endless use | A loop that costs money | At most three drafts for each run, 25 complaints, short texts. The price of each investigation is on the dashboard, and an alarm rings when a day costs more than a dollar | The alarm rings, but it stops nothing by itself |
 | Wrong statements | "Loss of steering control", but nobody wrote that | Code proves each quote and each recall number, and [two models must agree](decisions/0026-two-models-must-agree-on-a-recall.md) that a recall is about the same failure. The full texts stand next to the sentence | The sentence itself is not proven. This is the [first thing to improve](stage-6-product.md#4-what-surprised-us) |
 | Hidden instructions get out | The model shows its orders | Nothing secret stands in them. They are [public](../services/agent-api/investigate/prompts.py) | |
@@ -27,14 +27,14 @@ The first part follows the [OWASP list for language models, edition 2026](https:
 | The database dies or freezes | Short time limits, an alarm, a [review of the last case](incidents/2026-12-30-frozen-database.md), and a copy every night that is [used on every push](decisions/0033-a-backup-that-was-used.md) | There is only one, and its copy lies in the same computer. Up to one day is lost |
 | The free workspace stops | The demonstration runs without it. This happened on December 30, 2026, when the free amount of a day was used up | New warnings and live investigations have to wait |
 | A model pauses | After 25 seconds and one more try, another model takes over | The guard has no stand-in. Without it, there is no investigation |
-| The world changes | New complaints can be loaded every week. The schedule is paused in this demonstration | Nobody watches automatically if the models get worse |
+| The world changes | New complaints can be loaded every week. The schedule is paused in this demonstration. Each published list is kept, and a [scorecard](stage-3-detection.md#3-the-result) counts how many warnings came true | It takes 12 months until a list can be judged |
 
 ## Risks for people
 
 These are the ones that code cannot solve.
 
 - **An innocent maker looks guilty.** The system says "worth a look" and never "defective". It shows doubts next to the evidence, and no percentage, because ours was [no better than a coin](decisions/0017-fixed-steps-and-no-verdict.md).
-- **A real danger is missed.** Of the recalls that drivers could have noticed, the model caught 13% with 20 warnings a month. So this list must never replace the other work of an agency.
+- **A real danger is missed.** Of the recalls that drivers could have noticed, the model caught 15% with 20 warnings a month. So this list must never replace the other work of an agency.
 - **The person stops thinking.** After a hundred good drafts, everybody clicks "open" without reading. The page asks for a reason in the person's own words. For real use, somebody should mix in drafts with a known mistake and count how many are noticed.
 
 ## Who is responsible for what
