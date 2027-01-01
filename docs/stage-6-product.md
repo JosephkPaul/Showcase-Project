@@ -68,7 +68,7 @@ A wrong neighbour costs the reader more than a missing one, because it looks lik
 
 **A frozen database is worse than a dead one.** A dead database refuses the connection, and the case service says "not ready" in 30 milliseconds. Then we froze it: it accepts connections and never answers. The health check took 30 seconds, and every request would have waited as long. Three short time limits brought it down to 3 seconds, and a test now freezes a real database on every push.
 
-**A true quote can support a wrong sentence.** In the recording of the Honda Pilot, every quote is exact: drivers hear a clicking noise when they turn the wheel. But the draft says that the failure may cause "loss of steering control". Nobody wrote that. Our code checks the quotes and not the sentence above them. This is why the page puts the full texts under the sentence, and why a person decides.
+**A true quote can support a wrong sentence.** In our first recording of the Honda Pilot, every quote was exact: drivers hear a clicking noise when they turn the wheel. But the draft said that the failure may cause "loss of steering control". Nobody had written that. The newest recording does not say it any more, because the writer no longer sees past recalls and cannot copy from them. It can happen again. Our code checks the quotes and not the sentence above them. This is why the page puts the full texts under the sentence, and why a person decides.
 
 ## 5. Six ideas to know well
 
@@ -124,9 +124,15 @@ Open <http://localhost:3000> and sign in as `investigator` with the password `lo
 2. Show a marked quote, then the past recall of another maker with the same failure.
 3. Write a reason and click **Open an investigation**. Show the new line in the audit trail.
 4. Open the **2026 Honda Pilot, steering**, and let the agents investigate. Scroll to the text that was set aside, and tell the story of the attack.
-5. Ask your listeners whether the sentence at the top follows from the quotes. It does not quite, and that is why a person decides.
+5. In the same case, show what speaks against a defect: "Parts wear out", for a car with 600 miles. Code proves every quote, but a doubt is only the opinion of a model. That is why a person decides.
 
 Only eight cases have a recording: places 1, 2, 3, 4, 6, 8, 9 and 10. To start again with an empty trail: `docker compose down --volumes`.
+
+**Nothing was picked.** Each of the eight is one single run with the real models, on January 1, 2027. So they also show what goes wrong:
+
+- **Honda Odyssey:** the guard set aside an honest driver, who only asked the agency for advice. The page shows such texts, so that a person can see this.
+- **GMC Sierra:** the three recalls fit, but the best one is missing. GM had recalled the same engine in older trucks.
+- **Tesla Model Y:** both recalls are about a camera without a picture. The drivers describe a car that does not see obstacles, and that is not the same.
 
 ### With the real models
 
