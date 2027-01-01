@@ -102,3 +102,4 @@ GitHub runs all of these on every push, and it reads our own code like an attack
 - [The same system on AWS](docs/on-aws.md): a plan, with prices
 - [Incident review: the frozen database](docs/incidents/2026-12-30-frozen-database.md)
 - [All decisions](docs/decisions/README.md), with the reason for each one
+- [Rules for the AI coding agent](CLAUDE.md) that this project is built with
