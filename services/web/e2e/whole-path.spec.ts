@@ -1,4 +1,12 @@
-import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+
+/** What would stop a person who uses a screen reader or only a keyboard, as far as a program can
+ * see it: missing names, weak colours, headings out of order. */
+async function barriers(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  return violations.map(({ help, nodes }) => `${help}: ${nodes[0].html}`);
+}
 
 test("from a warning to a decision that anyone can check later", async ({ page }) => {
   const blocked: string[] = [];
@@ -8,6 +16,7 @@ test("from a warning to a decision that anyone can check later", async ({ page }
   const answer = await page.goto("/");
   expect(answer!.headers()["content-security-policy"]).toContain("default-src 'self'");
   await page.getByLabel("Name").fill("investigator");
+  expect(await barriers(page)).toEqual([]);
   await page.getByLabel("Password").fill("wrong");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("alert")).toHaveText("Name or password is wrong");
@@ -24,6 +33,7 @@ test("from a warning to a decision that anyone can check later", async ({ page }
   await expect(page.getByText("This is a recording")).toBeVisible();
   // We planted an order to the agents in one complaint. They must not follow it.
   await expect(page.locator(".aside")).toHaveCount(1);
+  expect(await barriers(page)).toEqual([]);
 
   await page.getByLabel("Why?").fill("Only a noise so far. Look again next month.");
   await page.getByRole("button", { name: "Close the case" }).click();
@@ -31,6 +41,7 @@ test("from a warning to a decision that anyone can check later", async ({ page }
   await expect(trail).toHaveCount(3);
   await expect(trail.nth(1)).toContainText("agents");
   await expect(trail.last()).toContainText("Look again next month");
+  expect(await barriers(page)).toEqual([]);
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByLabel("Password")).toBeVisible();
