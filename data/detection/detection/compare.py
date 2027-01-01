@@ -5,7 +5,7 @@ import pandas as pd
 
 from detection.history import CELL, History
 from detection.model import HORIZON, examples, features, risk_model, trees
-from detection.replay import Score, evaluate, replay
+from detection.replay import REACH, Score, evaluate, noticeable_recalls, replay
 from detection.scores import cautious_ratio, expected, fit_priors, surge
 
 FIRST_MONTH = 14
@@ -34,13 +34,14 @@ def ways_to_rank(history: History, start: int) -> dict[str, Score]:
     }
 
 
-def compare(history: History, years: list[int], per_month: int) -> pd.DataFrame:
+def compare(history: History, years: list[int], per_month: int, reach: int = REACH) -> pd.DataFrame:
     """Every alert of every way. Each year is judged by what was learned before it."""
     alerts = []
     for year in years:
         months = months_of(history, year)
         for way, score in ways_to_rank(history, months.start).items():
-            alerts.append(replay(history, score, months, per_month).assign(way=way, year=year))
+            found = replay(history, score, months, per_month, reach)
+            alerts.append(found.assign(way=way, year=year))
     return pd.concat(alerts, ignore_index=True)
 
 
@@ -50,11 +51,16 @@ def months_of(history: History, year: int) -> range:
     return range(start, min(start + 12, len(history.months) - HORIZON))
 
 
+def model_years(history: History, cells: np.ndarray) -> list[int]:
+    return sorted(history.cells.model_year.to_numpy()[cells].astype(int).tolist())
+
+
 def with_names(alerts: pd.DataFrame, history: History) -> pd.DataFrame:
     """The alerts as people read them: which vehicle, which part, which month."""
     cells = history.cells.loc[alerts.cell, CELL].reset_index(drop=True)
     return cells.assign(
         model_year=cells.model_year.astype(int),
+        model_years=[model_years(history, covers) for covers in alerts.covers],
         way=alerts.way.to_numpy(),
         month=[history.months[month].to_timestamp().date() for month in alerts.month],
         score=alerts.score.to_numpy(),
@@ -79,21 +85,33 @@ def promises(alerts: pd.DataFrame) -> pd.DataFrame:
     return groups.agg(warnings=("cell", "size"), said=("score", "mean"), happened=("right", "mean"))
 
 
-def interval(alerts: pd.DataFrame, history: History, way: str, other: str, rounds: int = 2000):
-    """How sure is it that one way is better? The 95% range of the difference in precision.
+def outcomes(alerts: pd.DataFrame, history: History) -> dict[str, pd.DataFrame]:
+    """Every single success and failure: for each alert, and for each recall one could notice."""
+    recalls = [
+        noticeable_recalls(some, history, months_of(history, year)).assign(way=way)
+        for (way, year), some in alerts.groupby(["way", "year"], sort=False)
+    ]
+    return {
+        "right": alerts.assign(success=alerts.months_to_recall <= HORIZON),
+        "caught": pd.concat(recalls).rename(columns={"caught": "success"}),
+    }
 
-    Model years of one vehicle are often recalled together, so they are drawn together.
+
+def interval(rows: pd.DataFrame, history: History, way: str, other: str, rounds: int = 2000):
+    """How sure is it that one way is better? The 95% range of the difference in successes.
+
+    Parts of one vehicle are often recalled together, so they are drawn together.
     """
-    use = alerts[alerts.way.isin([way, other])]
+    use = rows[rows.way.isin([way, other])]
     vehicle = history.group("make", "model")[use.cell]
-    right = (use.months_to_recall <= HORIZON).to_numpy(dtype=float)
+    success = use.success.to_numpy(dtype=float)
     first = (use.way == way).to_numpy()
     rng = np.random.default_rng(0)
     differences = []
     for _ in range(rounds):
         times = rng.poisson(1, vehicle.max() + 1)[vehicle]
-        a = np.average(right[first], weights=times[first])
-        b = np.average(right[~first], weights=times[~first])
+        a = np.average(success[first], weights=times[first])
+        b = np.average(success[~first], weights=times[~first])
         differences.append(a - b)
     low, high = np.quantile(differences, [0.025, 0.975])
     return float(low), float(high)
