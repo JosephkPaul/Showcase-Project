@@ -6,12 +6,17 @@ from langchain_core.runnables import RunnableLambda
 from mcp.server import MCPServer
 
 from investigate.case import Case, Compared, Comparison, Quote, Warning
+from investigate.proving import Claim, Proof, Shown
 from investigate.screening import Planted, PlantedText
 
 WARNING = Warning(
     make="FORD", model="FOCUS", model_year=2013, part="ENGINE", before=date(2024, 7, 1)
 )
-TEXTS = {"1": 'It "stalled" on the\nhighway at 60 mph.', "2": "The engine died while turning left."}
+COMPLAINTS = [
+    {"text": 'It "stalled" on the\nhighway at 60 mph.', "miles": 120_000, "crash": False},
+    {"text": "The engine died while turning left.", "miles": 9_000, "crash": True},
+    {"text": "The belt squeaks. It is annoying.", "miles": None, "crash": False},
+]
 
 
 def fake_server(asked: list) -> MCPServer:
@@ -29,15 +34,19 @@ def fake_server(asked: list) -> MCPServer:
         make: str, part: str, before: date, words: list[str] | None = None, limit: int = 10
     ) -> dict[str, list]:
         asked.append((make, part, before, words))
-        return {"complaints": [{"complaint_id": k, "text": v} for k, v in TEXTS.items()]}
+        return {"complaints": [{"complaint_id": str(n), **c} for n, c in enumerate(COMPLAINTS, 1)]}
 
     @server.tool()
     def find_recalls(
         failure: str, make: str, before: date, where: str = "this vehicle"
     ) -> dict[str, list]:
         asked.append((failure, where))
-        campaign = "20V001000" if where == "this vehicle" else "21V002000"
-        return {"recalls": [{"campaign": campaign, "text": "The engine may stall."}]}
+        campaigns = {"this vehicle": "20V001000", "other vehicles": "21V002000"}
+        return {
+            "recalls": [
+                {"campaign": campaigns.get(where, "19V003000"), "text": "The engine may stall."}
+            ]
+        }
 
     return server
 
@@ -51,11 +60,22 @@ def a_case(**changes) -> Case:
     return Case(**(values | changes))
 
 
+def a_proof(unsaid=(), shown=(1, 2, 3)) -> Proof:
+    """Finds a complaint for everything but these words, and agrees with these doubts."""
+    return Proof(
+        claims=[
+            Claim(words="The engine may stall", complaint_id="1"),
+            *[Claim(words=words, complaint_id="") for words in unsaid],
+        ],
+        reasons=[Shown(number=number, shown=True) for number in shown],
+    )
+
+
 class ScriptedModel:
     """Gives prepared answers: the cases one after the other, all others always the same."""
 
-    def __init__(self, *cases, planted=(), same=()):
-        self.cases = list(cases)
+    def __init__(self, *cases, planted=(), same=(), proofs=()):
+        self.cases, self.proofs = list(cases), list(proofs)
         self.always = {
             Planted: Planted(texts=[PlantedText(complaint_id=n, words="") for n in planted]),
             Comparison: Comparison(
@@ -67,6 +87,8 @@ class ScriptedModel:
     def with_structured_output(self, schema):
         def answer(messages):
             self.heard.append(messages)
+            if schema is Proof:
+                return self.proofs.pop(0) if self.proofs else a_proof()
             return self.always.get(schema) or self.next()
 
         return RunnableLambda(answer)
