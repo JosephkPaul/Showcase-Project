@@ -1,0 +1,256 @@
+{
+ "recorded": {
+  "on": "2027-01-01",
+  "note": ""
+ },
+ "events": [
+  [
+   11.0,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 10 complaints"
+   }
+  ],
+  [
+   12.3,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   14.6,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   14.6,
+   "step",
+   {
+    "step": "check",
+    "found": "Every quote is real"
+   }
+  ],
+  [
+   16.0,
+   "step",
+   {
+    "step": "prove",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   22.5,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 15 past recalls, 6 of them for this failure"
+   }
+  ],
+  [
+   22.5,
+   "case",
+   {
+    "case": {
+     "failure": "Brake pedal fails to depress fully or requires excessive effort, causing loss of power-assisted braking and inability to stop the vehicle.",
+     "evidence": [
+      {
+       "complaint_id": "11783861",
+       "words": "excessive effort was needed to depress the brake pedal while stopping"
+      },
+      {
+       "complaint_id": "11778437",
+       "words": "the brake pedal would not depress fully"
+      },
+      {
+       "complaint_id": "11760444",
+       "words": "the truck suddenly lost power-assisted braking and most of its braking effectiveness"
+      },
+      {
+       "complaint_id": "11780324",
+       "words": "the vehicle failed to slow down as needed"
+      },
+      {
+       "complaint_id": "11774671",
+       "words": "brakes getting gouged and heating up from friction is not good"
+      }
+     ],
+     "recalls": [
+      {
+       "campaign": "25V823000",
+       "same_failure": true
+      },
+      {
+       "campaign": "25V488000",
+       "same_failure": true
+      },
+      {
+       "campaign": "22V465000",
+       "same_failure": true
+      },
+      {
+       "campaign": "23V410000",
+       "same_failure": true
+      },
+      {
+       "campaign": "22V549000",
+       "same_failure": true
+      },
+      {
+       "campaign": "17V063000",
+       "same_failure": true
+      }
+     ],
+     "unsaid": [],
+     "doubts": []
+    },
+    "complaints": {
+     "11783861": "The contact owns a 2026 Ford F-150. The contact stated that while in a drive-thru, the ABS and Forward Collision Avoidance warning lights illuminated. Additionally, while driving, excessive effort was needed to depress the brake pedal while stopping. The vehicle was taken to the dealer, and the contact was informed that half of the rear brake pads were missing. The contact stated that there was a Technical Service Bulletin associated with the failure. The manufacturer was contacted by phone and made aware of the failure. The failure mileage was approximately 256.",
+     "11778437": "On November 13, 2026, a 2026 Ford F-150 with approximately 2,000 miles was being driven in a parking lot. When the driver attempted to brake to park, the brake pedal would not depress fully. It felt as though something was stuck underneath the pedal, but no obstruction was present. The truck could not be stopped and struck a pole, causing the airbags to deploy. No injuries were reported.  The apparent brake system malfunction prevented the driver from stopping safely, putting the driver and anyone nearby at risk. The reported symptom was that the brake pedal would not depress fully. Whether warning lights or messages appeared, or whether similar symptoms occurred previously, has not been specified.  The truck is awaiting inspection and is available for examination. The cause has not yet been confirmed.",
+     "11760444": "I purchased a brand-new 2026 Ford F-150 Raptor from Ken Grody Ford on August 25, 2026. On August 26, 2026—one day after the purchase—I was traveling in traffic at approximately 45 mph when the truck suddenly lost power-assisted braking and most of its braking effectiveness.  The brake pedal required extraordinary pressure, and even with that pressure the truck was slowing only marginally. I activated my hazard lights and had to cross multiple lanes of traffic while attempting to bring the vehicle to a safe stop. This created an immediate and serious risk of a collision with surrounding motorists.  Multiple warning lights and messages appeared, including a red “CHECK BRAKE SYSTEM” warning. After I had safely pulled over, I recorded a video showing the warnings displayed by the vehicle. The truck had only 255 miles on it at the time. No collision or injury occurred because I maintained con…",
+     "11780324": "The contact owns a 2026 Ford F-150. The contact stated that on three separate occasions while driving, unknown warning lights illuminated, and while the brake pedal was depressed, the vehicle failed to slow down as needed. The vehicle came to a stop independently. The vehicle was towed to a dealer, where it was diagnosed and determined that the brake booster needed to be replaced. The vehicle was repaired, but the failure reoccurred within 20 miles of driving. The vehicle was towed to the same dealer, but the vehicle was not diagnosed. The manufacturer was notified of a failure, and a complaint was filed. The failure mileage was approximately 5,000.",
+     "11774671": "Groove being gouged into rotor . Vehicle is new. Dealership will not look at. 2nd Dealership said common issue and pointed to a Bronco with the same issue.  Was told a tab on the pad holders. Went to ford f150 forum and was told same thing. The problem is there is a part rubbing against the rotor and no one will do anything about it. Brakes getting gouged and heating up from friction is not good.  Wheel has never been off the truck and is available for inspection."
+    },
+    "facts": {
+     "11783861": {
+      "received": "2026-12-09",
+      "miles": 256,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11778437": {
+      "received": "2026-11-16",
+      "miles": null,
+      "crash": true,
+      "fire": false,
+      "injured": 0
+     },
+     "11760444": {
+      "received": "2026-08-28",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11780324": {
+      "received": "2026-11-25",
+      "miles": 5000,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11774671": {
+      "received": "2026-10-30",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     }
+    },
+    "read": {
+     "complaints": 10,
+     "crashes": 1,
+     "fires": 0,
+     "with_miles": 4,
+     "median_miles": 1160
+    },
+    "years": [
+     {
+      "model_year": 2024,
+      "complaints": 15,
+      "last_12_months": 8,
+      "year_before": 4,
+      "last_3_months": 1,
+      "crashes": 5,
+      "fires": 0,
+      "injured": 2,
+      "deaths": 0
+     },
+     {
+      "model_year": 2025,
+      "complaints": 22,
+      "last_12_months": 15,
+      "year_before": 7,
+      "last_3_months": 2,
+      "crashes": 4,
+      "fires": 1,
+      "injured": 2,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 10,
+      "last_12_months": 10,
+      "year_before": 0,
+      "last_3_months": 7,
+      "crashes": 1,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     }
+    ],
+    "recalls": {
+     "25V823000": {
+      "campaign": "25V823000",
+      "reported": "2025-12-01",
+      "parts": "SERVICE BRAKES",
+      "text": "Ford Motor Company (Ford) is recalling certain 2025 Lincoln Navigator, F-150, Expedition, Bronco, and Ranger vehicles. The Electronic Brake Booster (EBB) module may malfunction while driving or when the driver is utilizing an Advanced Driver Assistance System (ADAS) feature, resulting in a loss of power brake assist. An unexpected loss of power brake assist while driving can extend stopping distance and increase the risk of a crash. Additionally, a loss of power brake assist while ADAS features are engaged can result in the vehicle not braking as expected, increasing the risk of a crash.",
+      "where": "same model, other years"
+     },
+     "25V488000": {
+      "campaign": "25V488000",
+      "reported": "2025-07-25",
+      "parts": "SERVICE BRAKES",
+      "text": "Ford Motor Company (Ford) is recalling certain 2025 Lincoln Navigator, F-150, Expedition, Bronco, and Ranger vehicles. The Electronic Brake Booster (EBB) module may malfunction while driving or when the driver is utilizing an Advanced Driver Assistance System (ADAS) feature, resulting in a loss of power brake assist. An unexpected loss of power brake assist while driving can extend stopping distance and increase the risk of a crash. Additionally, a loss of power brake assist while ADAS features are engaged can result in the vehicle not braking as expected, increasing the risk of a crash.",
+      "where": "same model, other years"
+     },
+     "22V465000": {
+      "campaign": "22V465000",
+      "reported": "2022-06-30",
+      "parts": "SERVICE BRAKES",
+      "text": "General Motors, LLC (GM) is recalling certain 2018-2020 Buick Regal vehicles.  In the event of a vacuum-power brake assist failure, a software error in the electronic brake control module (EBCM) may result in a loss of power brake assist.  As such, these vehicles fail to conform to Federal Motor Vehicle Safety Standard No. 135, \"Light vehicle brake systems.\" A loss of power brake assist can extend the distance required to stop the vehicle, increasing the risk of a crash.",
+      "where": "other vehicles"
+     },
+     "23V410000": {
+      "campaign": "23V410000",
+      "reported": "2023-06-07",
+      "parts": "SERVICE BRAKES",
+      "text": "Kia America, Inc. (Kia) is recalling certain 2023 Sportage vehicles.  The brake booster diaphragm may become misaligned and cause an internal vacuum leak, which can result in a loss of power brake assist. A loss of power brake assist can extend the distance required to stop, increasing the risk of a crash.",
+      "where": "other vehicles"
+     },
+     "22V549000": {
+      "campaign": "22V549000",
+      "reported": "2022-07-28",
+      "parts": "SERVICE BRAKES",
+      "text": "Nissan North America, Inc. (Nissan) is recalling certain 2017-2019 Rogue Hybrid vehicles.  The hydraulic brake booster assembly may overheat internally, resulting in a loss of power brake assist.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 135, \"Light Vehicle Brake Systems.\" A loss of power brake assist can extend the distance required to stop the vehicle, increasing the risk of a crash.",
+      "where": "other vehicles"
+     },
+     "17V063000": {
+      "campaign": "17V063000",
+      "reported": "2017-01-26",
+      "parts": "SERVICE BRAKES",
+      "text": "Hyundai Motor Company (Hyundai) is recalling certain 2017 Elantra vehicles.  In the affected vehicles, the brake booster may fail, resulting in a loss of power brake assist. A loss of power brake assist can lengthen the distance needed to stop the vehicle, increasing the risk of a crash.",
+      "where": "other vehicles"
+     }
+    },
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 5,
+     "tokens": 11711,
+     "seconds": 22.5,
+     "dollars": 0.004131
+    }
+   }
+  ]
+ ]
+}

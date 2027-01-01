@@ -1,0 +1,220 @@
+{
+ "recorded": {
+  "on": "2027-01-01",
+  "note": ""
+ },
+ "events": [
+  [
+   11.1,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 9 complaints"
+   }
+  ],
+  [
+   12.4,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   15.0,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   15.0,
+   "step",
+   {
+    "step": "check",
+    "found": "Problems with the quotes: 1"
+   }
+  ],
+  [
+   16.7,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 2"
+   }
+  ],
+  [
+   16.7,
+   "step",
+   {
+    "step": "check",
+    "found": "Every quote is real"
+   }
+  ],
+  [
+   18.5,
+   "step",
+   {
+    "step": "prove",
+    "found": "Claims that no driver makes: 1"
+   }
+  ],
+  [
+   19.3,
+   "step",
+   {
+    "step": "shorten",
+    "found": "Took the claims without a source out of the sentence"
+   }
+  ],
+  [
+   20.9,
+   "step",
+   {
+    "step": "prove",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   26.8,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 11 past recalls, 3 of them for this failure"
+   }
+  ],
+  [
+   26.8,
+   "case",
+   {
+    "case": {
+     "failure": "SRS Airbag System Malfunction – the airbag warning light illuminates, while other safety and driver‑assistance systems also show malfunctions.",
+     "evidence": [
+      {
+       "complaint_id": "11788039",
+       "words": "On XXX, my 2026 Toyota RAV4 Limited AWD Hybrid experienced simultaneous safety system malfunctions upon startup at only 1,287 miles.  • “SRS Airbag System Malfunction – Visit Your Dealer,” including a red airbag warning light."
+      },
+      {
+       "complaint_id": "11787952",
+       "words": "With no apparent cause, the car less then a year old and only 8300 miles - a flag came on today for airbag failure and the whole electronic system in failure despite no accident or crash."
+      },
+      {
+       "complaint_id": "11778067",
+       "words": "On November 7, 2026, my brand-new 2026 Toyota RAV4 Limited Hybrid AWD, with approximately 484 miles on the odometer, developed multiple electronic safety-system malfunction warnings within the first month of ownership.  The warnings included “SRS Airbag System Malfunction – Visit Your Dealer,”"
+      }
+     ],
+     "recalls": [
+      {
+       "campaign": "11V245000",
+       "same_failure": true
+      },
+      {
+       "campaign": "22V080000",
+       "same_failure": true
+      },
+      {
+       "campaign": "12V372000",
+       "same_failure": true
+      }
+     ],
+     "unsaid": [],
+     "doubts": []
+    },
+    "complaints": {
+     "11788039": "On XXX, my 2026 Toyota RAV4 Limited AWD Hybrid experienced simultaneous safety system malfunctions upon startup at only 1,287 miles.  • “SRS Airbag System Malfunction – Visit Your Dealer,” including a red airbag warning light. • “Advanced Park Malfunction – Visit Your Dealer.” • Reverse and surround-view cameras failed to activate. • Approximately 20 orange warning symbols illuminated simultaneously. • Vehicle jerked violently when shifting from Park to Neutral.  All warnings disappeared the following day without repair.  The vehicle was presented to Toyota of [XXX] on XXX. The dealership advised that diagnostic testing and consultation with Toyota technical support would be necessary and scheduled further evaluation for XXX.  I have identified similar owner reports, including NHTSA complaint #XXX, involving a reported ADAS computer module failure (part #881C0-42061).  I am concerned tha…",
+     "11787952": "With no apparent cause, the car less then a year old and only 8300 miles - a flag came on today for airbag failure and the whole electronic system in failure despite no accident or crash. No ability to use rearview camera, cruise control, see the front dash.",
+     "11778067": "On November 7, 2026, my brand-new 2026 Toyota RAV4 Limited Hybrid AWD, with approximately 484 miles on the odometer, developed multiple electronic safety-system malfunction warnings within the first month of ownership.  The warnings included “SRS Airbag System Malfunction – Visit Your Dealer,” “Advanced Park Malfunction – Visit Your Dealer,” and other vehicle safety and driver-assistance system warnings. The warnings reappeared after restarting the vehicle.  I brought the vehicle to an authorized Toyota dealership for evaluation. Diagnostic testing identified trouble code U015C87 (lost communication with the automated driving system control module) and an additional communication fault involving image processing sensor A.  The dealership escalated the findings to Toyota’s technical team. However, the underlying cause remains unidentified, no corrective repair has been performed, and a de…"
+    },
+    "facts": {
+     "11788039": {
+      "received": "2026-12-26",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11787952": {
+      "received": "2026-12-25",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11778067": {
+      "received": "2026-11-14",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     }
+    },
+    "read": {
+     "complaints": 9,
+     "crashes": 3,
+     "fires": 0,
+     "with_miles": 0,
+     "median_miles": null
+    },
+    "years": [
+     {
+      "model_year": 2025,
+      "complaints": 1,
+      "last_12_months": 1,
+      "year_before": 0,
+      "last_3_months": 0,
+      "crashes": 1,
+      "fires": 0,
+      "injured": 1,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 9,
+      "last_12_months": 9,
+      "year_before": 0,
+      "last_3_months": 6,
+      "crashes": 3,
+      "fires": 0,
+      "injured": 6,
+      "deaths": 0
+     }
+    ],
+    "recalls": {
+     "11V245000": {
+      "campaign": "11V245000",
+      "reported": "2011-04-21",
+      "parts": "AIR BAGS",
+      "text": "TOYOTA IS RECALLING CERTAIN MODEL YEAR 2008 HIGHLANDER, HIGHLANDER HYBRID, AND MODEL YEAR 2007-2008 RAV4 VEHICLES.  IN THE CURTAIN SHIELD AIRBAG (CSA) SYSTEM, THERE ARE TWO SENSORS IN THE AIRBAG SENSOR ASSEMBLY WHICH ARE DESIGNED TO DETECT VEHICLE ROLL ANGLE.  IF ONE OF THESE SENSORS MALFUNCTIONS, THE AIRBAG WARNING LIGHT (MALFUNCTION INDICATOR LIGHT: MIL) WILL ILLUMINATE AND THE ROLL DETECTION SYSTEM WILL BE SUSPENDED; HOWEVER, THE AIRBAG CSA REMAINS AVAILABLE IN THE EVENT OF A SIDE CRASH.  IF BOTH SENSORS FAIL NEARLY SIMULTANEOUSLY AFTER INITIAL AIRBAG SYSTEM CHECK, THE CSA AND THE SEAT BELT PRETENSIONER COULD BE INADVERTENTLY ACTIVATED. INADVERTENT ACTIVATION OF THE CSA AND/OR THE SEAT BELT PRETENSIONER CAN CAUSE INJURY TO A VEHICLE OCCUPANT.",
+      "where": "other vehicles"
+     },
+     "22V080000": {
+      "campaign": "22V080000",
+      "reported": "2022-02-15",
+      "parts": "AIR BAGS",
+      "text": "Jaguar Land Rover North America, LLC (Land Rover) is recalling certain 2020 Range Rover Evoque vehicles.  The supplemental restraint system (SRS) warning light software is programmed incorrectly, which may cause the warning light to malfunction and intermittently illuminate. An SRS system warning light that falsely illuminates could prevent the detection of an actual air bag system failure, increasing the risk of injury in the event of a crash.",
+      "where": "other vehicles"
+     },
+     "12V372000": {
+      "campaign": "12V372000",
+      "reported": "2012-08-01",
+      "parts": "AIR BAGS",
+      "text": "Mitsubishi is recalling certain model year 2012 i-MiEV vehicles manufactured between November 4, 2011, and December 22, 2011.   Incompatibility between the air bag sensors and the self-diagnostic software may deactivate the frontal and side airbag system.  Should this occur, the SRS warning lamp would illuminate to alert the driver. The side and curtain air bags may not deploy in a crash for which those air bags were intended to deploy, increasing the risk of personal injury to the vehicle occupants.",
+      "where": "other vehicles"
+     }
+    },
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 8,
+     "tokens": 15224,
+     "seconds": 26.8,
+     "dollars": 0.004711
+    }
+   }
+  ]
+ ]
+}

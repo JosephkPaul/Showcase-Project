@@ -1,0 +1,203 @@
+{
+ "recorded": {
+  "on": "2027-01-01",
+  "note": ""
+ },
+ "events": [
+  [
+   11.1,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 3 complaints"
+   }
+  ],
+  [
+   12.3,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   14.4,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   14.4,
+   "step",
+   {
+    "step": "check",
+    "found": "Every quote is real"
+   }
+  ],
+  [
+   16.7,
+   "step",
+   {
+    "step": "prove",
+    "found": "Claims that no driver makes: 1"
+   }
+  ],
+  [
+   18.3,
+   "step",
+   {
+    "step": "shorten",
+    "found": "Took the claims without a source out of the sentence"
+   }
+  ],
+  [
+   19.9,
+   "step",
+   {
+    "step": "prove",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   25.4,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 11 past recalls, 1 of them for this failure"
+   }
+  ],
+  [
+   25.4,
+   "case",
+   {
+    "case": {
+     "failure": "The airbag system may trigger a warning light and supplemental restraint system problem message shortly after vehicle use.",
+     "evidence": [
+      {
+       "complaint_id": "11761000",
+       "words": "The airbag light came on and a warning stating “ Supplemental restraint system problem” on my brand new car."
+      },
+      {
+       "complaint_id": "11764493",
+       "words": "When turning steering there is a clicking noise almost like a spring clicking on a gear."
+      },
+      {
+       "complaint_id": "11740960",
+       "words": "The occupant detection system for all five rear seats is erratic, frequently reporting seats as occupied and unbuckled when they are empty or folded flat."
+      }
+     ],
+     "recalls": [
+      {
+       "campaign": "24V173000",
+       "same_failure": true
+      }
+     ],
+     "unsaid": [],
+     "doubts": [
+      {
+       "reason": "annoying but not dangerous",
+       "quotes": [
+        {
+         "complaint_id": "11740960",
+         "words": "This is everyday recurring problem in all 5 rear seats."
+        }
+       ]
+      }
+     ]
+    },
+    "complaints": {
+     "11761000": "The airbag light came on and a warning stating “ Supplemental restraint system problem” on my brand new car. I purchased the car on Friday and the warnings occurred Sunday. The car has 280 miles on it. From a Facebook group I can se that this appears to be a frequent issue.",
+     "11764493": "When turning steering there is a clicking noise almost like a spring clicking on a gear. It is sound like it is coming from under the middle part where the airbag sits. Not sure if it is the airbag mechanism that it is the attached to the steering or a faulty clock spring.",
+     "11740960": "The occupant detection system for all five rear seats is erratic, frequently reporting seats as occupied and unbuckled when they are empty or folded flat. Once the vehicle reaches 10 mph, audible alerts trigger and recur up to three times for 30 to 60 seconds each, even if no passengers are present. Because these sensors are integral to the restraint system, there is a critical concern that the airbags may not deploy correctly based on this inaccurate occupancy data. Extremely distracting.   First time we noticed: Leaving the chanhassen Kingdom Hall of Jehovah’s witnesses. We had 4 kids in the vehicle when they were all seated and buckled up and the third row seat (middle) that nobody was sitting in started alarming several times thinking that a passenger was in the and needed to be buckled.   This is everyday recurring problem in all 5 rear seats."
+    },
+    "facts": {
+     "11761000": {
+      "received": "2026-08-31",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11764493": {
+      "received": "2026-09-15",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11740960": {
+      "received": "2026-05-29",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     }
+    },
+    "read": {
+     "complaints": 3,
+     "crashes": 0,
+     "fires": 0,
+     "with_miles": 0,
+     "median_miles": null
+    },
+    "years": [
+     {
+      "model_year": 2024,
+      "complaints": 4,
+      "last_12_months": 1,
+      "year_before": 2,
+      "last_3_months": 0,
+      "crashes": 2,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2025,
+      "complaints": 7,
+      "last_12_months": 6,
+      "year_before": 1,
+      "last_3_months": 2,
+      "crashes": 2,
+      "fires": 0,
+      "injured": 2,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 3,
+      "last_12_months": 3,
+      "year_before": 0,
+      "last_3_months": 0,
+      "crashes": 0,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     }
+    ],
+    "recalls": {
+     "24V173000": {
+      "campaign": "24V173000",
+      "reported": "2024-03-01",
+      "parts": "AIR BAGS; ELECTRICAL SYSTEM",
+      "text": "Faraday Future Eco Sales. LLC (FF) is recalling certain 2023 Faraday Future FF 91 2.0 Alliance vehicles.  A software error may prevent the air bag malfunction warning light from illuminating when a system fault is detected in the Airbag Control Unit (ACU). A warning light that fails to indicate a problem with air bag deployment can increase the risk of injury during a crash.",
+      "where": "other vehicles"
+     }
+    },
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 7,
+     "tokens": 10359,
+     "seconds": 25.4,
+     "dollars": 0.003889
+    }
+   }
+  ]
+ ]
+}

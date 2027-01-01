@@ -5,7 +5,7 @@
  },
  "events": [
   [
-   7.0,
+   17.1,
    "step",
    {
     "step": "look_up",
@@ -13,7 +13,7 @@
    }
   ],
   [
-   9.6,
+   20.2,
    "step",
    {
     "step": "set_aside",
@@ -21,7 +21,7 @@
    }
   ],
   [
-   14.2,
+   25.3,
    "step",
    {
     "step": "write",
@@ -29,15 +29,15 @@
    }
   ],
   [
-   14.2,
+   25.3,
    "step",
    {
     "step": "check",
-    "found": "Claims without a source: 1"
+    "found": "Problems with the quotes: 1"
    }
   ],
   [
-   16.1,
+   27.5,
    "step",
    {
     "step": "write",
@@ -45,92 +45,60 @@
    }
   ],
   [
-   16.1,
+   27.5,
    "step",
    {
     "step": "check",
-    "found": "Claims without a source: 1"
+    "found": "Every quote is real"
    }
   ],
   [
-   18.2,
+   29.7,
    "step",
    {
-    "step": "write",
-    "found": "Wrote draft 3"
+    "step": "prove",
+    "found": "Every claim has a source"
    }
   ],
   [
-   18.2,
-   "step",
-   {
-    "step": "check",
-    "found": "Claims without a source: 1"
-   }
-  ],
-  [
-   26.9,
+   38.7,
    "step",
    {
     "step": "find_recalls",
-    "found": "Found 10 past recalls, 2 of them for this failure"
+    "found": "Found 15 past recalls, 0 of them for this failure"
    }
   ],
   [
-   26.9,
+   38.7,
    "case",
    {
     "case": {
-     "failure": "The vehicle’s back‑over prevention system fails to detect or warn of stationary obstacles when the vehicle is in reverse, allowing the car to collide with the obstacle.",
+     "failure": "The backover prevention system fails to detect or warn of obstacles when the vehicle is in reverse, allowing the vehicle to collide with stationary objects such as poles, garage pillars, or other vehicles while backing up.",
      "evidence": [
       {
        "complaint_id": "11780350",
-       "words": "When the liftgate is open, the camera faces upward and cannot show the area behind the vehicle. The open liftgate also blocks the view through the rear window, so the driver has essentially no rear visibility. Despite this, the vehicle allows the driver to shift into Reverse and move without preventing it or giving a clear warning that the rear camera view is unavailable."
+       "words": "The Model Y's only rearview camera is mounted on the liftgate. When the liftgate is open, the camera faces upward and cannot show the area behind the vehicle. The open liftgate also blocks the view through the rear window, so the driver has essentially no rear visibility. Despite this, the vehicle allows the driver to shift into Reverse and move without preventing it or giving a clear warning that the rear camera view is unavailable."
       },
       {
        "complaint_id": "11769981",
        "words": "The vehicle failed to detect a stationary iron pole in the parking space and continued reversing into it, resulting in a collision that scuffed the paint and left a small dent on the rear lower bumper trim. The FSD system gave no warning and did not brake before impact."
       },
       {
+       "complaint_id": "11769981",
+       "words": "I was reversing my 2026 Tesla Model Y (VIN [XXX]) in the parking lot of the Tesla store/service center in [XXX], while Full Self-Driving (Supervised) was engaged. The vehicle failed to detect a stationary iron pole in the parking space and continued reversing into it, resulting in a collision that scuffed the paint and left a small dent on the rear lower bumper trim."
+      },
+      {
        "complaint_id": "11768888",
-       "words": "The vehicle moved forward and struck a door pillar / gate post. I intervened and took over control only after the impact had already occurred. The vehicle sustained visible damage (scuff/dent on the side/rear area)."
+       "words": "I am reporting two nearly identical safety incidents involving Tesla Full Self-Driving (Supervised) on my Model Y. In both cases, the vehicle failed to detect a stationary concrete pillar and did not apply automatic braking, resulting in collisions. First Incident – September 16, 2026 While using FSD (Supervised) to reverse into my residential driveway, the system hesitated due to a parked vehicle on the left side. Instead of completing the reverse maneuver, the vehicle moved forward and struck a door pillar / gate post."
       },
       {
        "complaint_id": "11753833",
-       "words": "FSD reversed into a visible stationary garage pillar while backing into my garage. The vehicle did not stop before impact and stopped only after contacting the pillar."
+       "words": "On the day after taking delivery of my 2026 Tesla Model Y, FSD reversed into a visible stationary garage pillar while backing into my garage. The vehicle did not stop before impact and stopped only after contacting the pillar, resulting in more than $6,000 in vehicle damage."
       }
      ],
-     "recalls": [
-      {
-       "campaign": "19V603000",
-       "same_failure": true
-      },
-      {
-       "campaign": "19V576000",
-       "same_failure": true
-      }
-     ],
-     "doubts": [
-      {
-       "reason": "parts wear out",
-       "complaints": [
-        "11780350"
-       ]
-      },
-      {
-       "reason": "different failures mixed together",
-       "complaints": [
-        "11769981",
-        "11768888"
-       ]
-      },
-      {
-       "reason": "poor repair or wrong use",
-       "complaints": [
-        "11753833"
-       ]
-      }
-     ]
+     "recalls": [],
+     "unsaid": [],
+     "doubts": []
     },
     "complaints": {
      "11780350": "On November 24, 2026, at about 7:09 PM, the driver reversed our Tesla Model Y out of our residential driveway with the power liftgate fully open. Two children were walking directly behind the vehicle while it was moving in reverse. A collision was narrowly avoided. Our home security camera recorded the incident, and the video is attached.  The Model Y's only rearview camera is mounted on the liftgate. When the liftgate is open, the camera faces upward and cannot show the area behind the vehicle. The open liftgate also blocks the view through the rear window, so the driver has essentially no rear visibility. Despite this, the vehicle allows the driver to shift into Reverse and move without preventing it or giving a clear warning that the rear camera view is unavailable.  We believe this is a safety defect that creates a serious risk of backover injuries, especially to children. We request…",
@@ -138,22 +106,90 @@
      "11768888": "I am reporting two nearly identical safety incidents involving Tesla Full Self-Driving (Supervised) on my Model Y. In both cases, the vehicle failed to detect a stationary concrete pillar and did not apply automatic braking, resulting in collisions. First Incident – September 16, 2026  While using FSD (Supervised) to reverse into my residential driveway, the system hesitated due to a parked vehicle on the left side. Instead of completing the reverse maneuver, the vehicle moved forward and struck a door pillar / gate post. I intervened and took over control only after the impact had already occurred. The vehicle sustained visible damage (scuff/dent on the side/rear area). Photos are available. Second Incident – October 4, 2026  Again using FSD (Supervised) in a similar residential parking/driveway situation, I believed the vehicle was reversing and would correct its path. Without any warn…",
      "11753833": "On the day after taking delivery of my 2026 Tesla Model Y, FSD reversed into a visible stationary garage pillar while backing into my garage. The vehicle did not stop before impact and stopped only after contacting the pillar, resulting in more than $6,000 in vehicle damage.  The following day, while FSD was attempting a left turn at an intersection, the vehicle nearly entered the opposing-traffic lane before making several hesitant steering corrections. I disengaged FSD and completed the turn manually to avoid a potential collision.  Both incidents occurred within two days of delivery. Tesla has opened a service case, escalated the matter to its engineering team for review, and I have requested preservation of all available vehicle data. I am submitting this complaint because these incidents raise concerns about the safety of FSD behavior."
     },
-    "recalls": {
-     "19V603000": {
-      "campaign": "19V603000",
-      "reported": "2019-08-15",
-      "parts": "BACK OVER PREVENTION",
-      "text": "Jaguar Land Rover North America, LLC (Land Rover) is recalling certain 2018 Range Rover and Range Rover Sport vehicles equipped with Continental Surround Camera Systems.  The back-up camera system may fail to display the rearview image when the vehicle is in reverse. Failure to display the rearview image will reduce the driver's visibility, increasing the risk of a crash.",
-      "where": "other vehicles"
+    "facts": {
+     "11780350": {
+      "received": "2026-11-25",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
      },
-     "19V576000": {
-      "campaign": "19V576000",
-      "reported": "2019-08-06",
-      "parts": "BACK OVER PREVENTION",
-      "text": "Toyota Motor Engineering & Manufacturing (Toyota) is recalling certain 2019 RAV4 and RAV4 Hybrid vehicles.  Due to a damaged electrical connector, the back-up camera may not activate when the vehicle is in reverse.  As such, these vehicles fail to comply to Federal Motor Safety Standard (FMVSS) number 111, \"Rearview Mirrors.\" If the backup camera system does not activate and the driver does not check his/her surroundings while reversing, there is an increased risk of a crash.",
-      "where": "other vehicles"
+     "11769981": {
+      "received": "2026-10-08",
+      "miles": null,
+      "crash": true,
+      "fire": false,
+      "injured": 0
+     },
+     "11768888": {
+      "received": "2026-10-05",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11753833": {
+      "received": "2026-07-30",
+      "miles": null,
+      "crash": true,
+      "fire": false,
+      "injured": 0
      }
     },
+    "read": {
+     "complaints": 25,
+     "crashes": 14,
+     "fires": 0,
+     "with_miles": 0,
+     "median_miles": null
+    },
+    "years": [
+     {
+      "model_year": 2024,
+      "complaints": 63,
+      "last_12_months": 5,
+      "year_before": 9,
+      "last_3_months": 2,
+      "crashes": 7,
+      "fires": 0,
+      "injured": 2,
+      "deaths": 0
+     },
+     {
+      "model_year": 2025,
+      "complaints": 18,
+      "last_12_months": 8,
+      "year_before": 4,
+      "last_3_months": 3,
+      "crashes": 9,
+      "fires": 0,
+      "injured": 2,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 37,
+      "last_12_months": 33,
+      "year_before": 4,
+      "last_3_months": 14,
+      "crashes": 24,
+      "fires": 0,
+      "injured": 1,
+      "deaths": 0
+     },
+     {
+      "model_year": 2027,
+      "complaints": 3,
+      "last_12_months": 3,
+      "year_before": 0,
+      "last_3_months": 3,
+      "crashes": 2,
+      "fires": 0,
+      "injured": 0,
+      "deaths": 0
+     }
+    ],
+    "recalls": {},
     "set_aside": {},
     "run": {
      "models": [
@@ -161,9 +197,9 @@
       "meta-llama-4-maverick-040225"
      ],
      "calls": 6,
-     "tokens": 25825,
-     "seconds": 26.9,
-     "dollars": 0.005624
+     "tokens": 23903,
+     "seconds": 38.7,
+     "dollars": 0.006497
     }
    }
   ]

@@ -1,0 +1,235 @@
+{
+ "recorded": {
+  "on": "2027-01-01",
+  "note": ""
+ },
+ "events": [
+  [
+   11.1,
+   "step",
+   {
+    "step": "look_up",
+    "found": "Read 25 complaints"
+   }
+  ],
+  [
+   12.7,
+   "step",
+   {
+    "step": "set_aside",
+    "found": "Set aside because of planted instructions: 0"
+   }
+  ],
+  [
+   15.8,
+   "step",
+   {
+    "step": "write",
+    "found": "Wrote draft 1"
+   }
+  ],
+  [
+   15.8,
+   "step",
+   {
+    "step": "check",
+    "found": "Every quote is real"
+   }
+  ],
+  [
+   18.2,
+   "step",
+   {
+    "step": "prove",
+    "found": "Every claim has a source"
+   }
+  ],
+  [
+   24.2,
+   "step",
+   {
+    "step": "find_recalls",
+    "found": "Found 13 past recalls, 3 of them for this failure"
+   }
+  ],
+  [
+   24.2,
+   "case",
+   {
+    "case": {
+     "failure": "The transmission shifts into Neutral while the vehicle is still moving, without driver input, and the vehicle may then shut off or fail to respond to drive or reverse until the start button is pressed.",
+     "evidence": [
+      {
+       "complaint_id": "11785476",
+       "words": "On Dec 12, 2026, ~6:08 PM, 1,138 mi: pulling in at the foot of my driveway at very low speed, not yet stopped, the transmission shifted itself into Neutral while the truck was still moving, with no input from me."
+      },
+      {
+       "complaint_id": "11777404",
+       "words": "The vehicle shuts off at low speeds and goes into neutral. It happens more often when turning into a parking spot/driveway."
+      },
+      {
+       "complaint_id": "11770768",
+       "words": "While driving, the vehicle shifted itself into Park without any driver input and the engine shut off."
+      },
+      {
+       "complaint_id": "11768034",
+       "words": "Multiple instances of engine shutting off while driving and switches to \"Park\"."
+      },
+      {
+       "complaint_id": "11768163",
+       "words": "After reversing at 3 MPH and then shifting to drive, the vehicle stalled. The parking brake independently activated with the message \"Press to Start\" displayed."
+      },
+      {
+       "complaint_id": "11765347",
+       "words": "Truck shut down as I was pulling into my garage. Shifted to neutral on its own and a message on the dash said to put it in park and restart the engine."
+      }
+     ],
+     "recalls": [
+      {
+       "campaign": "17V161000",
+       "same_failure": true
+      },
+      {
+       "campaign": "18V173000",
+       "same_failure": true
+      },
+      {
+       "campaign": "21V033000",
+       "same_failure": true
+      }
+     ],
+     "unsaid": [],
+     "doubts": []
+    },
+    "complaints": {
+     "11785476": "On Dec 12, 2026, ~6:08 PM, 1,138 mi: pulling in at the foot of my driveway at very low speed, not yet stopped, the transmission shifted itself into Neutral while the truck was still moving, with no input from me. It would not go into Drive or Reverse from Neutral or from Park until I pressed the Start button; then it shifted normally. Auto Stop/Start was on. Whether the engine had auto-stopped is UNKNOWN. No warning lamps or messages before or during the event; unlike the earlier events, the cluster did NOT show \"Press start button.\" Recorded on video.  This is a recurrence of NHTSA complaint 11771518. Oct 15, 2026 (~122 mi): engine did not restart after Auto Stop at a stop sign on an uphill grade; truck rolled backward twice with a vehicle behind me. Oct 22 (332 mi): truck rolled backward on my sloped driveway, dash showed \"Press start button,\" and the transmission had shifted itself in…",
+     "11777404": "The vehicle shuts off at low speeds and goes into neutral. It happens more often when turning into a parking spot/driveway. Last time it did it, it slammed into park and jolted me forward.",
+     "11770768": "While driving, the vehicle shifted itself into Park without any driver input and the engine shut off. This has occurred on three occasions, first on May 24, 2026 at approximately 1,000 miles — three days after the vehicle was purchased new. It happened again at approximately 2,300 miles, and a third time at approximately 10,350 miles. Each occurrence happened at less than 10 mph — once while accelerating and twice while decelerating. No crash, fire, or injuries resulted. The vehicle was presented to an authorized Chevrolet dealer for this same defect on two occasions. On the first visit the dealer found no trouble code, could not duplicate the condition, and performed no repair. On the second visit, beginning September 22, 2026, no repair was performed and the vehicle remained out of service in the dealer's custody — 16 working days on that visit alone, 20 cumulative working days across …",
+     "11768034": "Multiple instances of engine shutting off while driving and switches to \"Park\". Most recently the truck suddenly lost power, shut off, stopped immediately, went into Park, jerked extremely hard, and displayed the message “Service Transmission.”",
+     "11768163": "The contact owns a 2026 Chevrolet Silverado 1500. The contact stated that after reversing at 3 MPH and then shifting to drive, the vehicle stalled. The parking brake independently activated with the message “Press to Start” displayed.  The failure was a recurring failure. The vehicle was restarted after releasing the parking brake and pressing the push-to-start button. The dealer was contacted but was unable to duplicate the failure or determine the cause of the failure. The failure mileage was approximately 2,600.",
+     "11765347": "No warning lamps or chimes. Truck shut down as I was pulling into my garage. Shifted to neutral on its own and a message on the dash said to put it in park and restart the engine. This event happened on 9/15/26. The truck has 1400 miles on the odometer."
+    },
+    "facts": {
+     "11785476": {
+      "received": "2026-12-15",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11777404": {
+      "received": "2026-11-12",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11770768": {
+      "received": "2026-10-13",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11768034": {
+      "received": "2026-09-30",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11768163": {
+      "received": "2026-09-30",
+      "miles": 2600,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     },
+     "11765347": {
+      "received": "2026-09-18",
+      "miles": null,
+      "crash": false,
+      "fire": false,
+      "injured": 0
+     }
+    },
+    "read": {
+     "complaints": 25,
+     "crashes": 0,
+     "fires": 2,
+     "with_miles": 4,
+     "median_miles": 4300
+    },
+    "years": [
+     {
+      "model_year": 2024,
+      "complaints": 47,
+      "last_12_months": 18,
+      "year_before": 18,
+      "last_3_months": 4,
+      "crashes": 2,
+      "fires": 0,
+      "injured": 1,
+      "deaths": 0
+     },
+     {
+      "model_year": 2025,
+      "complaints": 31,
+      "last_12_months": 21,
+      "year_before": 10,
+      "last_3_months": 5,
+      "crashes": 2,
+      "fires": 2,
+      "injured": 0,
+      "deaths": 0
+     },
+     {
+      "model_year": 2026,
+      "complaints": 38,
+      "last_12_months": 37,
+      "year_before": 1,
+      "last_3_months": 16,
+      "crashes": 0,
+      "fires": 2,
+      "injured": 0,
+      "deaths": 0
+     }
+    ],
+    "recalls": {
+     "17V161000": {
+      "campaign": "17V161000",
+      "reported": "2017-03-13",
+      "parts": "ELECTRICAL SYSTEM; ENGINE",
+      "text": "Maserati North America, Inc. (Maserati) is recalling certain 2017 Levante vehicles.  Due to an engine software problem, at slow speeds such as stop-and-go traffic, the transmission may unexpectedly shift into neutral or the engine may shut off. If the transmission shifts into neutral unexpectedly or if the engine shuts down without warning, it can increase the risk of a crash.",
+      "where": "other vehicles"
+     },
+     "18V173000": {
+      "campaign": "18V173000",
+      "reported": "2018-03-14",
+      "parts": "ELECTRICAL SYSTEM; ENGINE",
+      "text": "Maserati North America, Inc. (Maserati) is recalling certain 2017 Quattroporte vehicles equipped with V6 engines and Maserati Ghibli vehicles.  Due to an engine software problem, at slow speeds such as stop-and-go traffic, the transmission may unexpectedly shift into neutral or park, or the engine may shut off. If the transmission shifts into neutral or park unexpectedly, or if the engine shuts down without warning, it can increase the risk of a crash.",
+      "where": "other vehicles"
+     },
+     "21V033000": {
+      "campaign": "21V033000",
+      "reported": "2021-01-29",
+      "parts": "POWER TRAIN",
+      "text": "Mercedes-Benz USA, LLC (MBUSA) is recalling certain 2019 GLA 250 vehicles.  The power supply for the automatic transmission control unit might be interrupted while driving, possibly causing the transmission to shift into neutral. If the transmission shifts into neutral while driving, there would be loss of drive power, increasing the risk of a crash.",
+      "where": "other vehicles"
+     }
+    },
+    "set_aside": {},
+    "run": {
+     "models": [
+      "gpt-oss-20b-080525",
+      "meta-llama-4-maverick-040225"
+     ],
+     "calls": 5,
+     "tokens": 16471,
+     "seconds": 24.2,
+     "dollars": 0.005515
+    }
+   }
+  ]
+ ]
+}
