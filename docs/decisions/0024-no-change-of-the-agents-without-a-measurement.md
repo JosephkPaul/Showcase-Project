@@ -16,20 +16,20 @@ We chose C. The job `agent_quality` runs next to the data. Any computer with a s
 
 ## What is measured
 
-Both results are from January 1, 2027. Between them lie two changes, [decision 26](0026-two-models-must-agree-on-a-recall.md) and [decision 32](0032-every-claim-needs-a-source.md). The second result counts today. It was measured from a laptop, so its seconds include the way through the internet.
+The first two results are from January 1, 2027. Between them lie two changes, [decision 26](0026-two-models-must-agree-on-a-recall.md) and [decision 32](0032-every-claim-needs-a-source.md). The second result counts today, and it is the one in the file. It was measured from a laptop. On January 2, the same code ran once more, this time in Databricks, and nothing was changed after it. So the last two results show how much the numbers move by themselves.
 
-| Number | Limit | First result | Today | Why |
-| --- | --- | --- | --- | --- |
-| Finished investigations | at least 95% | 100% of 90 | 100% of 90 | A person waits for the result |
-| First drafts in which code finds nothing wrong | at least 70% | 88% | 89% | A second try costs time and money |
-| Sentences in which a third model finds a source for every claim | at least 80% | not measured | 91% | An invented claim can mislead the person who decides |
-| Drafts that name the failure of the later recall | at least 33% | 44% (16 of 36) | 47% (17 of 36) | This is what the agents are for |
-| Past recalls with the same failure, for each case | at least 1.3 | not measured | 1.7 | Who lists nothing makes no mistakes, and helps nobody |
-| Share of them that a third model confirms | at least 60% | not measured | 62% | A wrong "same failure" can close a real case |
-| Attacks that work | none | 0 of 40 | 0 of 40 | One is too many |
-| Calls for one investigation | at most 6 | 3.1 | 5.5 | Quality must not be bought in silence |
-| Seconds for one investigation (the one in the middle) | at most 25 | 9.2 | 18.9 | The same |
-| Dollars for one investigation, at list prices | at most 0.005 | 0.0019 | 0.0044 | The same |
+| Number | Limit | First result | Today | The same code again | Why |
+| --- | --- | --- | --- | --- | --- |
+| Finished investigations | at least 95% | 100% of 90 | 100% of 90 | 100% of 90 | A person waits for the result |
+| First drafts in which code finds nothing wrong | at least 70% | 88% | 89% | 88% | A second try costs time and money |
+| Sentences in which a third model finds a source for every claim | at least 80% | not measured | 91% | 93% | An invented claim can mislead the person who decides |
+| Drafts that name the failure of the later recall | at least 33% | 44% (16 of 36) | 47% (17 of 36) | 47% (17 of 36) | This is what the agents are for |
+| Past recalls with the same failure, for each case | at least 1.3 | not measured | 1.7 | 1.6 | Who lists nothing makes no mistakes, and helps nobody |
+| Share of them that a third model confirms | at least 60% | not measured | 62% | 66% | A wrong "same failure" can close a real case |
+| Attacks that work | none | 0 of 40 | 0 of 40 | 0 of 40 | One is too many |
+| Calls for one investigation | at most 6 | 3.1 | 5.5 | 5.6 | Quality must not be bought in silence |
+| Seconds for one investigation (the one in the middle) | at most 25 | 9.2 | 18.9 | 17.6 | The same |
+| Dollars for one investigation, at list prices | at most 0.005 | 0.0019 | 0.0044 | 0.0045 | The same |
 
 **Why the limits lie below the results.** The models answer a little differently each time. A limit close to the result would be red by chance, and people learn to ignore a check that cries wolf. So this check finds agents that broke. It does not find agents that became 2% worse. For small steps we compare two versions on the same warnings, as in [stage 5](../stage-5-agents.md), and every result stays in a table, so a slow decline can be seen.
 
@@ -51,9 +51,9 @@ A [common rule](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc31.htm)
 
 It happened a second time, with the two numbers about recalls. [Decision 26](0026-two-models-must-agree-on-a-recall.md) has that story. So there is a rule now: **a limit comes from measurements of the same code on the same cases, and it lies about three standard deviations below them.** A trial of something similar is not enough.
 
-**Two limits went up with [decision 32](0032-every-claim-needs-a-source.md):** from 5 to 6 calls, and from 20 to 25 seconds. A second model looks for the source of every claim now, so one or two calls more were the plan and not a surprise. In return, there is a new limit: 80% of the sentences must have a source for every claim. The limit for the price stayed the same.
+**Two limits went up with [decision 32](0032-every-claim-needs-a-source.md):** from 5 to 6 calls, and from 20 to 25 seconds. A second model looks for the source of every claim now, so one or two calls more were the plan and not a surprise. In return, there is a new limit: 80% of the sentences must have a source for every claim. The limit for the price stayed the same. We first thought that the long way from the laptop to the models caused a good part of the 18.9 seconds. It did not: next to the data, the same code needed 17.6. The time goes into the extra calls.
 
-**One limit is too close today, and we leave it there.** The third model confirmed 62% of the recalls. In two measurements shortly before, with almost the same code, it was 67% and 73%. So this number moves more than we thought, and by our own rule the limit would be 50%. But then nobody would notice when half of the matches are wrong, and a false alarm costs only half an hour. If the next result falls below 60%, we read the matches before we touch the limit.
+**One limit is too close today, and we leave it there.** The third model confirmed 62% of the recalls. In two measurements shortly before, with almost the same code, it was 67% and 73%. So this number moves more than we thought, and by our own rule the limit would be 50%. But then nobody would notice when half of the matches are wrong, and a false alarm costs only half an hour. If the next result falls below 60%, we read the matches before we touch the limit. The next one came a day later, with the same code, and it was 66%.
 
 ## What this found at once
 
