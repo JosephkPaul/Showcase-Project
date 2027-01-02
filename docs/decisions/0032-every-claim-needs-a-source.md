@@ -47,10 +47,12 @@ The same 90 warnings and 40 attacks as in [decision 24](0024-no-change-of-the-ag
 | Past recalls in each case, and the share that a third model confirms | 1.8, 72% | 1.7, 62% |
 | Planted instructions that worked | 0 of 40 | 0 of 40 |
 | Calls to a model in each case | 4.2 | 5.5 |
-| Seconds, typically | 10.7 | 18.9, but measured from a laptop far away from the data |
+| Seconds, typically | 10.7 | 18.9 from a laptop, 17.6 next to the data |
 | Price of a case | $0.003 | $0.004 |
 
 A third model, which takes no part in the work, judged the sentences of both versions with the same question. Luck does not explain the difference (95% range: 7 to 29 points). It is strict: for 7 of the 24 old sentences that failed, it missed a source only for the name of the system, such as "the exterior lighting system".
+
+One day later, the same code was measured [once more](0024-no-change-of-the-agents-without-a-measurement.md#what-is-measured): 93% of the sentences, 17 of 36 failures, 0 of 40 attacks.
 
 One more named failure proves nothing. Neither does the smaller share of confirmed recalls: on the way here, two versions with almost the same code had 67% and 73%. The guard missed 3 of the 40 planted texts, and the later steps held.
 
