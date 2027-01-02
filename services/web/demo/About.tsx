@@ -18,37 +18,41 @@ interface Counted {
   }[];
 }
 
-/** The only test that nobody can look into: the recalls that come after a list. The workflow
- * "Demo" counts them with data/scorecard.py whenever it builds this website. */
+/** The only test that nobody can look into: the recalls that come after a list. Once a month, the
+ * workflow "Demo" counts them with data/scorecard.py and builds this website again. */
 export function NextTest({ newest_recall, lists }: Counted) {
   return (
     <>
-      <h2>The next test is running</h2>
-      {lists.map((list) => (
-        <div key={list.month}>
-          <p>
-            On {day(list.published_on)}, we published{" "}
-            <a href={`${CODE}/blob/main/data/published/${list.month.slice(0, 7)}.json`}>
-              the {list.warnings} warnings of {month(list.month)}
-            </a>
-            . They know nothing of what came after that month, and nobody changes them any more. We
-            count how many of these parts are recalled before {day(list.finished_on)}.{" "}
-            <strong>
-              So far: {list.recalled.length} of {list.warnings}
-            </strong>
-            , with all recalls until {day(newest_recall)}.
-          </p>
-          {list.recalled.map((one) => (
-            <p key={one.place}>
-              {vehicle(one)}, {part(one.part).toLowerCase()}:{" "}
-              <a href={`https://www.nhtsa.gov/recalls?nhtsaId=${one.campaign}`}>
-                recall {one.campaign}
-              </a>{" "}
-              of {day(one.reported)}
+      <h2>A test that everybody can watch</h2>
+      {lists.map((list) => {
+        const over = newest_recall >= list.finished_on;
+        return (
+          <div key={list.month}>
+            <p>
+              On {day(list.published_on)}, we published{" "}
+              <a href={`${CODE}/blob/main/data/published/${list.month.slice(0, 7)}.json`}>
+                the {list.warnings} warnings of {month(list.month)}
+              </a>
+              . They know nothing of what came after that month, and nobody changes them any more.{" "}
+              {over ? "We counted" : "Every month, we count"} how many of these parts{" "}
+              {over ? "were" : "are"} recalled before {day(list.finished_on)}.{" "}
+              <strong>
+                {over ? "The result" : "So far"}: {list.recalled.length} of {list.warnings}
+              </strong>
+              {over ? "." : `, with all recalls until ${day(newest_recall)}.`}
             </p>
-          ))}
-        </div>
-      ))}
+            {list.recalled.map((one) => (
+              <p key={one.place}>
+                {vehicle(one)}, {part(one.part).toLowerCase()}:{" "}
+                <a href={`https://www.nhtsa.gov/recalls?nhtsaId=${one.campaign}`}>
+                  recall {one.campaign}
+                </a>{" "}
+                of {day(one.reported)}
+              </p>
+            ))}
+          </div>
+        );
+      })}
     </>
   );
 }

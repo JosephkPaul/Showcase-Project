@@ -25,7 +25,7 @@ Recall Radar looks for unusual patterns in the complaints that the US road safet
 
 **How we test the warnings.** The system goes back to a month, sees only what was known then, and names 20 vehicle parts. Real recalls show which ones were right. A right warning typically came 3 or 4 months before the recall. The test covers 2015 to 2018, four years that nobody had looked at, and its [plan](docs/decisions/0028-a-second-final-test.md) was written down first. Anybody can [repeat it](docs/stage-3-detection.md#8-run-it-yourself) in six minutes.
 
-**The next test is running in public.** The 20 warnings of November 2026 were published on January 1, 2027, and do not change any more. [The website](https://josephkpaul.github.io/Showcase-Project/) counts [how many come true](docs/decisions/0034-a-test-that-everybody-can-watch.md).
+**The next test is running in public.** The 20 warnings of November 2026 were published on January 1, 2027, and do not change any more. Every month, [the website](https://josephkpaul.github.io/Showcase-Project/) counts [how many came true](docs/decisions/0034-a-test-that-everybody-can-watch.md).
 
 ## How it works
 
