@@ -45,3 +45,13 @@ test("counts how many published warnings came true", () => {
   expect(screen.getByText(/2025 Jeep Grand Cherokee, engine/).textContent).toMatch("recall 27V001000 of January 14, 2027");
   expect(screen.getByRole("link", { name: "the 20 warnings of November 2026" })).toBeTruthy();
 });
+
+test("says the result when the twelve months are over", () => {
+  const list = { month: "2026-11-01", published_on: "2027-01-01", finished_on: "2027-12-01", warnings: 20 };
+  const { rerender } = render(<NextTest newest_recall="2027-11-30" lists={[{ ...list, recalled: [] }]} />);
+  expect(screen.getByText("So far: 0 of 20")).toBeTruthy();
+  rerender(<NextTest newest_recall="2027-12-01" lists={[{ ...list, recalled: [] }]} />);
+  expect(screen.getByText("The result: 0 of 20").parentElement!.textContent).toMatch(
+    "We counted how many of these parts were recalled before December 1, 2027.",
+  );
+});

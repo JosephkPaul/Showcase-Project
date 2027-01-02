@@ -29,7 +29,7 @@ The first part follows the [OWASP list for language models, edition 2026](https:
 | The free workspace stops | The demonstration runs without it. This happened on December 30, 2026, when the free amount of a day was used up | New warnings and live investigations have to wait |
 | A model pauses | After 25 seconds and one more try, another model takes over | The guard has no stand-in. Without it, there is no investigation |
 | A model is switched off for good | The [exam](decisions/0032-every-claim-needs-a-source.md), the attacks and the 90 warnings are ready, so we can find out within a day which model takes its place | Databricks gives [30 or 90 days](https://docs.databricks.com/aws/en/machine-learning/retired-models-policy) of notice. AWS [switches off our guard](on-aws.md#what-would-have-gone-wrong) in March 2027 |
-| The world changes | New complaints can be loaded every week. The schedule is paused in this demonstration. Each published list is kept, and the website counts how many warnings came true ([decision 34](decisions/0034-a-test-that-everybody-can-watch.md)) | It takes 12 months until a list can be judged |
+| The world changes | New complaints can be loaded every week. The schedule is paused in this demonstration. Each published list is kept, and the website counts every month how many warnings came true ([decision 34](decisions/0034-a-test-that-everybody-can-watch.md)) | It takes 12 months until a list can be judged |
 
 ## Risks for people
 

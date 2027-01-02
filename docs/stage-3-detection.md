@@ -195,7 +195,7 @@ uv run --project detection --with pyspark --with pyarrow --with httpx --with fss
 
 It downloads the files of the agency, cleans them with the code of stage 2, and replays the years. In a fork on GitHub, the workflow **Replay** does the same with one click.
 
-To count how many published warnings have come true so far, you need no Java, and a minute is enough:
+To count how many published warnings have come true so far, as GitHub does every month for the website, you need no Java, and a minute is enough:
 
 ```
 cd data
